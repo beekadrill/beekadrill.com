@@ -6,7 +6,7 @@ window.LASTCALL_GOOGLE_CLIENT_ID = '';
    Leave client/slot empty to show no ads. See the AdSense steps in the chat / README. */
 window.LASTCALL_ADS = {
   client: 'ca-pub-2496586681205247',                  // your publisher ID, like 'ca-pub-1234567890123456'
-  slot: '',                    // the ad unit's slot ID, like '1234567890'
+  slot: '7160252675',                    // the ad unit's slot ID, like '1234567890'
   hosts: ['beekadrill.com'],   // only show ads on these addresses
   showInInstalledApp: false    // true = also show in the Home Screen app (see note in chat)
 };
