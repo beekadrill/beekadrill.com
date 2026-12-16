@@ -8,6 +8,7 @@
 <link rel="icon" href="icon-192.png">
 <script src="config.js"></script>
 <script src="web-bridge.js"></script>
+<script src="ads.js" defer></script>
 </head><body>
 <title>Last Call</title>
 <style>
@@ -543,7 +544,7 @@ const SYNCERR={offline:"<b>Can't reach Google Drive right now.</b> Your entries 
   setup:"<b>This app isn't set up with Google yet.</b> Paste your Google client ID into config.js (see “Google Drive sync” in README.txt).",
   cancelled:"<b>Sync wasn't turned on.</b> Google sign-in was closed before it finished. If you didn't close it yourself, check “Google Drive sync” in README.txt.",
   badfile:`<b>The sync file in your Drive can't be read.</b> It's called ${SYNCFILE}. Nothing was changed. Move that file to the trash in Drive, then sync again to make a fresh one from this device.`};
-function dataMsg(){return DRIVE&&Y.on&&Y.last?"<b>Saved on this device and synced with your Google Drive.</b> Turn this on with the same Google account on your other devices (iPhone, iPad, Android or PC) to see the same entries there.":"<b>Saved on this device only.</b> Nothing is sent anywhere. Removing it from your Home Screen or clearing your browser's website data erases it, so save a backup now and then."}
+function dataMsg(){return DRIVE&&Y.on&&Y.last?"<b>Saved on this device and synced with your Google Drive.</b> Turn this on with the same Google account on your other devices (iPhone, iPad, Android or PC) to see the same entries there.":"<b>Saved on this device only.</b> Your entries aren't sent anywhere. Removing it from your Home Screen or clearing your browser's website data erases it, so save a backup now and then."}
 function drawDrive(){const el=$('driveBox');if(!el||!DRIVE)return;$('dataMsg').innerHTML=dataMsg();
   const when=Y.last?new Date(Y.last).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   const err=Y.err?`<div class="warn" role="status" style="margin:8px 0 0">${SYNCERR[Y.err]||"<b>Syncing with Google Drive didn't work.</b> Your entries are safe on this device."}${Y.code?` (code ${esc(Y.code)})`:''}${Y.detail?`<div class="muted" style="margin-top:6px;overflow-wrap:anywhere">Google said: ${esc(Y.detail)}</div>`:''}</div>`:'';
