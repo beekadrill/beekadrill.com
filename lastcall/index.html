@@ -11,6 +11,7 @@
 <script src="config.js"></script>
 <script src="web-bridge.js"></script>
 <script src="ads.js" defer></script>
+<script src="welcome.js" defer></script>
 </head><body>
 <title>Last Call</title>
 <style>
@@ -715,6 +716,8 @@ function render(){if(!VIEWS[tab])tab='cal';pendingRender=false;applyLook(S.setti
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;try{localStorage.setItem(KEY+'.tab',tab)}catch(e){}render();window.scrollTo(0,0)});
   $('app').innerHTML=VIEWS[tab][0]();VIEWS[tab][1]();$('dnOk')&&($('dnOk').onclick=()=>{lsSet('dn',1);render()});$('migrate')&&($('migrate').onclick=()=>{cloudSave();render();toast('Saved to your account')})}
 window.__back=()=>{if(!$('sheet').hidden){closeSheet();return true}if(tab!=='cal'){tab='cal';render();window.scrollTo(0,0);return true}return false};
+/* hook for the website's first-run welcome (welcome.js) */
+window.__lc={get S(){return S},get Y(){return Y},hasData,save,render,syncOn,SCHEMES,HS,detectBrowser,lsGet,lsSet,DRIVE};
 render();connect();
 if(DRIVE){syncNow();document.addEventListener('visibilitychange',()=>syncNow());setInterval(()=>{if(!document.hidden)syncNow()},60000)}
 }

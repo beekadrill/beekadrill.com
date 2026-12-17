@@ -90,6 +90,10 @@
 
   window.Android={driveToken:driveToken,saveFile:saveFile,setBars:setBars};
 
+  /* keep the browser's "install app" offer so the welcome screen can show an Install button */
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__installEvt=e});
+  addEventListener('appinstalled',function(){window.__installEvt=null});
+
   if('serviceWorker' in navigator&&location.protocol==='https:')
     addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
 })();
