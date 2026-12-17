@@ -80,7 +80,8 @@
         '<p class="lead">Log your shifts and tips, see what you really take home, and keep your bills on track.</p>'+
         '<ul class="feat"><li><b class="n">1</b>Add it to your Home Screen</li><li><b class="n">2</b>Choose whether to sync with Google Drive</li><li><b class="n">3</b>Pick your colors</li><li><b class="n">4</b>Enter your hourly wage</li></ul>'+
         '<p class="muted">Takes about a minute. You can change everything later in Tools → Settings.</p>',
-        '<button class="btn" id="wGo">Get started</button>');
+        '<button class="btn" id="wGo">Get started</button>'+
+        '<p class="muted" style="text-align:center;font-size:13px;margin:12px 0 0">By using Last Call, you agree to the <a href="../terms/" target="_blank" rel="noopener" style="color:inherit">Terms of Use</a> and <a href="../privacy/" target="_blank" rel="noopener" style="color:inherit">Privacy Policy</a>.</p>');
       root.querySelector('#wGo').onclick=next;
     },
     home:function(){
