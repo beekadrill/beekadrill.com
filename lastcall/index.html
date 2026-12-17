@@ -28,6 +28,7 @@
 <script src="ads.js" defer></script>
 <script src="welcome.js" defer></script>
 <script src="donate.js" defer></script>
+<script src="ios-note.js" defer></script>
 </head><body>
 <title>Last Call</title>
 <style>
@@ -391,7 +392,7 @@ function drawShift(k){const existed=!!S.shifts[k];
     $('saveShift').onclick=()=>{readDraft();const nk=v('sdate')||k;const keep=draft.filter(x=>['h','s','cd','cs','to'].some(f=>has(x[f])));
       if(nk!==k&&existed)delete S.shifts[k];
       if(!keep.length)delete S.shifts[nk];else S.shifts[nk]=(nk!==k&&S.shifts[nk])?S.shifts[nk].concat(keep):keep;
-      if(keep[0]&&keep[0].job)lsSet('lastJob',keep[0].job);save();closeSheet();const d=parse(nk);cy=d.getFullYear();cm=d.getMonth();render();toast('Shift saved')}})}
+      if(keep[0]&&keep[0].job)lsSet('lastJob',keep[0].job);save();closeSheet();const d=parse(nk);cy=d.getFullYear();cm=d.getMonth();render();toast('Shift saved');try{window.dispatchEvent(new Event('lc:shiftsaved'))}catch(e){}}})}
 
 /* ---------- BILLS ---------- */
 function renderBills(){const st=monthStats(cy,cm),bl=st.bl,left=st.bills-st.billsPaid,share=st.bills>0?st.billsPaid/st.bills:0;
