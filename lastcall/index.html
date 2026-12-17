@@ -350,7 +350,10 @@ function dueCard(){const L=dueList();if(!L.length)return'';
   return `<div class="card due" role="status"><b>${L.some(x=>x.diff<0)?'Bills need attention':'Bills due soon'}</b>${L.map(x=>`<div class="li"><span class="main"><b>${esc(x.b.name)}</b><span class="muted">${dueWhen(x)}</span></span><span class="amt">${money(x.b.amount)}</span><button class="btn ghost small" data-paid="${esc(x.b.id)}" data-mk="${x.mk}" aria-label="Mark ${esc(x.b.name)} paid">Paid</button></div>`).join('')}</div>`}
 function dueTag(b){if(b.paid||!has(b.day)||b.auto==='Yes')return'';const x=dueList().find(d=>d.b.id===b.id&&d.mk===mkey(cy,cm));return x?' · '+dueWhen(x).replace(/ · (was due|[A-Z][a-z]{2} ).*$/,''):''}
 function defaultDate(){const t=new Date();return(t.getFullYear()===cy&&t.getMonth()===cm)?key(t):key(new Date(cy,cm,1))}
-function openSheet(html,after){$('panel').innerHTML=html;$('sheet').hidden=false;after&&after();const f=$('panel').querySelector('input,select,button');f&&f.focus({preventScroll:true})}
+function openSheet(html,after){$('panel').innerHTML=html;$('sheet').hidden=false;after&&after();let f=$('panel').querySelector('input,select,button');
+  /* Don't focus a date box first: on phones that pops the date picker open. Focus the title instead; the date can still be tapped to change it. */
+  if(f&&f.type==='date'){const h=$('panel').querySelector('h2');if(h){h.tabIndex=-1;h.style.outline='none';f=h}}
+  f&&f.focus({preventScroll:true})}
 function closeSheet(){$('sheet').hidden=true;$('panel').innerHTML=''}
 $('sheet').addEventListener('click',e=>{if(e.target.id==='sheet')closeSheet()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('sheet').hidden)closeSheet()});
