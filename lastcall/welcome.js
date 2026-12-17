@@ -161,7 +161,8 @@
         '<ul class="feat">'+
         '<li><b class="n">✓</b>'+(L.Y.on?'Syncing with your Google Drive':'Saved on this device. Turn on Drive sync any time in Tools → Settings.')+'</li>'+
         '<li><b class="n">✓</b>'+(w?'Hourly wage: $'+esc(w):'No hourly wage yet. Add it in Tools → Settings.')+'</li>'+
-        '<li><b class="n">✓</b>Tap a day on the calendar to log your first shift.</li></ul>',
+        '<li><b class="n">✓</b>Tap a day on the calendar to log your first shift.</li></ul>'+
+        '<p class="muted">Need a hand? <a href="help/" style="color:var(--accT)">See how to use Last Call</a>.</p>',
         '<button class="btn" id="wEnd">Start using Last Call</button>');
       root.querySelector('#wEnd').onclick=finish;
     }

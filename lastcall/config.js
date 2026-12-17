@@ -10,3 +10,6 @@ window.LASTCALL_ADS = {
   hosts: ['beekadrill.com'],   // only show ads on these addresses
   showInInstalledApp: false    // true = also show in the Home Screen app (see note in chat)
 };
+
+/* Feedback: paste your Google Form's link between the quotes to show a "Send feedback" button. */
+window.LASTCALL_FEEDBACK_URL = '';

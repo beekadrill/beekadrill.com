@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-2496586681205247">
+<title>How to use Last Call · Beekadrill</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beekadrill">
+<meta property="og:title" content="How to use Last Call">
+<meta property="og:description" content="Logging shifts, multiple jobs, bills, Google Drive sync, backups and common questions.">
+<meta property="og:url" content="https://beekadrill.com/lastcall/help/">
+<meta property="og:image" content="https://beekadrill.com/lastcall/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="How to use Last Call">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="How to use Last Call">
+<meta name="twitter:description" content="Logging shifts, multiple jobs, bills, Google Drive sync, backups and common questions.">
+<meta name="twitter:image" content="https://beekadrill.com/lastcall/og.png">
+<link rel="canonical" href="https://beekadrill.com/lastcall/help/">
+<meta name="description" content="How to use Last Call, the free tips, shifts and bills tracker: logging shifts, multiple jobs, bills, Google Drive sync, backups and common questions.">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<style>
+:root{
+  --bg:#f6f1e7; --ink:#1d1a17; --mut:#6b635a; --card:#fffdf8; --line:#e6ddcd;
+  --acc:#b8780a; --accInk:#1d1a17; --honey:#f4b740; --shadow:0 1px 2px rgba(40,30,10,.06),0 8px 24px rgba(40,30,10,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16130f; --ink:#f3ede4; --mut:#a89f93; --card:#201c17; --line:#322c24;
+  --acc:#f4b740; --accInk:#16130f; --shadow:none;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(5vw,20px)}
+
+header.wrap{padding-top:28px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.01em;font-size:19px}
+.brand img{width:30px;height:30px;border-radius:8px}
+
+.hero{padding:clamp(48px,10vw,104px) 0 clamp(32px,6vw,56px)}
+.hero h1{margin:0;font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:700;
+  font-size:clamp(40px,7.5vw,76px);line-height:1.02;letter-spacing:-.025em;max-width:12ch}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--honey) 62%,var(--honey) 90%,transparent 90%)}
+@media (prefers-color-scheme:dark){.hero h1 em{background:none;color:var(--honey)}}
+.hero p{margin:20px 0 0;color:var(--mut);font-size:clamp(17px,2.2vw,20px);max-width:44ch}
+
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-weight:600;margin:0 0 16px}
+.apps{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px;margin:0 0 72px;padding:0;list-style:none}
+
+.app{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;box-shadow:var(--shadow);
+  display:flex;flex-direction:column;gap:14px}
+.app .top{display:flex;gap:14px;align-items:center}
+.app .icon{width:60px;height:60px;border-radius:15px;flex:none;object-fit:cover;background:var(--line)}
+.app h3{margin:0;font-size:21px;letter-spacing:-.01em;line-height:1.2}
+.app .kind{margin:2px 0 0;color:var(--mut);font-size:14px}
+.app .desc{margin:0;color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
+.chips li{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:auto;padding-top:4px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;
+  font-weight:650;text-decoration:none;background:var(--acc);color:var(--accInk);border:1px solid var(--acc)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.06)}
+.btn:focus-visible,.brand:focus-visible{outline:3px solid var(--honey);outline-offset:3px}
+.app.soon{border-style:dashed;box-shadow:none;background:transparent}
+.app.soon .btn{display:none}
+
+footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px;color:var(--mut);font-size:14px}
+
+.doc{max-width:700px;padding:clamp(28px,6vw,56px) 0 64px}
+.doc h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 12px}
+.doc .lead{font-size:19px;color:var(--mut);margin:0 0 20px}
+.doc h2{font-size:22px;text-transform:none;letter-spacing:-.01em;color:var(--ink);margin:40px 0 8px;font-weight:700;scroll-margin-top:16px}
+.doc p,.doc li{color:var(--ink)} .doc .muted{color:var(--mut);font-size:15px} .doc a{color:var(--acc)} .doc ul,.doc ol{padding-left:1.25em} .doc li{margin:6px 0}
+.doc code{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 5px;font-size:.92em}
+.toc{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px}.toc a{font-size:14px;text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:4px 12px;color:var(--ink)!important;background:var(--card)}
+details{border:1px solid var(--line);background:var(--card);border-radius:14px;padding:12px 16px;margin:0 0 10px}details summary{cursor:pointer;font-weight:650}details p{margin:10px 0 2px}
+.fb{margin-top:40px;padding:22px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.fb h2{margin-top:0}.fb .btn{width:auto}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="../../"><img src="../../favicon.svg" alt="">beekadrill</a></header>
+<main class="wrap"><article class="doc">
+<h1>How to use Last Call</h1>
+<p class="lead">Last Call is a free app for servers, bartenders and anyone who works for tips. Log your shifts, see what you really take home, and keep your bills on track.</p>
+<nav class="toc" aria-label="On this page"><a href="#start">Getting started</a><a href="#shifts">Logging shifts</a><a href="#jobs">More than one job</a><a href="#calendar">Calendar</a><a href="#bills">Bills</a><a href="#money">Money</a><a href="#year">Year</a><a href="#tools">Tools</a><a href="#sync">Google Drive sync</a><a href="#backup">Backups</a><a href="#faq">Questions</a></nav>
+
+<h2 id="start">Getting started</h2>
+<ol>
+<li><b>Open it</b> at <a href="../">beekadrill.com/lastcall</a>. The first time, a short welcome walks you through the next steps.</li>
+<li><b>Add it to your Home Screen.</b> On iPhone or iPad, tap Safari's <b>Share</b> button, then <b>Add to Home Screen</b>. On Android, open Chrome's <b>⋮</b> menu and tap <b>Add to Home screen</b> or <b>Install app</b>. On a computer, Chrome and Edge can install it as an app from the address bar.</li>
+<li><b>Always open it from that icon.</b> On iPhone and iPad, the Home Screen app keeps its own copy of your entries, separate from Safari.</li>
+<li><b>Set your wage</b> in Tools → Settings, and turn on Google Drive sync if you'd like your entries backed up and on all your devices.</li>
+</ol>
+<p class="muted">Want to look around first? On an empty calendar, tap <b>Fill with sample data</b>. When you're ready to start for real, go to Tools → Settings → Erase everything.</p>
+
+<h2 id="shifts">Logging shifts</h2>
+<p>Tap any day on the calendar, or <b>+ Log a shift</b>. For each shift you can enter:</p>
+<ul>
+<li><b>Hours</b> worked.</li>
+<li><b>Sales</b> (optional), used for your tip percentage and sales stats.</li>
+<li><b>Card tips</b> and <b>cash tips</b>. Prefer to type your total tips instead of cash? Tap <b>Enter total tips instead of cash tips</b>, and Last Call works out the cash part. You can switch back any time, or change it in Settings.</li>
+<li><b>Tip-out</b>: what you paid to bussers, bartenders, expo and so on. If you've set up tip-out rules (see <a href="#tools">Tools</a>), tap <b>Figure it from my tip-out rules</b> to fill it in.</li>
+</ul>
+<p><b>Take-home tips</b> are your total tips minus tip-out. Worked a double? Tap <b>+ Add another shift this day</b>. To change or delete a day, tap it again.</p>
+
+<h2 id="jobs">More than one job</h2>
+<p>In Tools → Settings → <b>Your jobs</b>, add each place you work with its hourly wage. Then:</p>
+<ul>
+<li>When you log a shift, pick the <b>Job</b>. Last Call remembers the last one you used.</li>
+<li>Each shift's estimated wages use that job's hourly wage. Leave a job's wage blank to use your main wage.</li>
+<li>On the Calendar and Year screens, tap a job at the top to see only its shifts, or scroll down to <b>By job</b> for side-by-side totals.</li>
+</ul>
+<p class="muted">Paychecks, bills and other income aren't split by job.</p>
+
+<h2 id="calendar">Calendar</h2>
+<p>Your home screen. The big number is your take-home tips for the month, with hours, shift count, tip % and what you made per hour (tips plus estimated wages). Each day shows what you took home; switch to <b>Show sales</b> to see sales instead. Below the calendar are week totals and the month's tips, tip-outs and sales.</p>
+
+<h2 id="bills">Bills</h2>
+<ul>
+<li>Add <b>monthly bills</b> with an amount, due day, category and whether they're on autopay. They show up every month to tick off.</li>
+<li>Add <b>yearly bills</b> (like car registration). They appear only in the month they're due.</li>
+<li>Tick a bill when you've paid it. Changing a bill's amount later doesn't change months you've already marked paid.</li>
+<li><b>Due-date warnings:</b> unpaid bills coming up soon, or overdue this month, appear at the top of the Calendar and Bills screens with a <b>Paid</b> button. Choose how far ahead to warn you (or turn it off) in Tools → Settings. Bills on autopay are left out.</li>
+</ul>
+<p class="muted">Warnings show when you open the app. Last Call doesn't send phone notifications.</p>
+
+<h2 id="money">Money</h2>
+<p>A monthly picture of everything coming in and going out:</p>
+<ul>
+<li><b>Paychecks:</b> add the pay date, hours and amount deposited. Last Call shows your gross pay and how much was withheld.</li>
+<li><b>Other income:</b> side gigs, refunds, gifts, things you sold.</li>
+<li><b>Set aside for taxes:</b> pick a percentage of take-home tips in Settings, and Last Call shows how much to put away. It's your own pick, not a tax calculation.</li>
+<li><b>Left over:</b> take-home tips + paychecks + other income − bills − set-aside.</li>
+<li><b>Tip reporting check:</b> type the tips shown on your paystubs to compare them with what you tracked.</li>
+</ul>
+
+<h2 id="year">Year</h2>
+<p>Your year at a glance: take-home tips, total pay, hours and tip % — plus what you're on pace for, your biggest months, and which days of the week pay best.</p>
+
+<h2 id="tools">Tools</h2>
+<ul>
+<li><b>Tip-out calculator:</b> enter tonight's sales and tips to see what you owe each person. Set up who you tip out and how (a % of sales, food, bar or tips, or a flat amount). The same rules power the tip-out button when you log a shift.</li>
+<li><b>Drawer:</b> count your cash drawer by bills, coins and rolls. It shows your total, what to drop after your starting bank, and whether you're over or short.</li>
+<li><b>Settings:</b> colors, light or dark mode, how you enter tips, wages and jobs, bill warnings, sync and backups.</li>
+</ul>
+
+<h2 id="sync">Google Drive sync</h2>
+<p>Turn on <b>Sync with Google Drive</b> in Tools → Settings (or in the welcome screens) and sign in with Google. Do the same with the same Google account on your other devices, and they'll all show the same entries.</p>
+<ul>
+<li>Last Call keeps <b>one file</b> in your Drive, called <code>last-call-sync.json</code>, and updates it in place. It can only see that file, nothing else in your Drive.</li>
+<li>You can move the file into a folder. <b>Don't rename it</b>, or your devices won't find it and will start a new one.</li>
+<li>If the file is deleted, nothing is lost: each device keeps a full copy and makes a new file on its next sync.</li>
+<li>To stop syncing, turn it off in Settings. To remove Last Call's access completely, go to <a href="https://myaccount.google.com/connections">your Google Account</a>.</li>
+<li>The file is created once you have something to save, like your first shift or bill.</li>
+</ul>
+
+<h2 id="backup">Backups and moving to a new device</h2>
+<ul>
+<li><b>Save a backup file</b> in Tools → Settings. On iPhone and iPad, choose <b>Save to Files</b>. On other devices it goes to your Downloads.</li>
+<li><b>Restore from a backup file</b> on the new device, in the same place.</li>
+<li><b>Export shifts for Google Sheets</b> saves a spreadsheet file (CSV) of every shift.</li>
+<li>With Google Drive sync on, you don't need to move anything: just turn on sync on the new device.</li>
+</ul>
+
+<h2 id="faq">Questions</h2>
+<details><summary>Is Last Call free?</summary><p>Yes, and it will stay free. The website version shows a small ad at the bottom of the page. If you'd like to support it, there's a <b>Donate</b> button in the top corner. Donations are completely optional.</p></details>
+<details><summary>Who can see my entries?</summary><p>Only you. Your entries are saved on your device, and in your own Google Drive if you turn on sync. They're never sent to beekadrill.com, and ads can't see them. See the <a href="../../privacy/">privacy page</a>.</p></details>
+<details><summary>I added it to my iPhone Home Screen and my entries are gone.</summary><p>On iPhone and iPad, the Home Screen app keeps its own copy, separate from Safari. If you entered things in Safari first, turn on Google Drive sync in both places, or save a backup in Safari and restore it in the Home Screen app.</p></details>
+<details><summary>Why don't I see ads in the Home Screen app?</summary><p>Ads only show when Last Call is open in a regular browser tab.</p></details>
+<details><summary>My numbers look wrong after changing my wage.</summary><p>Estimated wages always use your current wage (or job wage). Paychecks you've entered keep their own numbers.</p></details>
+<details><summary>How do I start over?</summary><p>Tools → Settings → Erase everything. If sync is on, this erases this device only and turns sync off here; your Google Drive copy and other devices keep everything.</p></details>
+<details><summary>Can I use it on Android or my computer?</summary><p>Yes. Open beekadrill.com/lastcall in Chrome or Edge and install it, or just bookmark it. Turn on Google Drive sync to keep everything together.</p></details>
+
+<div class="fb" id="fb" hidden><h2>Still stuck, or have an idea?</h2><p>We'd love to hear from you.</p><a class="btn" id="fbLink" href="#" target="_blank" rel="noopener">Send feedback</a></div>
+
+<p style="margin-top:36px"><a class="btn" href="../">Open Last Call</a></p>
+</article></main>
+<footer class="wrap">© <span id="y">2026</span> Beekadrill · <a href="../../">Home</a> · <a href="../../privacy/">Privacy</a></footer>
+<script src="../config.js"></script>
+<script>document.getElementById('y').textContent=new Date().getFullYear();
+(function(){var u=String(window.LASTCALL_FEEDBACK_URL||'').trim();if(/^https:\/\/[^\s"'<>]+$/.test(u)){document.getElementById('fbLink').href=u;document.getElementById('fb').hidden=false}})();</script>
+</body>
+</html>

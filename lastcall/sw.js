@@ -1,6 +1,6 @@
 /* Keeps Last Call working offline. Always tries the network first so updates to your site show up. */
-const CACHE='lastcall-v5';
-const FILES=['./','index.html','config.js','web-bridge.js','ads.js','welcome.js','donate.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','favicon.svg'];
+const CACHE='lastcall-v6';
+const FILES=['./','index.html','config.js','web-bridge.js','ads.js','welcome.js','donate.js','help/','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png','icon-maskable-512.png','favicon.svg'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{
