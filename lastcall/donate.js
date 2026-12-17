@@ -9,11 +9,11 @@
 
   var css=document.createElement('style');
   css.textContent=
-  '#donateBtn{position:fixed;z-index:9;top:calc(env(safe-area-inset-top,0px) + 6px);'+
+  '#donateBtn{position:absolute;z-index:9;top:calc(env(safe-area-inset-top,0px) + 6px);'+
     'right:max(16px,4vw,env(safe-area-inset-right,0px),calc((100vw - 620px)/2 + max(4vw,16px)));'+
     'display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:0 13px;border-radius:16px;'+
     'border:1px solid var(--line);background:var(--bg);color:var(--accT);font:inherit;font-size:14px;font-weight:700;cursor:pointer;'+
-    'box-shadow:0 2px 10px rgba(0,0,0,.12)}'+
+    'box-shadow:0 1px 4px rgba(0,0,0,.08)}'+
   '#donateBtn:hover{background:var(--acc2)}'+
   '#donateSheet .panel{text-align:left}'+
   '#donateSheet .dh{display:flex;align-items:center;gap:10px;margin:0 0 6px}'+
