@@ -62,7 +62,9 @@ body{margin:0;background:var(--bg);color:var(--ink);
 a{color:inherit}
 .wrap{max-width:960px;margin:0 auto;padding:0 max(5vw,20px)}
 
-header.wrap{padding-top:28px}
+header.wrap{padding-top:28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav{display:flex;gap:18px;font-size:15px}.nav a{text-decoration:none;color:var(--mut)}.nav a[aria-current]{color:var(--ink);font-weight:650}
+.nav a:hover{color:var(--ink)}.nav a:focus-visible{outline:3px solid var(--honey);outline-offset:3px;border-radius:4px}
 .brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.01em;font-size:19px}
 .brand img{width:30px;height:30px;border-radius:8px}
 
@@ -100,6 +102,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
 <body>
 <header class="wrap">
   <a class="brand" href="./"><img src="favicon.svg" alt="">beekadrill</a>
+  <nav class="nav" aria-label="Site"><a aria-current="page" href="./">Apps</a><a href="articles/">Articles</a></nav>
 </header>
 
 <main class="wrap">
@@ -149,7 +152,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
 </main>
 
 <footer class="wrap">
-  © <span id="y">2026</span> Beekadrill · <a href="privacy/">Privacy</a>
+  © <span id="y">2026</span> Beekadrill · <a href="articles/">Articles</a> · <a href="privacy/">Privacy</a>
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear()</script>
 </body>

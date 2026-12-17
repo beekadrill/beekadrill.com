@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-2496586681205247">
+<title>Your Weather App Doesn’t Need to Know Who You Are · Beekadrill</title>
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Beekadrill">
+<meta property="og:title" content="Your Weather App Doesn’t Need to Know Who You Are · Beekadrill">
+<meta property="og:description" content="Why so many apps make you sign in, and why Beekadrill apps keep your data on your device or in your own cloud instead.">
+<meta property="og:url" content="https://beekadrill.com/articles/weather-app-privacy/">
+<meta property="og:image" content="https://beekadrill.com/og-home.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Beekadrill">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Your Weather App Doesn’t Need to Know Who You Are · Beekadrill">
+<meta name="twitter:description" content="Why so many apps make you sign in, and why Beekadrill apps keep your data on your device or in your own cloud instead.">
+<meta name="twitter:image" content="https://beekadrill.com/og-home.png">
+<link rel="canonical" href="https://beekadrill.com/articles/weather-app-privacy/">
+<meta name="description" content="Why so many apps make you sign in, and why Beekadrill apps keep your data on your device or in your own cloud instead.">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "BlogPosting",
+ "headline": "Your Weather App Doesn’t Need to Know Who You Are",
+ "description": "Why so many apps make you sign in, and why Beekadrill apps keep your data on your device or in your own cloud instead.",
+ "datePublished": "2026-12-17",
+ "url": "https://beekadrill.com/articles/weather-app-privacy/",
+ "mainEntityOfPage": "https://beekadrill.com/articles/weather-app-privacy/",
+ "image": "https://beekadrill.com/og-home.png",
+ "author": {"@id": "https://beekadrill.com/#org"},
+ "publisher": {"@id": "https://beekadrill.com/#org"},
+ "isPartOf": {"@id": "https://beekadrill.com/#website"}
+}
+</script>
+<link rel="icon" href="../../favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<meta property="article:published_time" content="2026-12-17">
+<style>
+:root{
+  --bg:#f6f1e7; --ink:#1d1a17; --mut:#6b635a; --card:#fffdf8; --line:#e6ddcd;
+  --acc:#b8780a; --accInk:#1d1a17; --honey:#f4b740; --shadow:0 1px 2px rgba(40,30,10,.06),0 8px 24px rgba(40,30,10,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16130f; --ink:#f3ede4; --mut:#a89f93; --card:#201c17; --line:#322c24;
+  --acc:#f4b740; --accInk:#16130f; --shadow:none;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);
+  font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.wrap{max-width:960px;margin:0 auto;padding:0 max(5vw,20px)}
+
+header.wrap{padding-top:28px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.01em;font-size:19px}
+.brand img{width:30px;height:30px;border-radius:8px}
+
+.hero{padding:clamp(48px,10vw,104px) 0 clamp(32px,6vw,56px)}
+.hero h1{margin:0;font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:700;
+  font-size:clamp(40px,7.5vw,76px);line-height:1.02;letter-spacing:-.025em;max-width:12ch}
+.hero h1 em{font-style:normal;background:linear-gradient(transparent 62%,var(--honey) 62%,var(--honey) 90%,transparent 90%)}
+@media (prefers-color-scheme:dark){.hero h1 em{background:none;color:var(--honey)}}
+.hero p{margin:20px 0 0;color:var(--mut);font-size:clamp(17px,2.2vw,20px);max-width:44ch}
+
+h2{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-weight:600;margin:0 0 16px}
+
+footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px;color:var(--mut);font-size:14px}
+header.wrap{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav{display:flex;gap:18px;font-size:15px}.nav a{text-decoration:none;color:var(--mut)}.nav a[aria-current]{color:var(--ink);font-weight:650}
+.nav a:hover{color:var(--ink)}.nav a:focus-visible{outline:3px solid var(--honey);outline-offset:3px;border-radius:4px}
+.doc{max-width:680px;padding:clamp(32px,7vw,64px) 0 64px}
+.doc h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:clamp(34px,6vw,52px);line-height:1.05;letter-spacing:-.02em;margin:0 0 8px}
+.doc h2{font-size:20px;text-transform:none;letter-spacing:-.01em;color:var(--ink);margin:36px 0 8px;font-weight:700}
+.doc p,.doc li{color:var(--ink)} .doc .muted{color:var(--mut);font-size:15px}
+.doc a{color:var(--acc)} .doc ul{padding-left:1.2em}
+
+.doc{max-width:680px}.doc p,.doc li{font-size:18px;line-height:1.65}
+.doc .muted{font-size:15px;margin:0 0 28px}
+.doc .back{display:inline-block;margin-top:40px;font-weight:650}
+</style>
+</head>
+<body>
+<header class="wrap"><a class="brand" href="../../"><img src="../../favicon.svg" alt="">beekadrill</a>
+<nav class="nav" aria-label="Site"><a href="../../">Apps</a><a aria-current="page" href="../../articles/">Articles</a></nav></header>
+<main class="wrap"><article class="doc">
+<h1>Your Weather App Doesn’t Need to Know Who You Are</h1>
+<p class="muted"><time datetime="2026-12-17">December 17, 2026</time></p>
+
+<p>I downloaded a new weather app the other day. Before it would show me the forecast, it walked me through a setup screen that asked me to sign in. I skipped it. It asked again. I skipped it again. On the third try, I finally got past it and reached what I came for: the weather.</p>
+
+<p>The reason they gave was that an account would let them customize my widgets and personalize the app. But it’s weather. As long as it knows where I am, I don’t need it to do anything more than tell me whether to grab a jacket.</p>
+
+<h2>Why every app wants you to sign in</h2>
+<p>That experience isn’t unusual anymore. More and more apps push you to create an account even when they work perfectly fine without one. An account ties everything you do in the app back to you: when you open it, where you are, what you tap on. That information is valuable, and it often ends up used for advertising or sold to someone else. “Personalization” is the friendly word on the screen, but the data is usually the real reason.</p>
+
+<p>As a user, that leaves you wondering where your information is going and who’s looking at it. Most of the time, you never get a straight answer.</p>
+
+<h2>How I build my apps</h2>
+<p>When I make apps, your privacy comes first. I have no interest in collecting your data, and I’m not going to sell it. Here’s what that means in practice:</p>
+<ul>
+<li><b>Your data stays with you.</b> Everything an app needs is kept on your device, or in your own cloud storage, like your Google Drive, if you want it synced.</li>
+<li><b>No account with me.</b> There’s nothing to sign up for, because there’s nothing for me to keep.</li>
+<li><b>No servers full of your information.</b> There’s no database on my end holding your stuff.</li>
+</ul>
+
+<p>My tips and bills app, <a href="../../lastcall/">Last Call</a>, works exactly this way. Your entries live in your own Google Drive, not on a server I run. I never see them.</p>
+
+<p>I built Last Call with the help of AI, and privacy was part of the plan from the very first step. Every time I described a feature, the rule was the same: it had to work without an account with me, without a server of mine, and without collecting anything about you. AI made it possible for one person to build a full app, and it didn’t take a data-hungry backend to do it.</p>
+
+<h2>It’s better for both of us</h2>
+<p>This isn’t just about principle. Keeping data with the user is a better deal all around. You don’t have to wonder where your information is going, because it isn’t going anywhere. And I don’t have to pay for servers to store and protect a pile of data I never needed in the first place.</p>
+
+<p>An app should do the job you downloaded it for. If that job is showing you the weather, it should just show you the weather. If that job is keeping track of your finances, then let’s just stick to that.</p>
+
+<a class="back" href="../">← All articles</a>
+</article></main>
+<footer class="wrap">© <span id="y">2026</span> Beekadrill · <a href="../../">Home</a> · <a href="../../privacy/">Privacy</a></footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>
