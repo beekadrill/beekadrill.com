@@ -1,0 +1,522 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Privacy Checkup · Beekadrill</title>
+<meta name="description" content="See what your browser and device give away, find where you show up online, and get step-by-step fixes. Runs entirely in your browser.">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --bg:#f6f1e7; --ink:#1d1a17; --mut:#6b635a; --card:#fffdf8; --line:#e6ddcd;
+  --acc:#b8780a; --accInk:#fffdf8; --honey:#f4b740;
+  --good:#2f7d4f; --goodBg:#e3f1e7; --warn:#a6620a; --warnBg:#fbeed6; --bad:#b3372b; --badBg:#f8e1dd; --infoBg:#ece6da;
+  --shadow:0 1px 2px rgba(40,30,10,.06),0 8px 24px rgba(40,30,10,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16130f; --ink:#f3ede4; --mut:#a89f93; --card:#201c17; --line:#322c24;
+  --acc:#f4b740; --accInk:#16130f;
+  --good:#7fd19d; --goodBg:#1d2e23; --warn:#f4b740; --warnBg:#33281a; --bad:#f08a7e; --badBg:#3a201d; --infoBg:#2a251f;
+  --shadow:none;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
+a{color:var(--acc)}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(4vw,16px)}
+header.wrap{padding-top:22px;display:flex;align-items:center;justify-content:space-between}
+.brand{display:inline-flex;align-items:center;gap:9px;text-decoration:none;color:var(--ink);font-weight:700;font-size:17px}
+.brand img{width:26px;height:26px}
+.pill{font-size:12px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:clamp(32px,7vw,46px);line-height:1.08;margin:28px 0 10px;letter-spacing:-.01em}
+.lede{color:var(--mut);margin:0 0 22px;max-width:560px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin:0 0 16px}
+.scoreCard{display:flex;gap:18px;align-items:center}
+.ring{--p:0;flex:none;width:96px;height:96px;border-radius:50%;display:grid;place-items:center;
+  background:conic-gradient(var(--ringC,var(--acc)) calc(var(--p)*1%),var(--line) 0);transition:--p .6s}
+.ring>div{width:76px;height:76px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-weight:750;font-size:26px}
+.ring small{display:block;font-size:11px;font-weight:600;color:var(--mut);margin-top:-6px}
+.scoreCard h2{margin:0 0 4px;font-size:19px}
+.scoreCard p{margin:0;color:var(--mut);font-size:15px}
+nav.tabs{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;gap:6px;padding:10px 0;margin-bottom:8px;overflow-x:auto;scrollbar-width:none}
+nav.tabs button{flex:1 0 auto;font:inherit;font-size:15px;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 14px;border-radius:99px;cursor:pointer}
+nav.tabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+section[hidden]{display:none}
+h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);margin:22px 0 10px}
+.check{display:flex;gap:12px;padding:14px 0;border-top:1px solid var(--line)}
+.check:first-child{border-top:0;padding-top:2px}
+.badge{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px}
+.good .badge{background:var(--goodBg);color:var(--good)}
+.warn .badge{background:var(--warnBg);color:var(--warn)}
+.bad .badge{background:var(--badBg);color:var(--bad)}
+.info .badge,.wait .badge{background:var(--infoBg);color:var(--mut)}
+.check h4{margin:2px 0 2px;font-size:16px}
+.check p{margin:0;color:var(--mut);font-size:15px}
+.fix{margin-top:8px;font-size:14.5px;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.fix b{color:var(--ink)}
+.status{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}
+.good .status{color:var(--good)}.warn .status{color:var(--warn)}.bad .status{color:var(--bad)}.info .status,.wait .status{color:var(--mut)}
+dl.seen{display:grid;grid-template-columns:max-content 1fr;gap:6px 14px;margin:0;font-size:14.5px}
+dl.seen dt{color:var(--mut)}dl.seen dd{margin:0;word-break:break-word}
+.todo{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+.todo:first-child{border-top:0;padding-top:2px}
+.todo input{flex:none;width:22px;height:22px;margin:2px 0 0;accent-color:var(--good)}
+.todo b{display:block;font-size:15.5px}
+.todo span{color:var(--mut);font-size:14.5px}
+.todo.done b{text-decoration:line-through;color:var(--mut)}
+.progress{height:8px;border-radius:99px;background:var(--line);overflow:hidden;margin:4px 0 14px}
+.progress>div{height:100%;width:0;background:var(--good);transition:width .3s}
+label.f{display:block;font-size:14px;font-weight:600;margin:0 0 4px}
+input.t{width:100%;font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input.t:focus{outline:3px solid var(--honey);outline-offset:0;border-color:transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid2 .full{grid-column:1/-1}
+.btn{font:inherit;font-weight:650;border:0;border-radius:10px;background:var(--acc);color:var(--accInk);padding:11px 18px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.links{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.links a{display:inline-block;text-decoration:none;font-size:14.5px;font-weight:600;color:var(--ink);border:1px solid var(--line);background:var(--bg);padding:8px 12px;border-radius:99px}
+.links a:hover{border-color:var(--acc)}
+.broker{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.broker:first-child{border-top:0}
+.broker input{flex:none;width:22px;height:22px;margin:3px 0 0;accent-color:var(--good)}
+.broker .body{flex:1;min-width:0}
+.broker b{font-size:15.5px}
+.broker p{margin:2px 0 6px;color:var(--mut);font-size:14px}
+.broker .links{margin-top:0}
+.broker.done b{text-decoration:line-through;color:var(--mut)}
+.note{font-size:14px;color:var(--mut)}
+.soon{border-style:dashed;background:transparent;box-shadow:none}
+footer{color:var(--mut);font-size:13.5px;padding:24px 0 40px;text-align:center}
+@media (max-width:520px){nav.tabs{gap:5px}nav.tabs button{font-size:14px;padding:8px 10px}.grid2{grid-template-columns:1fr}.scoreCard{gap:14px}.ring{width:84px;height:84px}.ring>div{width:66px;height:66px;font-size:22px}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="/"><img src="/favicon.svg" alt="">Beekadrill</a>
+  <span class="pill">Preview</span>
+</header>
+
+<main class="wrap">
+  <h1>Privacy Checkup</h1>
+  <p class="lede">See what this browser gives away, lock down your device, and find where you show up online. Everything runs on your device. Nothing is sent to Beekadrill.</p>
+
+  <div class="card scoreCard" aria-live="polite">
+    <div class="ring" id="ring"><div><span id="score">…</span></div></div>
+    <div>
+      <h2 id="scoreTitle">Checking your browser…</h2>
+      <p id="scoreSub">This takes a couple of seconds.</p>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" aria-selected="true" data-tab="browser">Browser</button>
+    <button role="tab" aria-selected="false" data-tab="device">Device</button>
+    <button role="tab" aria-selected="false" data-tab="online">Find me</button>
+    <button role="tab" aria-selected="false" data-tab="remove">Remove me</button>
+  </nav>
+
+  <!-- BROWSER -->
+  <section id="tab-browser">
+    <h3>Checks</h3>
+    <div class="card" id="checks"></div>
+    <h3>What any website can see about you</h3>
+    <div class="card">
+      <p class="note" style="margin-top:0">Each detail is harmless alone. Together they can work like a fingerprint that follows you between sites, even without cookies.</p>
+      <dl class="seen" id="seen"></dl>
+    </div>
+    <h3>Tips for <span id="browserName">your browser</span></h3>
+    <div class="card" id="browserTips"></div>
+    <div style="text-align:center;margin:6px 0 10px"><button class="btn ghost" id="rerun">Run checks again</button></div>
+  </section>
+
+  <!-- DEVICE -->
+  <section id="tab-device" hidden>
+    <h3>Checklist for <span id="osName">your device</span></h3>
+    <div class="card">
+      <div class="progress"><div id="devProg"></div></div>
+      <div id="devList"></div>
+    </div>
+    <p class="note">A web page can't look inside your phone or computer's settings, so this is a checklist. Your ticks are saved only in this browser. Menu names can differ a little by version and maker.</p>
+    <div class="links" id="osSwitch" style="margin-bottom:8px"></div>
+  </section>
+
+  <!-- FIND ME -->
+  <section id="tab-online" hidden>
+    <h3>Search for yourself</h3>
+    <div class="card">
+      <form id="findForm" class="grid2" autocomplete="off">
+        <div class="full"><label class="f" for="fName">Full name</label><input class="t" id="fName" placeholder="Jane Smith" required></div>
+        <div><label class="f" for="fCity">City</label><input class="t" id="fCity" placeholder="Springfield"></div>
+        <div><label class="f" for="fState">State</label><input class="t" id="fState" placeholder="MO"></div>
+        <div class="full"><label class="f" for="fPhone">Phone (optional)</label><input class="t" id="fPhone" inputmode="tel" placeholder="555-123-4567"></div>
+        <div class="full"><button class="btn" type="submit">Make my search links</button></div>
+      </form>
+      <p class="note" style="margin-bottom:0">Nothing you type is saved or sent anywhere. It's only placed into the search links below, which open on the search site when you tap them.</p>
+    </div>
+    <div id="findResults" hidden>
+      <h3>Search engines</h3>
+      <div class="card"><div class="links" id="engineLinks"></div></div>
+      <h3>People-search sites</h3>
+      <div class="card">
+        <p class="note" style="margin-top:0">These search each site through Google. If your profile shows up, go to <b>Remove me</b> to opt out of that site.</p>
+        <div class="links" id="brokerSearchLinks"></div>
+      </div>
+    </div>
+    <h3>Free tools from the big companies</h3>
+    <div class="card">
+      <div class="check info"><div class="badge">G</div><div><h4>Google “Results about you”</h4><p>Ask Google to remove search results that show your phone, home address or email, and get alerts when new ones appear.</p><div class="links"><a href="https://myactivity.google.com/results-about-you" target="_blank" rel="noopener">Open Google’s tool</a></div></div></div>
+      <div class="check info"><div class="badge">@</div><div><h4>Has your email leaked?</h4><p>Have I Been Pwned shows which data breaches your email was part of. Type your email on their site.</p><div class="links"><a href="https://haveibeenpwned.com/" target="_blank" rel="noopener">Open Have I Been Pwned</a></div></div></div>
+    </div>
+  </section>
+
+  <!-- REMOVE ME -->
+  <section id="tab-remove" hidden>
+    <h3>Opt out of people-search sites</h3>
+    <div class="card">
+      <div class="progress"><div id="brkProg"></div></div>
+      <div id="brokerList"></div>
+    </div>
+    <p class="note">Tips: use a spare email address for opt-outs, since some sites send a confirmation link. Removal can take a few days to a few weeks, and profiles sometimes come back, so check again every few months. If a link stops working, search the site's name plus “opt out”.</p>
+    <div class="card soon">
+      <h4 style="margin:0 0 4px">Hands-off removal (coming later)</h4>
+      <p class="note" style="margin:0">Opting out of hundreds of sites by hand takes hours. A future version may offer automatic removal and monitoring through a privacy removal service.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="wrap">
+  Runs entirely in your browser. To test tracker blocking, this page tries to load one Google ad script and reports whether your browser blocked it.<br>
+  © <span id="y">2026</span> Beekadrill · <a href="/privacy/">Privacy</a> · <a href="/terms/">Terms</a>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem("pc_"+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem("pc_"+k,JSON.stringify(v))}catch(e){}}};
+$("#y").textContent=new Date().getFullYear();
+
+/* ---------- Tabs ---------- */
+document.querySelectorAll("nav.tabs button").forEach(b=>b.addEventListener("click",()=>{
+  document.querySelectorAll("nav.tabs button").forEach(x=>x.setAttribute("aria-selected",x===b));
+  document.querySelectorAll("main section").forEach(s=>s.hidden=s.id!=="tab-"+b.dataset.tab);
+}));
+
+/* ---------- Detect browser & OS ---------- */
+const ua=navigator.userAgent;
+const isIOS=/iPhone|iPad|iPod/.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+const os=isIOS?"ios":/Android/.test(ua)?"android":/Windows/.test(ua)?"windows":/CrOS/.test(ua)?"chromeos":/Mac/.test(ua)?"mac":/Linux/.test(ua)?"linux":"other";
+const OS_NAMES={ios:"iPhone & iPad",android:"Android",windows:"Windows",mac:"Mac",chromeos:"Chromebook",linux:"Linux",other:"your device"};
+let browser="other";
+if(navigator.brave&&typeof navigator.brave.isBrave==="function")browser="brave";
+else if(/DuckDuckGo|Ddg\//.test(ua))browser="ddg";
+else if(/SamsungBrowser/.test(ua))browser="samsung";
+else if(/Edg(A|iOS)?\//.test(ua))browser="edge";
+else if(/OPR\/|Opera/.test(ua))browser="opera";
+else if(/Firefox\/|FxiOS/.test(ua))browser="firefox";
+else if(/Chrome\/|CriOS/.test(ua))browser="chrome";
+else if(/Safari\//.test(ua))browser="safari";
+const BROWSER_NAMES={brave:"Brave",ddg:"DuckDuckGo",samsung:"Samsung Internet",edge:"Microsoft Edge",opera:"Opera",firefox:"Firefox",chrome:"Chrome",safari:"Safari",other:"your browser"};
+$("#browserName").textContent=BROWSER_NAMES[browser];
+
+/* ---------- Checks ---------- */
+function gpcCheck(){
+  const on=navigator.globalPrivacyControl===true;
+  const fix={
+    firefox:"Settings › Privacy & Security › turn on <b>Tell websites not to sell or share my data</b>.",
+    chrome:"Chrome doesn't have this built in. Add a privacy extension that sends it, such as Privacy Badger, or switch to a browser that does (Brave, Firefox, DuckDuckGo).",
+    edge:"Edge doesn't have this built in. A privacy extension such as Privacy Badger can send it.",
+    safari:"Safari doesn't send it yet. On Apple devices, Brave, Firefox and DuckDuckGo can.",
+    samsung:"Samsung Internet doesn't send it. Brave, Firefox and DuckDuckGo do."
+  }[browser]||"Use a browser that sends it (Brave, Firefox, DuckDuckGo) or add a privacy extension such as Privacy Badger.";
+  return {id:"gpc",w:20,title:"“Do not sell my data” signal",
+    level:on?"good":"bad",status:on?"On":"Off",
+    text:on?"Your browser tells every site not to sell or share your data (Global Privacy Control). In many states, sites have to honor it.":"Your browser isn't sending Global Privacy Control, a signal that tells sites not to sell or share your data. In many states, sites must honor it.",
+    fix:on?null:fix};
+}
+
+function cookieCheck(){
+  const blocks=["brave","firefox","safari","ddg"].includes(browser)||isIOS;
+  const fix={
+    chrome:"Settings › Privacy and security › <b>Third-party cookies</b> › choose <b>Block third-party cookies</b>.",
+    edge:"Settings › Privacy, search, and services › <b>Tracking prevention</b> › choose <b>Strict</b>. Then Cookies and site permissions › Manage cookies › turn on <b>Block third-party cookies</b>.",
+    samsung:"Menu › Settings › Privacy › turn on <b>Smart anti-tracking</b>, and turn on <b>Block third-party cookies</b> under Sites and downloads (or Browsing privacy).",
+    opera:"Settings › Privacy & security › Third-party cookies › <b>Block third-party cookies</b>."
+  }[browser]||"Look in your browser's privacy settings for <b>Block third-party cookies</b>.";
+  return {id:"cookies",w:20,title:"Cross-site cookies",
+    level:blocks?"good":"warn",status:blocks?"Blocked by default":"Probably allowed",
+    text:blocks?`${BROWSER_NAMES[browser]==="your browser"?"Your browser":BROWSER_NAMES[browser]} blocks cookies that follow you from site to site unless you've changed its settings.`:`${BROWSER_NAMES[browser]} allows cookies that follow you from site to site unless you've turned them off. A page can't check this setting directly.`,
+    fix:blocks?null:fix};
+}
+
+async function trackerCheck(){
+  // 1) Bait element that ad blockers hide
+  const bait=document.createElement("div");
+  bait.className="adsbox ad-banner ad-placement textads banner-ads pub_300x250";
+  bait.style.cssText="position:absolute;left:-9999px;top:-9999px;width:2px;height:2px";
+  bait.innerHTML="&nbsp;";
+  document.body.appendChild(bait);
+  // 2) Request to a well-known ad/tracker script
+  let netBlocked=false;
+  try{
+    const ctl=new AbortController();const t=setTimeout(()=>ctl.abort(),4000);
+    await fetch("https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js",{mode:"no-cors",cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer",signal:ctl.signal});
+    clearTimeout(t);
+  }catch(e){netBlocked=true}
+  await new Promise(r=>setTimeout(r,150));
+  const cs=getComputedStyle(bait);
+  const hidden=bait.offsetHeight===0||cs.display==="none"||cs.visibility==="hidden";
+  bait.remove();
+  const blocked=netBlocked||hidden;
+  const fix=({
+    chrome:"Chrome won't block trackers on its own. Add a content blocker extension such as uBlock Origin Lite, or switch to Brave or Firefox.",
+    edge:"Set Tracking prevention to <b>Strict</b> (Settings › Privacy, search, and services), or add uBlock Origin from the Edge add-ons store.",
+    firefox:"Settings › Privacy & Security › Enhanced Tracking Protection › <b>Strict</b>, or add the uBlock Origin add-on.",
+    safari:"Add a content blocker from the App Store (for example AdGuard or 1Blocker), then turn it on in Settings › Apps › Safari › Extensions.",
+    samsung:"Menu › Ad blockers (or Add-ons) and install one of the listed blockers.",
+    brave:"Tap the Brave lion icon and make sure Shields are up. Set trackers & ads blocking to <b>Aggressive</b> in Settings › Shields."
+  })[browser]||"Install a content blocker such as uBlock Origin or AdGuard, or switch to Brave or Firefox.";
+  return {id:"trackers",w:25,title:"Ad & tracker blocking",
+    level:blocked?"good":"bad",status:blocked?"Blocking":"Not blocking",
+    text:blocked?"Known ad and tracking scripts were blocked. That stops a lot of companies from watching you across sites.":"A known ad and tracking script loaded with nothing stopping it. Trackers like it can watch what you do across many sites.",
+    fix:blocked?null:fix};
+}
+
+function webrtcCheck(){
+  return new Promise(resolve=>{
+    const done=(level,status,text,fix)=>resolve({id:"webrtc",w:15,title:"Local network address",level,status,text,fix});
+    if(typeof RTCPeerConnection==="undefined")return done("good","Hidden","Your browser has WebRTC turned off, so sites can't read your network addresses through it.",null);
+    let pc;try{pc=new RTCPeerConnection({iceServers:[]})}catch(e){return done("good","Hidden","WebRTC is restricted in this browser.",null)}
+    const ips=new Set();let masked=false;
+    pc.onicecandidate=e=>{
+      if(!e.candidate||!e.candidate.candidate)return;
+      const c=e.candidate.candidate;
+      if(/\.local\b/.test(c))masked=true;
+      const m=c.match(/(\d{1,3}(?:\.\d{1,3}){3})|([0-9a-f]{1,4}(?::[0-9a-f]{0,4}){2,7})/i);
+      if(m&&!/\.local\b/.test(c))ips.add(m[0]);
+    };
+    try{pc.createDataChannel("x");pc.createOffer().then(o=>pc.setLocalDescription(o)).catch(()=>{})}catch(e){}
+    setTimeout(()=>{
+      try{pc.close()}catch(e){}
+      if(ips.size){
+        const list=[...ips].slice(0,2).map(esc).join(", ");
+        done("warn","Visible",`Sites can read your device's address on your home or work network (${list}) through WebRTC. It doesn't reveal where you are, but it makes you easier to tell apart.`,
+          browser==="firefox"?"Type <b>about:config</b> in the address bar, search <b>media.peerconnection.ice.default_address_only</b> and set it to true.":"Brave: Settings › Privacy and security › WebRTC IP handling policy › <b>Disable non-proxied UDP</b>. In Chrome or Edge, an extension like uBlock Origin can block this (Settings › Privacy › Prevent WebRTC from leaking local IP addresses).");
+      }else{
+        done("good","Hidden",masked?"Your browser hides your local network address behind a random name.":"No network addresses were exposed through WebRTC.",null);
+      }
+    },1500);
+  });
+}
+
+function fingerprintInfo(){
+  const out={};
+  let gpu="Not available";
+  try{
+    const c=document.createElement("canvas");const gl=c.getContext("webgl")||c.getContext("experimental-webgl");
+    if(gl){const ext=gl.getExtension("WEBGL_debug_renderer_info");gpu=ext?gl.getParameter(ext.UNMASKED_RENDERER_WEBGL):gl.getParameter(gl.RENDERER)}
+  }catch(e){}
+  let canvasSig="Blocked";
+  try{
+    const c=document.createElement("canvas");c.width=220;c.height=40;const x=c.getContext("2d");
+    x.textBaseline="top";x.font="16px Arial";x.fillStyle="#f60";x.fillRect(100,1,62,20);x.fillStyle="#069";x.fillText("Beekadrill ✓ 🐝",2,6);x.fillStyle="rgba(102,204,0,.7)";x.fillText("Beekadrill ✓ 🐝",4,10);
+    const d=c.toDataURL();let h=0;for(let i=0;i<d.length;i++){h=(h*31+d.charCodeAt(i))|0}
+    canvasSig=(h>>>0).toString(16).toUpperCase();
+  }catch(e){}
+  let tz="Unknown";try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone}catch(e){}
+  out["Browser"]=BROWSER_NAMES[browser]==="your browser"?"Unknown":BROWSER_NAMES[browser];
+  out["System"]=OS_NAMES[os]==="your device"?"Unknown":OS_NAMES[os];
+  out["Time zone"]=tz;
+  out["Languages"]=(navigator.languages||[navigator.language]).join(", ");
+  out["Screen"]=`${screen.width} × ${screen.height} at ${window.devicePixelRatio||1}x`;
+  out["CPU cores"]=navigator.hardwareConcurrency||"Hidden";
+  if("deviceMemory" in navigator)out["Memory"]="About "+navigator.deviceMemory+" GB";
+  out["Graphics chip"]=gpu;
+  out["Touch screen"]=navigator.maxTouchPoints>0?"Yes":"No";
+  out["Drawing signature"]=canvasSig;
+  const generic=/^(Apple GPU|Mozilla|WebKit WebGL|Not available|Disabled|Generic.*)$/i.test(String(gpu).trim());
+  const check={id:"fp",w:20,title:"Fingerprint protection",
+    level:generic||browser==="brave"?"good":"warn",
+    status:generic||browser==="brave"?"Protected":"Exposed",
+    text:generic||browser==="brave"?"Your browser hides or scrambles the hardware details that sites use to fingerprint you.":`Sites can read your exact graphics chip (${esc(String(gpu).slice(0,60))}) and other hardware details, which helps them recognize you without cookies.`,
+    fix:generic||browser==="brave"?null:({
+      firefox:"Settings › Privacy & Security › Enhanced Tracking Protection › <b>Strict</b> turns on extra fingerprint protection.",
+      safari:"Turn on Advanced Tracking and Fingerprinting Protection for <b>All Browsing</b> (iPhone: Settings › Apps › Safari › Advanced; Mac: Safari › Settings › Advanced).",
+      chrome:"Chrome has little fingerprint protection. Brave scrambles these details automatically, and Firefox and Safari hide many of them."
+    })[browser]||"Brave scrambles these details automatically. Firefox (Strict mode) and Safari also hide many of them."};
+  return {seen:out,check};
+}
+
+function render(checks){
+  $("#checks").innerHTML=checks.map(c=>`
+    <div class="check ${c.level}">
+      <div class="badge">${c.level==="good"?"✓":c.level==="bad"?"!":c.level==="warn"?"–":"…"}</div>
+      <div style="flex:1;min-width:0">
+        <div class="status">${esc(c.status)}</div>
+        <h4>${esc(c.title)}</h4>
+        <p>${c.text}</p>
+        ${c.fix?`<div class="fix"><b>How to fix:</b> ${c.fix}</div>`:""}
+      </div>
+    </div>`).join("");
+}
+
+function setScore(checks){
+  const total=checks.reduce((a,c)=>a+c.w,0);
+  const got=checks.reduce((a,c)=>a+c.w*(c.level==="good"?1:c.level==="warn"?.4:0),0);
+  const s=Math.round(got/total*100);
+  const ring=$("#ring");ring.style.setProperty("--p",s);
+  ring.style.setProperty("--ringC",s>=80?"var(--good)":s>=50?"var(--warn)":"var(--bad)");
+  $("#score").textContent=s;
+  const toFix=checks.filter(c=>c.level!=="good").length;
+  $("#scoreTitle").textContent=s>=80?"Your browser is well protected":s>=50?"Decent, with room to improve":"Your browser is easy to track";
+  $("#scoreSub").textContent=toFix?`${toFix} thing${toFix>1?"s":""} to fix below. Then check your device and where you show up online.`:"Nice work. Next, check your device and where you show up online.";
+}
+
+async function runChecks(){
+  $("#score").textContent="…";$("#scoreTitle").textContent="Checking your browser…";$("#scoreSub").textContent="This takes a couple of seconds.";
+  const fp=fingerprintInfo();
+  $("#seen").innerHTML=Object.entries(fp.seen).map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("");
+  const sync=[gpcCheck(),cookieCheck(),fp.check];
+  render(sync.concat([{title:"Ad & tracker blocking",level:"wait",status:"Checking…",text:"",w:0},{title:"Local network address",level:"wait",status:"Checking…",text:"",w:0}]));
+  const [tr,rtc]=await Promise.all([trackerCheck(),webrtcCheck()]);
+  const all=[sync[0],tr,sync[1],rtc,sync[2]];
+  render(all);setScore(all);
+}
+$("#rerun").addEventListener("click",runChecks);
+
+/* ---------- Browser tips ---------- */
+const TIPS={
+  chrome:[["Turn off ad tracking","Settings › Privacy and security › <b>Ad privacy</b> › turn off Ad topics, Site-suggested ads and Ad measurement."],["Clean up site permissions","Settings › Privacy and security › Site settings. Take away location, camera, microphone and notifications from sites that don't need them."],["Consider a more private browser","Chrome is built by an advertising company. Brave uses the same engine but blocks trackers out of the box, and Firefox is a strong option too."]],
+  edge:[["Use Strict tracking prevention","Settings › Privacy, search, and services › Tracking prevention › <b>Strict</b>."],["Turn off personalization","Settings › Privacy, search, and services › turn off <b>Personalize your web experience</b> and optional diagnostic data."],["Clean up site permissions","Settings › Cookies and site permissions. Take away location, camera, microphone and notifications from sites that don't need them."]],
+  firefox:[["Use Strict protection","Settings › Privacy & Security › Enhanced Tracking Protection › <b>Strict</b>."],["Turn on HTTPS-Only Mode","Settings › Privacy & Security › <b>HTTPS-Only Mode</b> › Enable in all windows."],["Turn off data collection","Settings › Privacy & Security › Firefox Data Collection and Use › turn off the options you don't want."]],
+  safari:[["Hide your IP address from trackers","iPhone: Settings › Apps › Safari › Hide IP Address › <b>From Trackers and Websites</b>. Mac: Safari › Settings › Privacy."],["Full fingerprint protection","Set Advanced Tracking and Fingerprinting Protection to <b>All Browsing</b> (Settings › Apps › Safari › Advanced)."],["Add a content blocker","Safari doesn't block ads on its own. Get a blocker like AdGuard or 1Blocker from the App Store."]],
+  brave:[["Go aggressive","Settings › Shields › set Trackers & ads blocking to <b>Aggressive</b>."],["Turn off Brave's extras","Settings › turn off anything you don't use, like Brave Rewards, Brave News and the crypto wallet."],["Pick a private search engine","Settings › Search engine › Brave Search or DuckDuckGo."]],
+  samsung:[["Smart anti-tracking","Menu › Settings › Privacy › turn on <b>Smart anti-tracking</b>."],["Add an ad blocker","Menu › Ad blockers, and install one from the list."],["Private search engine","Menu › Settings › Search engine › DuckDuckGo."]],
+  ddg:[["You're in good shape","DuckDuckGo blocks trackers and sends Global Privacy Control by default."],["Use the Fire button","The flame button clears your tabs and data in one tap."],["Email Protection","DuckDuckGo can give you a forwarding address that strips trackers out of emails."]]
+};
+const generic=[["Use a privacy-focused browser","Brave, Firefox and DuckDuckGo block trackers out of the box."],["Add a content blocker","uBlock Origin (or uBlock Origin Lite) and AdGuard block ads and trackers."],["Keep it updated","Turn on automatic updates so security fixes arrive quickly."]];
+$("#browserTips").innerHTML=(TIPS[browser]||generic).concat([["Use a private search engine","DuckDuckGo, Brave Search and Startpage don't build a profile of what you search."]]).map(([t,d])=>`<div class="check info"><div class="badge">→</div><div><h4>${t}</h4><p>${d}</p></div></div>`).join("");
+
+/* ---------- Device checklist ---------- */
+const DEVICE={
+  ios:[
+    ["Stop apps asking to track you","Settings › Privacy & Security › Tracking › turn off <b>Allow Apps to Request to Track</b>."],
+    ["Review location access","Settings › Privacy & Security › Location Services. Set apps to <b>While Using</b> or <b>Never</b>, and turn off Precise Location for apps that don't need it."],
+    ["Limit IP address tracking","Settings › Wi‑Fi › tap ⓘ next to your network › turn on <b>Limit IP Address Tracking</b>. Do the same in Cellular › Cellular Data Options."],
+    ["Turn off Apple's personalized ads","Settings › Privacy & Security › Apple Advertising › turn off <b>Personalized Ads</b>."],
+    ["Turn off analytics sharing","Settings › Privacy & Security › Analytics & Improvements › turn off <b>Share iPhone Analytics</b>."],
+    ["Run Safety Check","Settings › Privacy & Security › <b>Safety Check</b> shows who and what can see your info, and lets you reset it."],
+    ["Use private Wi‑Fi addresses","Settings › Wi‑Fi › tap ⓘ next to each network › Private Wi‑Fi Address › <b>Rotating</b> or <b>Fixed</b>."],
+    ["Keep iOS up to date","Settings › General › Software Update › Automatic Updates › turn everything on."]
+  ],
+  android:[
+    ["Delete your advertising ID","Settings › Security & privacy › More privacy settings › <b>Ads</b> › Delete advertising ID. (On some phones: Settings › Google › Ads.)"],
+    ["Review app permissions","Settings › Security & privacy › Privacy › <b>Permission manager</b>. Check location, camera, microphone and contacts."],
+    ["Turn on private DNS","Settings › Network & internet › <b>Private DNS</b> › enter a tracker-blocking provider such as <b>dns.adguard-dns.com</b>."],
+    ["Pause Google's activity tracking","Open the Google app › your picture › Manage your Google Account › Data & privacy › turn off or auto-delete <b>Web & App Activity</b>, Timeline and YouTube History."],
+    ["Remove unused apps' permissions","Settings › Apps › make sure <b>Pause app activity if unused</b> (Remove permissions if app is unused) is on."],
+    ["Turn off usage & diagnostics","Settings › Google › All services › Usage & diagnostics › turn off."],
+    ["Keep Android up to date","Settings › System › Software update (or Security & privacy › System & updates)."]
+  ],
+  windows:[
+    ["Turn off your advertising ID","Settings › Privacy & security › General › turn off <b>Let apps show me personalized ads by using my advertising ID</b> and the other options there."],
+    ["Send less diagnostic data","Settings › Privacy & security › Diagnostics & feedback › turn off <b>Send optional diagnostic data</b> and <b>Tailored experiences</b>."],
+    ["Turn off activity history","Settings › Privacy & security › Activity history › turn off <b>Store my activity history on this device</b>."],
+    ["Review location, camera and mic","Settings › Privacy & security › Location, Camera and Microphone. Turn off apps that don't need them."],
+    ["Turn off search history in the cloud","Settings › Privacy & security › Search permissions › turn off <b>Cloud content search</b> and <b>Search history</b> if you don't want them."],
+    ["Encrypt your drive","Settings › Privacy & security › <b>Device encryption</b> (or BitLocker) › On."],
+    ["Keep Windows updated","Settings › Windows Update › install updates and turn on getting the latest updates."]
+  ],
+  mac:[
+    ["Turn off Apple's personalized ads","System Settings › Privacy & Security › Apple Advertising › turn off <b>Personalized Ads</b>."],
+    ["Review location access","System Settings › Privacy & Security › Location Services. Turn off apps that don't need it."],
+    ["Turn off analytics sharing","System Settings › Privacy & Security › Analytics & Improvements › turn everything off."],
+    ["Turn on FileVault","System Settings › Privacy & Security › <b>FileVault</b> › Turn On. This encrypts your disk if your Mac is lost or stolen."],
+    ["Check camera, mic and screen access","System Settings › Privacy & Security › Camera, Microphone, Screen & System Audio Recording."],
+    ["Turn on the firewall","System Settings › Network › <b>Firewall</b> › On."],
+    ["Keep macOS updated","System Settings › General › Software Update › Automatic updates › turn on."]
+  ],
+  chromeos:[
+    ["Review app permissions","Settings › Security and privacy › Privacy controls. Check camera, microphone and location."],
+    ["Turn off usage data","Settings › Security and privacy › turn off <b>Help improve ChromeOS features and performance</b>."],
+    ["Pause Google's activity tracking","myaccount.google.com › Data & privacy › turn off or auto-delete <b>Web & App Activity</b>."],
+    ["Use secure DNS","Chrome settings › Privacy and security › Security › <b>Use secure DNS</b> with a tracker-blocking provider."],
+    ["Keep ChromeOS updated","Settings › About ChromeOS › Check for updates."]
+  ],
+  linux:[
+    ["Encrypt your disk","Use full-disk encryption (LUKS) when installing, if you haven't already."],
+    ["Turn on the firewall","For example: <b>sudo ufw enable</b>."],
+    ["Turn off telemetry","Many desktops have a privacy or reporting setting. Turn off problem reporting and usage stats."],
+    ["Use encrypted DNS","Set DNS-over-TLS in systemd-resolved, or use a tracker-blocking DNS provider."],
+    ["Keep it updated","Install security updates regularly, or turn on automatic updates."]
+  ]
+};
+DEVICE.other=DEVICE.linux;
+let curOS=os==="other"?"windows":os;
+function renderDevice(){
+  $("#osName").textContent=OS_NAMES[curOS];
+  const done=store.get("dev_"+curOS,{});
+  const list=DEVICE[curOS];
+  $("#devList").innerHTML=list.map(([t,d],i)=>`<label class="todo ${done[i]?"done":""}"><input type="checkbox" data-i="${i}" ${done[i]?"checked":""}><div><b>${t}</b><span>${d}</span></div></label>`).join("");
+  const n=list.filter((_,i)=>done[i]).length;$("#devProg").style.width=(n/list.length*100)+"%";
+  $("#osSwitch").innerHTML="<span class='note' style='align-self:center'>Other devices:</span>"+["ios","android","windows","mac","chromeos","linux"].filter(k=>k!==curOS).map(k=>`<a href="#" data-os="${k}">${OS_NAMES[k]}</a>`).join("");
+}
+$("#devList").addEventListener("change",e=>{
+  const i=e.target.dataset.i;if(i==null)return;
+  const done=store.get("dev_"+curOS,{});done[i]=e.target.checked;store.set("dev_"+curOS,done);renderDevice();
+});
+$("#osSwitch").addEventListener("click",e=>{const k=e.target.dataset&&e.target.dataset.os;if(!k)return;e.preventDefault();curOS=k;renderDevice()});
+renderDevice();
+
+/* ---------- People-search sites ---------- */
+const BROKERS=[
+  {n:"Whitepages",d:"whitepages.com",opt:"https://www.whitepages.com/suppression-requests",how:"Paste your profile's web address, then confirm by phone call."},
+  {n:"Spokeo",d:"spokeo.com",opt:"https://www.spokeo.com/optout",how:"Paste your profile's web address and an email to confirm."},
+  {n:"TruePeopleSearch",d:"truepeoplesearch.com",opt:"https://www.truepeoplesearch.com/removal",how:"Search for yourself on the removal page and tap Remove record."},
+  {n:"FastPeopleSearch",d:"fastpeoplesearch.com",opt:"https://www.fastpeoplesearch.com/removal",how:"Search for yourself on the removal page and tap Remove record."},
+  {n:"BeenVerified",d:"beenverified.com",opt:"https://www.beenverified.com/app/optout/search",how:"Find your listing, then confirm with the email they send."},
+  {n:"Intelius, TruthFinder & others",d:"intelius.com",opt:"https://suppression.peopleconnect.us/login",how:"One form covers PeopleConnect's sites, including Intelius, TruthFinder, Instant Checkmate and US Search."},
+  {n:"ThatsThem",d:"thatsthem.com",opt:"https://thatsthem.com/optout",how:"Fill in the form with the details shown on your listing."},
+  {n:"Radaris",d:"radaris.com",opt:"https://radaris.com/control/privacy",how:"Find your profile and follow the steps to hide it."}
+];
+function renderBrokers(){
+  const done=store.get("brokers",{});
+  $("#brokerList").innerHTML=BROKERS.map((b,i)=>`
+    <div class="broker ${done[i]?"done":""}">
+      <input type="checkbox" aria-label="Done with ${esc(b.n)}" data-i="${i}" ${done[i]?"checked":""}>
+      <div class="body"><b>${esc(b.n)}</b><p>${esc(b.how)}</p>
+      <div class="links"><a href="${b.opt}" target="_blank" rel="noopener">Opt-out page</a></div></div>
+    </div>`).join("");
+  const n=BROKERS.filter((_,i)=>done[i]).length;$("#brkProg").style.width=(n/BROKERS.length*100)+"%";
+}
+$("#brokerList").addEventListener("change",e=>{const i=e.target.dataset.i;if(i==null)return;const done=store.get("brokers",{});done[i]=e.target.checked;store.set("brokers",done);renderBrokers()});
+renderBrokers();
+
+/* ---------- Find me ---------- */
+$("#findForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const name=$("#fName").value.trim();if(!name)return;
+  const city=$("#fCity").value.trim(),state=$("#fState").value.trim(),phone=$("#fPhone").value.trim();
+  const q=`"${name}"`+(city?` "${city}"`:"")+(state?` ${state}`:"");
+  const g=s=>"https://www.google.com/search?q="+encodeURIComponent(s);
+  const links=[
+    ["Google",g(q)],["Bing","https://www.bing.com/search?q="+encodeURIComponent(q)],["DuckDuckGo","https://duckduckgo.com/?q="+encodeURIComponent(q)],
+    ["Google Images","https://www.google.com/search?tbm=isch&q="+encodeURIComponent(q)]
+  ];
+  if(phone)links.push(["Your phone number",g(`"${phone}"`)]);
+  $("#engineLinks").innerHTML=links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener noreferrer">${esc(t)}</a>`).join("");
+  $("#brokerSearchLinks").innerHTML=BROKERS.map(b=>`<a href="${g(q+" site:"+b.d)}" target="_blank" rel="noopener noreferrer">${esc(b.n.split(",")[0])}</a>`).join("");
+  $("#findResults").hidden=false;
+  $("#findResults").scrollIntoView({behavior:"smooth",block:"start"});
+});
+
+runChecks();
+})();
+</script>
+</body>
+</html>
