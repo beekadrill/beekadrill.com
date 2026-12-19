@@ -1,4 +1,5 @@
 <!DOCTYPE html>
+<!-- Beekashift © 2026 Beekadrill (beekadrill.com). All rights reserved. Copying, modifying or redistributing this code is not permitted without written permission. -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -58,10 +59,13 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .day b{font-size:14px}.day.closed{background:var(--hatch)}
 .ok{color:var(--acc);font-weight:600}.short{color:var(--warn);background:var(--warnBg);border-radius:6px;padding:2px 6px;font-weight:700}
 .muted{color:var(--mut)}
+.adbar{max-width:728px;margin:0 auto 12px;padding:0 12px;text-align:center}.adlabel{display:block;font-size:11px;color:var(--mut);margin-bottom:2px;letter-spacing:.04em}.adbar ins{display:block;min-height:50px;max-height:100px;overflow:hidden}
+.copy{font-size:12px;color:var(--mut);margin-top:4px}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:20;max-width:90vw}
 </style>
 <div id="printarea" aria-hidden="true"></div>
 <div id="app" aria-live="polite"><p style="padding:40px;font-family:Inter,sans-serif">Loading Beekashift…</p></div>
+<aside id="adbar" class="adbar" aria-label="Advertisement" hidden><span class="adlabel">Advertisement</span><div id="adslot"></div></aside>
 
 <style>
 .login{min-height:100vh;display:flex;flex-wrap:wrap}
@@ -160,7 +164,7 @@ const pn=p=>posName(p).toLowerCase();
 const jobName=k=>(S.jobs.find(j=>j.k===k)||{}).name||posName(k);
 const pcls=p=>{const j=jobOfPos(p);return `jc${j?(j.c%10):9}${j&&j.k!==p?' alt':''}`};
 const TIMES=['10:15','11:00','11:30','12:00','2:30','3:00','3:30','4:00','4:30','5:00','5:30'];
-const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 2';
+const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 3';
 const LEGAL={
 privacy:{title:'Privacy Policy',html:`
 <p class="sub">Effective ${LEGAL_DATE} (${LEGAL_REV})</p>
@@ -179,10 +183,13 @@ privacy:{title:'Privacy Policy',html:`
 <p>Reservations keep a date, a time, a party size and an optional short note about the party, such as a birthday, a high chair or a seating request. Guest names and phone numbers are never stored. Notes are meant for party details only; anything that looks like a phone number or email address is removed automatically, and notes are deleted after the reservation date. Reservations and their notes are visible to managers only.</p>
 <h3>What we don't do</h3>
 <ul>
-<li>No ads, tracking, analytics or cookies for marketing.</li>
+<!--NOADS--><li>No ads, tracking, analytics or cookies for marketing.</li><!--/NOADS--><!--ADSLI--><li>No tracking or analytics of our own. The ads on the website version are explained under Ads below.</li><!--/ADSLI-->
 <li>We never sell, rent or share your information with anyone outside your workplace.</li>
 <li>The app does not read your location, contacts, camera or other apps.</li>
 </ul>
+<!--ADS--><h3>Ads</h3>
+<p>The website version shows one small banner ad, served by Google AdSense, at the bottom of some pages after you sign in. Ads are never shown on the sign-in screen, in popups or in the Claude version.</p>
+<p>Google and its partners may use cookies or similar technology to show ads based on your visits to this and other websites. Beekashift never gives Google or any advertiser your schedule, your name, your sign-in code or anything else you enter in the app. You can turn off personalized ads at <a href="https://myadcenter.google.com" target="_blank" rel="noopener">My Ad Center</a>, and read how Google uses information from sites that show its ads at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads are shown.</p><!--/ADS-->
 <h3>Who can see it</h3>
 <p>Managers at your workplace can see and change everything listed above, including sign-in codes. Employees see their own shifts and requests, the posted schedule and open shifts. They can't see other people's codes or availability.</p>
 <h3>Where it's kept</h3>
@@ -216,6 +223,10 @@ terms:{title:'Terms of Use',html:`
 </ul>
 <h3>5. Managers' responsibilities</h3>
 <p>Managers are responsible for who gets access, for the accuracy of what they enter, for keeping sign-in codes private, and for following the employment, scheduling and privacy laws that apply to their workplace. Managers may remove a person's access at any time.</p>
+<h3>Ownership</h3>
+<p>Beekashift, including its code, design, name and logo, is owned by Beekadrill. © 2026 Beekadrill. All rights reserved. You may use the app as these terms allow, but you may not copy, modify, sell, redistribute or reverse engineer it. A workplace may run the Beekashift Google Apps Script only to operate its own Beekashift.</p>
+<!--ADS--><h3>Ads</h3>
+<p>The website version may show advertisements from third parties such as Google. Beekadrill doesn't endorse and isn't responsible for advertisers or their products. Please don't click ads on purpose to earn money for anyone; that breaks Google's rules.</p><!--/ADS-->
 <h3>6. Provided "as is"</h3>
 <p>Beekashift is provided "as is" and "as available," without warranties of any kind, express or implied, including fitness for a particular purpose, accuracy, or uninterrupted, error-free or secure operation. Features may change or stop without notice. Data can be lost, so keep your own backups.</p>
 <h3>7. Limitation of liability</h3>
@@ -232,6 +243,10 @@ terms:{title:'Terms of Use',html:`
 <p>Questions about these terms can be sent to the app's maker through beekadrill.com.</p>`}
 };
 const FEEDBACK='https://forms.gle/skejPPLmWFKyXCV69';
+const COPY='© 2026 Beekadrill. All rights reserved.';
+/* Google AdSense: paste your publisher ID (ca-pub-…) and one display ad unit's slot ID to turn ads on.
+   While either is empty, no ads load and the Privacy Policy says there are none. Ads never run in the Claude version. */
+const ADS={client:'',slot:''};
 const KEY='shiftable-demo-v2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tmin=t=>{const [h,m]=String(t).split(':').map(Number);return ((h||0)<10?(h||0)+12:(h||0))*60+(m||0)};
@@ -269,7 +284,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=43;
+const APP_VER=44;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -501,7 +516,7 @@ function loginView(){
   <button class="ghost" data-k="b" aria-label="Delete last digit" ${locked?'disabled':''}>⌫</button></div>
   <div class="sub kbd">On a computer, you can type your code on the keyboard.</div>
   ${inClaude?'':remote?'':`<div class="demo">This is a demo with sample data, saved only on this device. Try code <b>1111</b> (manager) or <b>2001</b>.<br><button class="ghost" data-act="connect" style="min-height:36px;color:var(--acc);text-decoration:underline;font-size:13px">Connect your workplace</button></div>`}
-  <div class="foot" style="font-size:12px">By signing in, you agree to the <button data-act="legal" data-id="terms" style="font-size:12px">Terms of Use</button> and <button data-act="legal" data-id="privacy" style="font-size:12px">Privacy Policy</button>. Questions? <a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-size:12px">Send feedback</a></div>
+  <div class="foot" style="font-size:12px">By signing in, you agree to the <button data-act="legal" data-id="terms" style="font-size:12px">Terms of Use</button> and <button data-act="legal" data-id="privacy" style="font-size:12px">Privacy Policy</button>. Questions? <a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-size:12px">Send feedback</a><div class="copy">${COPY}</div></div>
   </div></div>`;
 }
 let checking=false,backupsLoaded=false;
@@ -541,11 +556,11 @@ function mgrApp(){
   const p=pending();
   if(narrow.matches){
     if(!['today','req','me','backups'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='backups'?backupView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
+    return topBar([['today','Today'],['req','Requests',p],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='backups'?backupView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
   }
   if(tab==='today')tab='sched';
   const body={backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
-  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
+  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function coverage(){
   return `<section class="days" aria-label="Coverage by day">${DAYS.map((l,d)=>{
@@ -781,7 +796,7 @@ function empApp(){
   if(!['me','today','open','off'].includes(tab))tab='me';
   const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
   const body=tab==='me'?myWeek(me):tab==='today'?todayView():tab==='open'?openView(me,opens):offView(me);
-  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off']])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
+  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off']])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function myWeek(me){
   const draft=me.mgr,src=draft?S.shifts:S.posted,unposted=!S.postedAt||S.dirty;
@@ -854,7 +869,7 @@ function modalView(){
     ${modal.miss.length?`<div class="warnbox"><b style="color:var(--warn)">Couldn't fill</b><div style="font-size:14px;margin-top:4px">${modal.miss.map(m=>m.must?`${DAYS[m.d]} ${m.pl.toLowerCase()}: ${esc(m.name)} must work but ${m.why}`:`${DAYS[m.d]} ${m.pl.toLowerCase()}: ${m.n} ${nm(m.g,m.n)}`).join('<br>')}</div><div class="muted" style="font-size:13px;margin-top:6px">Nobody left who has the role, is free then and is under their shift limit.</div></div>`:''}
     <div class="row" style="justify-content:flex-end"><button data-act="close">Cancel</button>${P.length?`<button class="pri" data-act="applyauto" ${n?'':'disabled'}>Add ${n} shift${n===1?'':'s'}</button>`:''}</div></div></div>`;
   }
-  if(modal.type==='legal'){const L=LEGAL[modal.doc];if(!L)return '';
+  if(modal.type==='legal'){const L0=LEGAL[modal.doc];if(!L0)return '';const on=adsOn(),L={title:L0.title,html:L0.html.replace(on?/<!--NOADS-->[\s\S]*?<!--\/NOADS-->/g:/<!--(ADS|ADSLI)-->[\s\S]*?<!--\/\1-->/g,'')};
     return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="legalh" style="width:min(680px,100%)"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2 id="legalh" style="font-size:24px">${L.title}</h2><button data-act="close" aria-label="Close">Close</button></div><div class="legal">${L.html}</div><div class="row" style="justify-content:flex-end"><button class="pri" data-act="close">Done</button></div></div></div>`}
   if(modal.type==='print'){const hasPosted=!!S.postedAt&&Object.keys(S.posted||{}).length;
     return `<div class="overlay" data-act="close"><form id="printf" class="modal" role="dialog" aria-modal="true" aria-label="Print schedule"><div><h2 style="font-size:22px">Print the week of ${wkLabel()}</h2><div class="sub">Prints sideways (landscape) so all 7 days fit.</div></div>
@@ -904,11 +919,25 @@ function newCode(){let c;do{c=String(Math.floor(1000+Math.random()*9000))}while(
 
 /* ---------- render + events ---------- */
 const app=document.getElementById('app');
+const adsOn=()=>!window.claude&&/^ca-pub-\d{10,}$/.test(ADS.client)&&/^\d{6,}$/.test(ADS.slot);
+let adLoaded=false;
+function placeAd(){
+  const bar=document.getElementById('adbar');if(!bar)return;
+  const me=who&&emp(who),okPage=me&&!modal&&(!me.mgr?['me','today','open','off'].includes(tab):['today','me'].includes(tab));
+  bar.hidden=!(adsOn()&&okPage);
+  if(bar.hidden||adLoaded)return;
+  adLoaded=true;
+  const sc=document.createElement('script');sc.async=true;sc.crossOrigin='anonymous';sc.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+encodeURIComponent(ADS.client);document.head.append(sc);
+  const ins=document.createElement('ins');ins.className='adsbygoogle';ins.dataset.adClient=ADS.client;ins.dataset.adSlot=ADS.slot;ins.dataset.adFormat='horizontal';ins.dataset.fullWidthResponsive='true';
+  document.getElementById('adslot').append(ins);
+  try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
+}
 function render(){
   if(S.open.some(o=>o.date&&o.date<todayIso())){S.open=S.open.filter(o=>!(o.date&&o.date<todayIso()));save()}
   const focusId=document.activeElement?.id;
   app.innerHTML=(who?(emp(who)?.mgr?mgrApp():empApp()):loginView())+modalView();
   if(focusId)document.getElementById(focusId)?.focus();
+  placeAd();
 }
 narrow.addEventListener('change',render);
 document.addEventListener('keydown',e=>{

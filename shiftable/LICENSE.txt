@@ -1,0 +1,11 @@
+Beekashift
+Copyright (c) 2026 Beekadrill (beekadrill.com). All rights reserved.
+
+Beekashift, including its source code, Google Apps Script, design, name and logo,
+is proprietary. No license is granted to copy, modify, publish, distribute,
+sublicense or sell any part of it.
+
+A workplace that has been given access may run the Beekashift Google Apps Script
+only to operate its own Beekashift, under the Beekashift Terms of Use.
+
+For permission requests, contact the maker through beekadrill.com.
