@@ -34,7 +34,7 @@ In **Settings → Workplace connection**, tap **Copy staff link** and send it to
 
 - `Beekashift data.json` in your Google Drive: the schedule, staff (first name and last initial only), roles, availability, time-off dates and reservation times and party sizes. No phone numbers, guest names or notes.
 - `Beekashift backups` folder: one file per backup, made at setup, daily, before a restore and when a manager taps Back up now. The newest 30 are kept.
-- Staff devices keep only a sign-in token, never the schedule.
+- Staff devices keep nothing from the schedule. On phones, people sign in again each time they open the app.
 
 ## Updating the script later
 

@@ -195,15 +195,19 @@ function handle_(r) {
       if (base < +(env.mgrVer || 0) || base > env.ver) return { ok: false, err: 'conflict', ver: env.ver, data: d };
       // Only staff requests arrived since then: keep them.
       nd.off = nd.off || []; nd.open = nd.open || [];
+      var gone = {}; (d.gone || []).forEach(function (g) { if (g.v > base) gone[g.id] = 1; });
+      nd.off = nd.off.filter(function (o) { return !gone[o.id]; });
+      nd.open = nd.open.filter(function (o) { return !gone[o.id]; });
       (d.off || []).forEach(function (o) { if ((o.v || 0) > base && !nd.off.some(function (x) { return x.id === o.id; })) nd.off.push(o); });
       (d.open || []).forEach(function (o) {
         var m = nd.open.filter(function (x) { return x.id === o.id; })[0];
         if (!m) { if ((o.v || 0) > base) nd.open.push(o); return; }
-        if ((o.cv || 0) > base && m.status === 'open' && o.status === 'claimed') { m.claim = o.claim; m.status = 'claimed'; m.cv = o.cv; }
+        if ((o.cv || 0) > base && m.status !== 'filled') { m.claim = o.claim; m.status = o.status; m.cv = o.cv; }
       });
     }
     if (bad) return { ok: false, err: 'invalid', msg: bad };
     if (!nd.emps.some(function (x) { return x.id === s.id && x.mgr; })) return { ok: false, err: 'invalid', msg: "You can't remove your own manager access" };
+    nd.gone = (d.gone || []).slice(-200);
     env = { ver: env.ver + 1, mgrVer: env.ver + 1, savedAt: Date.now(), data: nd };
     writeEnv_(env);
     if (Date.now() - +(props_().getProperty('lastBackup') || 0) > 20 * 3600 * 1000) backup_(nd, 'Automatic: daily');
@@ -234,7 +238,23 @@ function handle_(r) {
     if (d.open.some(function (x) { return x.from === me && x.date === gd && x.t === r.t && x.p === r.p && x.status !== 'filled'; })) return { ok: false, err: 'invalid', msg: 'Already posted' };
     d.open.push({ id: Utilities.getUuid().slice(0, 8), date: gd, wk: wk, day: pos_(gd, d), t: String(r.t), p: String(r.p), from: me, claim: null, status: 'open', v: nv });
     changed = true;
+  } else if (r.a === 'canceloff') {
+    var co = d.off.filter(function (x) { return x.id === r.id && x.emp === me; })[0];
+    if (!co) return { ok: false, err: 'invalid', msg: 'That request is already gone' };
+    if (co.date < today_()) return { ok: false, err: 'invalid', msg: 'That date has passed' };
+    d.off = d.off.filter(function (x) { return x !== co; });
+    (d.gone = d.gone || []).push({ id: co.id, v: nv }); changed = true;
+  } else if (r.a === 'cancelgive') {
+    var cg = d.open.filter(function (x) { return x.id === r.id && x.from === me && x.status !== 'filled'; })[0];
+    if (!cg) return { ok: false, err: 'invalid', msg: 'That shift was already given away or taken down' };
+    d.open = d.open.filter(function (x) { return x !== cg; });
+    (d.gone = d.gone || []).push({ id: cg.id, v: nv }); changed = true;
+  } else if (r.a === 'unclaim') {
+    var uc = d.open.filter(function (x) { return x.id === r.id && x.claim === me && x.status === 'claimed'; })[0];
+    if (!uc) return { ok: false, err: 'invalid', msg: 'That request is already decided' };
+    uc.claim = null; uc.status = 'open'; uc.cv = nv; changed = true;
   } else return { ok: false, err: 'unknown_action' };
+  if (d.gone && d.gone.length > 200) d.gone = d.gone.slice(-200);
 
   if (changed) { env.ver = nv; env.savedAt = Date.now(); writeEnv_(env); }
   return { ok: true, ver: env.ver, data: view_(d, s), msg: msg };
