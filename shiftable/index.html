@@ -7,8 +7,10 @@
 <meta name="robots" content="noindex,nofollow">
 <meta name="apple-mobile-web-app-title" content="Beekashift">
 <title>Beekashift</title>
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="icon" href="/beekashift/icon-32.png" type="image/png" sizes="32x32">
+<link rel="icon" href="/beekashift/icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="/beekashift/apple-touch-icon.png">
+<meta name="theme-color" content="#1B1E22">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -254,7 +256,7 @@ const uid=()=>Math.random().toString(36).slice(2,9);
 
 function seed(){
   const E=(id,name,role,status,max,code,na=[],mgr=false)=>({id,name,roles:[{Server:'SERVER',Bar:'BAR',Expo:'EXPO',Dish:'DISH',Manager:'MANAGER'}[role]],status,max,code,na,mgr});
-  const emps=[E('mgr','Manager','Manager','Full-time',5,'1111',[],true),
+  const emps=[E('mgr','Robin G.','Manager','Full-time',5,'1111',[],true),
     E('e1','Sam R.','Server','Full-time',5,'2001'),
     E('e2','Jordan T.','Server','Full-time',5,'2002'),
     E('e3','Maya L.','Server','Part-time',5,'2003'),
@@ -278,6 +280,8 @@ function seed(){
   const s={emps,shifts,off,res,jobs:JSON.parse(JSON.stringify(DEFJOBS)),open:[],
     pickup:['e13','e14'],rules:{per:30,min:3,big:15,walk:[70,64,74,90,130,90,0]},closed:[false,false,false,false,false,false,true]};
   s.posted={};s.postedAt='';s.dirty=false;
+  emps.find(e=>e.id==='e1').roles.push('BAR');
+  s.staffing={};for(let d=0;d<7;d++)s.staffing[d]={lunch:{SERVER:{n:2},BAR:{n:1}},dinner:{SERVER:{auto:true},BAR:{n:d>=4?2:1},EXPO:{n:1},DISH:{n:1}}};
   return s;
 }
 
