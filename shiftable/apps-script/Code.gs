@@ -1,5 +1,7 @@
 /**
  * Beekashift backend for Google Apps Script.
+ * © 2026 Beekadrill (beekadrill.com). All rights reserved.
+ * Licensed only for running your own workplace's Beekashift. Do not copy, modify or redistribute.
  * Keeps one workplace's schedule in a file in the Google Drive of whoever deploys it.
  * Sign-in codes are checked here, on Google's side, and each person only gets what they may see.
  *

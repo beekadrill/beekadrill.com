@@ -43,3 +43,8 @@ Paste the new `Code.gs`, save, then **Deploy → Manage deployments → Edit (pe
 ## Turning it off
 
 Delete the deployment (Deploy → Manage deployments → Archive) and, if you like, the data file and backups folder in your Drive.
+
+
+---
+
+© 2026 Beekadrill. All rights reserved. This script is licensed only for running your own workplace's Beekashift. See [LICENSE.txt](../LICENSE.txt).
