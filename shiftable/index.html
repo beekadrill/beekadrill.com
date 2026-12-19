@@ -182,7 +182,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=27;
+const APP_VER=28;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -232,7 +232,7 @@ const rolesTxt=e=>rolesOf(e).join(', ');
 const canWork=(e,p)=>rolesOf(e).some(r=>(RP[r]||[]).includes(p));
 const save=()=>{stash();S.savedAt=Date.now();S.appVer=APP_VER;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()};
 function cloudSave(){if(!db||!cloudReady)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await db.doc('app/state').set({data:JSON.parse(JSON.stringify(S)),savedAt:S.savedAt,ver:APP_VER});cloud='saved';lastCloudAt=Date.now()}catch(e){cloud='error'}if(tab==='backups')render()},1200)}
-const bkMeta=s=>{try{return `${s.emps.length} staff · ${Object.values(s.shifts||{}).reduce((n,l)=>n+l.length,0)} shifts · ${(s.res||[]).length} reservations`}catch(e){return ''}};
+const bkMeta=s=>{try{const W=s.weeks&&Object.keys(s.weeks).length?Object.entries(s.weeks).map(([k,w])=>k===s.wk?s.shifts:w.shifts):[s.shifts];return `${s.emps.length} staff · ${W.reduce((n,x)=>n+Object.values(x||{}).reduce((m,l)=>m+l.length,0),0)} shifts · ${(s.res||[]).length} reservations`}catch(e){return ''}};
 async function makeBackup(reason,dataStr){
   const data=dataStr?JSON.parse(dataStr):JSON.parse(JSON.stringify(S));
   const b={id:'b'+Date.now()+uid(),at:Date.now(),reason,meta:bkMeta(data),data};
@@ -356,8 +356,8 @@ function topBar(tabs){
 function mgrApp(){
   const p=pending();
   if(narrow.matches){
-    if(!['today','req','me'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['me','My shifts']])+`<main><div class="notice">To build or edit the schedule, open Shiftable on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):reqView()}</main>`;
+    if(!['today','req','me','backups'].includes(tab))tab='today';
+    return topBar([['today','Today'],['req','Requests',p],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Shiftable on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='backups'?backupView():reqView()}</main>`;
   }
   if(tab==='today')tab='sched';
   const body={backups:backupView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
@@ -512,6 +512,15 @@ function autoPlan(){
         }}}}
   return {plan,miss};
 }
+function findBackup(j){if(!j||typeof j!=='object')return null;if(Array.isArray(j.emps))return j;for(const k of ['data','state'])if(j[k]){const r=findBackup(j[k]);if(r)return r}return null}
+async function restoreText(txt){
+  let j=null;const s=String(txt||'').replace(/^\uFEFF/,'').trim();
+  try{j=JSON.parse(s)}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a){try{j=JSON.parse(s.slice(a,b+1))}catch(e2){}}}
+  const d=findBackup(j);
+  if(!d){toast(j?"That file doesn't look like a Shiftable backup.":"That file couldn't be read as a backup. It may have been changed when it was saved. Try Paste backup text instead.");return false}
+  try{await makeBackup('Automatic: before restoring a backup');S=migrate(JSON.parse(JSON.stringify(d)));save();modal=null;if(!emp(who)){who=null;code='';toast(`Restored: ${bkMeta(S)}. Sign in with a code from that data.`)}else toast(`Restored: ${bkMeta(S)}`);render();return true}
+  catch(e){toast('Restore failed: '+(e&&e.message||e));return false}
+}
 function backupView(){
   const when=t=>new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
   const st={checking:'Connecting to cloud storage…',saved:`Saved to the cloud${lastCloudAt?' · '+new Date(lastCloudAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''}`,slow:'Cloud storage is slow to answer. Your changes are saved on this device.',error:'Cloud storage had a problem. Your changes are saved on this device.',off:'Cloud storage isn\'t available here. Changes and backups are saved on this device only.'}[cloud];
@@ -523,7 +532,8 @@ function backupView(){
   <aside class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Backup file</h2>
    <div class="muted" style="font-size:13px">Keep a copy outside the app, like in your email or Google Drive.</div>
    ${dl?`<button data-act="export">Download backup file</button>`:''}<button data-act="copybk">Copy backup as text</button>
-   <label>Restore from a file<input type="file" id="importf" accept=".json,application/json,text/plain"></label></div></aside></div>`;
+   <label>Restore from a file<input type="file" id="importf"></label>
+   <label>Or paste backup text<textarea id="pastebk" rows="3" placeholder="Paste the text of a backup here"></textarea></label><button data-act="pastebk">Restore pasted text</button></div></aside></div>`;
 }
 function staffingView(){
   const d=floorDay,dn=DAYS[d].split(' ')[0];
@@ -707,6 +717,7 @@ app.addEventListener('click',ev=>{
     copywk(){const prev=(S.weeks[addD(S.wk,-7)]||{}).shifts||{};let n=0;for(const [k,l] of Object.entries(prev)){const [e,d]=k.split('|');if(!emp(e))continue;const keep=l.filter(x=>!offHits(offOf(e,+d),x.t)&&!naHits(emp(e),+d,x.t));if(keep.length){S.shifts[k]=JSON.parse(JSON.stringify(keep));n+=keep.length}}touch();toast(`Copied ${n} shift${n===1?'':'s'}. Skipped any that clash with time off or can't-work days.`);render()},
     autofill(){const r=autoPlan();modal={type:'auto',plan:r.plan,miss:r.miss};render()},
     async applyauto(){const P=modal.plan.filter(x=>x.on);modal=null;if(!P.length)return;await makeBackup('Automatic: before auto-fill');for(const x of P){const k=x.id+'|'+x.d;(S.shifts[k]=S.shifts[k]||[]).push({t:x.t,p:x.p})}touch();toast(`Added ${P.length} shift${P.length===1?'':'s'}. Review, then post the schedule.`);render()},
+    async pastebk(){const el=document.getElementById('pastebk');if(!el||!el.value.trim()){toast('Paste the backup text first');return}await restoreText(el.value)},
     async bknow(){await makeBackup('Made by you');toast('Backup saved');render()},
     restore(){const b=backups.find(x=>x.id===id);if(!b)return;modal={type:'confirm',title:'Restore this backup?',body:`Everything goes back to how it was on ${new Date(b.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${b.meta||''}). A backup of what you have now is made first.`,act:'dorestore',btn:'Restore',bid:id};render()},
     async dorestore(){const b=backups.find(x=>x.id===modal.bid);modal=null;if(!b)return;await makeBackup('Automatic: before restore');S=migrate(JSON.parse(JSON.stringify(b.data)));save();toast('Backup restored');render()},
@@ -749,7 +760,7 @@ app.addEventListener('change',async ev=>{
   const t=ev.target;
   if(t.dataset.ap!==undefined&&modal?.type==='auto'){modal.plan[+t.dataset.ap].on=t.checked;const b=document.querySelector('[data-act=applyauto]');const n=modal.plan.filter(x=>x.on).length;if(b){b.textContent=`Add ${n} shift${n===1?'':'s'}`;b.disabled=!n}return}
   if(t.id==='addpick'&&t.value&&emp(who)?.mgr){S.pickup.push(t.value);save();toast(emp(t.value).name+' added to the pickup list');render();return}
-  if(t.id==='importf'&&t.files?.[0]){try{const j=JSON.parse(await t.files[0].text());const d=j.data||j;if(!d.emps||!Array.isArray(d.emps))throw 0;await makeBackup('Automatic: before restoring a file');S=migrate(d);save();toast('Restored from file');render()}catch(e){toast('That file isn\'t a Shiftable backup')}return}
+  if(t.id==='importf'&&t.files?.[0]){let txt='';try{txt=await t.files[0].text()}catch(e){toast("Couldn't open that file. Try Paste backup text instead.");return}await restoreText(txt);t.value='';return}
   if(t.dataset.sf&&who&&emp(who)?.mgr){const [kind,a,b]=t.dataset.sf.split('|'),d=floorDay;
     if(kind==='n'||kind==='a'){const c=((S.staffing[d]=S.staffing[d]||{lunch:{},dinner:{}})[a]=S.staffing[d][a]||{})[b]=S.staffing[d][a][b]||{};if(kind==='n')c.n=Math.max(0,Math.min(30,+t.value||0));else{if(t.checked)c.n=req(d,a,b);c.auto=t.checked;if(!t.checked)c.n=c.n||0}}
     else if(kind==='ratio'){S.rules.ratio=S.rules.ratio||{};S.rules.ratio[a]=Math.max(1,Math.min(30,+t.value||1))}
