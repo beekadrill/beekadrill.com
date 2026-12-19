@@ -11,6 +11,8 @@
 var DATA_NAME = 'Beekashift data.json';
 var BK_FOLDER = 'Beekashift backups';
 var KEEP_BACKUPS = 30;
+var ARCH_FOLDER = 'Beekashift archive';
+var ARCH_DAYS = 364;                     // weeks older than about 12 months move to a yearly archive file
 var SESSION_SECONDS = 6 * 60 * 60;      // sign-ins last 6 hours
 var MAX_FAILS = 8, FAIL_WINDOW = 900, LOCK_SECONDS = 300;
 
@@ -74,6 +76,73 @@ function getBackup_(id) {
   if (!/^b\d+$/.test(String(id))) return null;
   var it = folder_().getFilesByName(id + '.json');
   return it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString()) : null;
+}
+
+/* ---------- archive: old weeks move to one file per year, so the live file stays small ---------- */
+function archFolder_() {
+  var id = props_().getProperty('archFolderId');
+  if (id) { try { return DriveApp.getFolderById(id); } catch (x) {} }
+  var f = DriveApp.createFolder(ARCH_FOLDER);
+  props_().setProperty('archFolderId', f.getId());
+  return f;
+}
+function archRead_(year) {
+  var id = props_().getProperty('arch_' + year);
+  if (id) { try { return JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString()); } catch (x) {} }
+  return { year: year, weeks: {}, off: [], res: [] };
+}
+function archWrite_(year, a) {
+  var txt = JSON.stringify(a), id = props_().getProperty('arch_' + year);
+  if (id) { try { DriveApp.getFileById(id).setContent(txt); return; } catch (x) {} }
+  var f = archFolder_().createFile(ARCH_FOLDER + ' ' + year + '.json', txt, 'application/json');
+  props_().setProperty('arch_' + year, f.getId());
+}
+function mergeById_(a, b) {
+  var out = (a || []).slice(), at = {};
+  out.forEach(function (o, i) { if (o && o.id) at[o.id] = i; });
+  (b || []).forEach(function (o) { if (o && o.id && at[o.id] !== undefined) out[at[o.id]] = o; else out.push(o); });
+  return out;
+}
+function archCut_(d) { var x = dOf_(wkOf_(today_(), d)); x.setDate(x.getDate() - ARCH_DAYS); return iso_(x); }
+function archiveOld_(d) {
+  var cut = archCut_(d), out = {}, n = 0;
+  function B(y) { return out[y] = out[y] || { weeks: {}, off: [], res: [] }; }
+  d.weeks = d.weeks || {};
+  if (d.wk && d.wk < cut) {
+    d.wk = wkOf_(today_(), d);
+    var cw = d.weeks[d.wk] || {};
+    d.shifts = cw.shifts || {}; d.posted = cw.posted || {}; d.postedAt = cw.postedAt || ''; d.dirty = !!cw.dirty;
+  }
+  Object.keys(d.weeks).forEach(function (k) {
+    if (k >= cut) return;
+    var w = d.weeks[k] || {}; delete d.weeks[k]; n++;
+    if (Object.keys(w.shifts || {}).length || Object.keys(w.posted || {}).length) B(k.slice(0, 4)).weeks[k] = { shifts: w.shifts || {}, posted: w.posted || {}, postedAt: w.postedAt || '' };
+  });
+  ['off', 'res'].forEach(function (f) {
+    d[f] = (d[f] || []).filter(function (o) {
+      if (!(o && o.date && o.date < cut)) return true;
+      n++; B(wkOf_(o.date, d).slice(0, 4))[f].push(o); return false;
+    });
+  });
+  d.open = (d.open || []).filter(function (o) { return !(o && o.date && o.date < cut); });
+  Object.keys(out).forEach(function (y) {
+    var a = archRead_(y);
+    a.weeks = a.weeks || {};
+    Object.keys(out[y].weeks).forEach(function (k) { a.weeks[k] = out[y].weeks[k]; });
+    a.off = mergeById_(a.off, out[y].off); a.res = mergeById_(a.res, out[y].res); a.year = y; a.at = Date.now();
+    archWrite_(y, a);
+  });
+  return n;
+}
+function archWeek_(d, wk) {
+  var a = archRead_(wk.slice(0, 4)), w = (a.weeks || {})[wk] || {};
+  return { shifts: w.shifts || {}, posted: w.posted || {}, postedAt: w.postedAt || '',
+    off: (a.off || []).filter(function (o) { return o.date && wkOf_(o.date, d) === wk; }) };
+}
+function archYears_() {
+  var out = [], keys = props_().getKeys ? props_().getKeys() : [];
+  keys.forEach(function (k) { if (/^arch_\d{4}$/.test(k)) out.push(k.slice(5)); });
+  return out.sort();
 }
 
 /* ---------- personal-data guard: employees' first name + last initial; reservation notes are party details only ---------- */
@@ -186,15 +255,21 @@ function handle_(r) {
   if (r.a === 'get') return { ok: true, me: s.id, mgr: s.mgr, ver: env.ver, data: view_(d, s) };
 
   /* manager only */
-  if (r.a === 'save' || r.a === 'backups' || r.a === 'backupNow' || r.a === 'restore') {
+  if (r.a === 'save' || r.a === 'backups' || r.a === 'backupNow' || r.a === 'restore' || r.a === 'archive') {
     if (!s.mgr) return { ok: false, err: 'not_allowed' };
     if (r.a === 'backups') return { ok: true, backups: listBackups_() };
+    if (r.a === 'archive') {
+      var aw = String(r.wk || '');
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(aw)) return { ok: false, err: 'invalid', msg: 'Pick a week' };
+      return { ok: true, week: archWeek_(d, aw), years: archYears_() };
+    }
     if (r.a === 'backupNow') { backup_(d, String(r.reason || 'Made by you').slice(0, 120)); return { ok: true, backups: listBackups_() }; }
     if (r.a === 'restore') {
       var b = getBackup_(r.id);
       if (!b) return { ok: false, err: 'not_found' };
       backup_(d, 'Automatic: before restoring a backup');
-      env = { ver: env.ver + 1, mgrVer: env.ver + 1, savedAt: Date.now(), data: scrub_(b.data) };
+      var rd = scrub_(b.data); archiveOld_(rd);
+      env = { ver: env.ver + 1, mgrVer: env.ver + 1, savedAt: Date.now(), data: rd };
       writeEnv_(env);
       return { ok: true, ver: env.ver, data: env.data };
     }
@@ -217,10 +292,11 @@ function handle_(r) {
     if (bad) return { ok: false, err: 'invalid', msg: bad };
     if (!nd.emps.some(function (x) { return x.id === s.id && x.mgr; })) return { ok: false, err: 'invalid', msg: "You can't remove your own manager access" };
     nd.gone = (d.gone || []).slice(-200);
+    var moved = archiveOld_(nd);
     env = { ver: env.ver + 1, mgrVer: env.ver + 1, savedAt: Date.now(), data: nd };
     writeEnv_(env);
     if (Date.now() - +(props_().getProperty('lastBackup') || 0) > 20 * 3600 * 1000) backup_(nd, 'Automatic: daily');
-    return { ok: true, ver: env.ver };
+    return { ok: true, ver: env.ver, archived: moved > 0 };
   }
 
   /* staff requests: the server makes the change, so nobody can edit the schedule directly */
