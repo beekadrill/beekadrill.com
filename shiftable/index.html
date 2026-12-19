@@ -288,10 +288,10 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=44;
+const APP_VER=45;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
-function stash(){if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
+function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
 function changeStart(n){
   const o=startDay();if(n===o)return;stash();
   const rp=q=>(((o+q)%7)-n+7)%7;
@@ -305,7 +305,43 @@ function changeStart(n){
   S.weekStart=n;S.weeks=nw;const k=wkOf(DATES[0],n);const w=get(k);S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;
   setWeekLabels(k);syncDays(S);floorDay=0;save();
 }
-function goWeek(k){stash();const w=S.weeks[k]||(S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false});S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S);save();render()}
+/* ---------- archive: weeks older than about 12 months move out of the live data ---------- */
+const ARCH_DAYS=364;
+let AV=null;const ARCHC={};
+const archCut=()=>addD(wkOf(todayIso()),-ARCH_DAYS);
+const wkEmpty=w=>!w||(!Object.keys(w.shifts||{}).length&&!Object.keys(w.posted||{}).length);
+const archBk=k=>k.slice(0,4)+'-Q'+(Math.floor((+k.slice(5,7)-1)/3)+1);
+const archAvail=()=>remote?!!emp(who)?.mgr:!!(db&&cloudReady);
+const isArchWk=k=>k<archCut()&&wkEmpty(S.weeks[k])&&archAvail();
+const mergeById=(a,b)=>{const out=(a||[]).slice(),at={};out.forEach((o,i)=>{if(o&&o.id)at[o.id]=i});for(const o of b||[]){if(o&&o.id&&at[o.id]!==undefined)out[at[o.id]]=o;else out.push(o)}return out};
+function hasOld(s){const cut=archCut();return Object.keys(s.weeks||{}).some(k=>k<cut&&k!==s.wk)||['off','res'].some(f=>(s[f]||[]).some(o=>o&&o.date&&o.date<cut))}
+function splitOld(s){const cut=archCut(),out={},B=b=>out[b]=out[b]||{weeks:{},off:[],res:[]};
+  for(const k of Object.keys(s.weeks||{}))if(k<cut&&k!==s.wk){const w=s.weeks[k];delete s.weeks[k];if(!wkEmpty(w))B(archBk(k)).weeks[k]={shifts:w.shifts||{},posted:w.posted||{},postedAt:w.postedAt||''}}
+  for(const f of ['off','res'])s[f]=(s[f]||[]).filter(o=>{if(o&&o.date&&o.date<cut){B(archBk(wkOf(o.date)))[f].push(o);return false}return true});
+  s.open=(s.open||[]).filter(o=>!(o&&o.date&&o.date<cut));return out}
+async function archiveOld(){
+  if(remote||!db||!cloudReady||!hasOld(S))return;
+  const out=splitOld(PS());
+  for(const [b,v] of Object.entries(out)){const ref=db.doc('archive/'+b),snap=await ref.get(),a=snap.exists?snap.data():{weeks:{},off:[],res:[]};
+    a.weeks=Object.assign(a.weeks||{},v.weeks);a.off=mergeById(a.off,v.off);a.res=mergeById(a.res,v.res);a.at=Date.now();await ref.set(a);delete ARCHC[b]}
+  splitOld(S);
+}
+async function loadArch(k){
+  if(remote){const r=await api('archive',{wk:k});if(r.ok)return r.week;if(r.err==='signed_out')signOutRemote(ERR.signed_out);return null}
+  const b=archBk(k);if(!(b in ARCHC)){const snap=await db.doc('archive/'+b).get();ARCHC[b]=snap.exists?snap.data():null}
+  const a=ARCHC[b]||{},w=(a.weeks||{})[k]||{};
+  return {shifts:w.shifts||{},posted:w.posted||{},postedAt:w.postedAt||'',off:(a.off||[]).filter(o=>o.date&&wkOf(o.date)===k)};
+}
+function exitArch(){if(!AV)return;const L=AV.live;AV=null;S.wk=L.wk;S.shifts=L.shifts;S.posted=L.posted;S.postedAt=L.postedAt;S.dirty=L.dirty;setWeekLabels(L.wk);syncDays(S)}
+async function openArch(k){
+  let w=null;try{w=await loadArch(k)}catch(e){}
+  if(!w){toast('Couldn\'t open that past week. Try again.');return}
+  if(!AV){stash();AV={live:{wk:S.wk,shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}}
+  AV.wk=k;AV.off=w.off||[];S.wk=k;S.shifts=w.shifts||{};S.posted=w.posted||{};S.postedAt=w.postedAt||'';S.dirty=false;setWeekLabels(k);syncDays(S);render();
+}
+/* what gets saved: always the live week, never an archived week being viewed */
+function PS(){const c=JSON.parse(JSON.stringify(S));if(AV){const L=AV.live;c.wk=L.wk;c.shifts=JSON.parse(JSON.stringify(L.shifts));c.posted=JSON.parse(JSON.stringify(L.posted));c.postedAt=L.postedAt;c.dirty=L.dirty}return c}
+function goWeek(k){if(isArchWk(k)){openArch(k);return}exitArch();stash();const w=S.weeks[k]||(S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false});S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S);save();render()}
 const wkShifts=k=>k===S.wk?S.shifts:((S.weeks[k]=S.weeks[k]||{shifts:{},posted:{},postedAt:'',dirty:false}).shifts);
 const wkPosted=k=>k===S.wk?S.posted:((S.weeks[k]=S.weeks[k]||{shifts:{},posted:{},postedAt:'',dirty:false}).posted);
 const markDirty=k=>{if(k===S.wk)S.dirty=true;else (S.weeks[k]||{}).dirty=true};
@@ -313,6 +349,7 @@ const PHONE_RX=/(\+?\(?\d[\d\s().-]{6,}\d)/g;
 const cleanNote=v=>String(v||'').replace(PHONE_RX,'').replace(/\S+@\S+\.\S+/g,'').replace(/\s{2,}/g,' ').replace(/[\s,;:-]+$/,'').trim().slice(0,200);
 function scrub(s){const t=todayIso();for(const r of s.res||[]){delete r.name;delete r.phone;if(r.note){r.note=cleanNote(r.note);if(!r.note||(r.date&&r.date<t))delete r.note}}for(const o of s.off||[])delete o.note;delete s.tables;return s}
 function migrate(s){
+  AV=null;
   for(const e of s.emps){if(!Array.isArray(e.roles))e.roles=[e.role||'Server'];}
   s.migRoles=true;
   if(!Array.isArray(s.jobs)){s.jobs=JSON.parse(JSON.stringify(DEFJOBS));const M={Server:'SERVER',Bar:'BAR',Expo:'EXPO',Host:'HOST',Busser:'BUSSER',Dish:'DISH',Manager:'MANAGER'};for(const e of s.emps){e.roles=[...new Set(e.roles.map(r=>M[r]||r))];delete e.role}delete s.tables}
@@ -355,7 +392,7 @@ async function api(a,body={},id=srv){
   return r.json();
 }
 const ERR={signed_out:'You were signed out. Sign in again.',not_allowed:'Only managers can do that.',busy:'The schedule is busy. Try again in a moment.',not_set_up:'This workplace isn\'t set up yet.'};
-function viewWeek(k){if(!S.weeks[k])S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false};const w=S.weeks[k];S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S)}
+function viewWeek(k){AV=null;if(k<archCut()&&wkEmpty(S.weeks[k]))k=S.wk&&S.weeks[S.wk]?S.wk:wkOf(todayIso());if(!S.weeks[k])S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false};const w=S.weeks[k];S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S)}
 function remoteBlank(){const s=seed();s.emps=[];s.res=[];s.open=[];s.off=[];s.pickup=[];return migrate(s)}
 function signedIn(r){token=r.token||token;S=migrate(JSON.parse(JSON.stringify(r.data)));sver=r.ver;who=r.me;viewWeek(wkOf(todayIso()));cloud='saved';lastCloudAt=Date.now()}
 function signOutRemote(msg){if(token){try{navigator.sendBeacon?navigator.sendBeacon(srvUrl(srv),new Blob([JSON.stringify({a:'logout',token})],{type:'text/plain'})):api('logout').catch(()=>{})}catch(e){}}token=null;who=null;modal=null;code='';S=remoteBlank();if(msg)toast(msg);render()}
@@ -372,8 +409,8 @@ function remoteSave(){
 async function pushSave(){
   if(saving){again=true;return}saving=true;again=false;stash();
   try{
-    const r=await api('save',{data:JSON.parse(JSON.stringify(S)),base:sver});
-    if(r.ok){sver=r.ver;cloud='saved';lastCloudAt=Date.now()}
+    const r=await api('save',{data:PS(),base:sver});
+    if(r.ok){sver=r.ver;cloud='saved';lastCloudAt=Date.now();if(r.archived)splitOld(S)}
     else if(r.err==='conflict'){const wk0=S.wk;S=migrate(r.data);sver=r.ver;viewWeek(wk0);cloud='saved';toast('Another manager changed the schedule. You\'re now seeing the newest version. Check your last change.');render()}
     else if(r.err==='signed_out')signOutRemote(ERR.signed_out);
     else{cloud='error';toast(r.msg||ERR[r.err]||'Couldn\'t save. Try again.');await refresh(true)}
@@ -409,20 +446,21 @@ function addLocalBackup(b){try{const l=[b,...localBackups()].slice(0,5);localSto
 const rolesOf=e=>(e.roles||[]).filter(k=>S.jobs.some(j=>j.k===k));
 const rolesTxt=e=>rolesOf(e).map(jobName).join(', ')||'No role';
 const canWork=(e,p)=>{const j=jobOfPos(p);return !!j&&rolesOf(e).includes(j.k)};
-const save=()=>{stash();S.savedAt=Date.now();S.appVer=APP_VER;if(remote){remoteSave();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()};
+const save=()=>{stash();S.savedAt=Date.now();S.appVer=APP_VER;if(remote){remoteSave();return}try{localStorage.setItem(KEY,JSON.stringify(PS()))}catch(e){}cloudSave()};
 let baseAt=0;
 async function newerCloud(){try{const snap=await db.doc('app/state').get();const r=snap.exists?snap.data():null;return r&&r.data&&r.data.emps&&+r.savedAt!==+baseAt?r:null}catch(e){return null}}
-function loadCloud(r){const keep={tab,floorDay,wk:S.wk};S=migrate(JSON.parse(JSON.stringify(r.data)));baseAt=+r.savedAt;if(who&&!emp(who)){who=null;modal=null}tab=keep.tab;floorDay=keep.floorDay;if(S.weeks[keep.wk]&&keep.wk!==S.wk){stash();const w=S.weeks[keep.wk];S.wk=keep.wk;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(keep.wk);syncDays(S)}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function loadCloud(r){const keep={tab,floorDay,wk:S.wk};S=migrate(JSON.parse(JSON.stringify(r.data)));baseAt=+r.savedAt;if(who&&!emp(who)){who=null;modal=null}tab=keep.tab;floorDay=keep.floorDay;if(S.weeks[keep.wk]&&keep.wk!==S.wk){stash();const w=S.weeks[keep.wk];S.wk=keep.wk;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(keep.wk);syncDays(S)}try{localStorage.setItem(KEY,JSON.stringify(PS()))}catch(e){}}
 function cloudSave(){if(!db||!cloudReady)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{cloudT=null;try{
   const r=await newerCloud();
   if(r){await makeBackup('Automatic: this device\'s version, before loading a newer one');loadCloud(r);cloud='saved';toast('The schedule was changed somewhere else, so the newest version is loaded. Check your last change.');render();return}
-  await db.doc('app/state').set({data:JSON.parse(JSON.stringify(S)),savedAt:S.savedAt,ver:APP_VER});baseAt=+S.savedAt;cloud='saved';lastCloudAt=Date.now()}catch(e){cloud='error'}if(tab==='backups')render()},1200)}
+  try{await archiveOld()}catch(e){}
+  await db.doc('app/state').set({data:PS(),savedAt:S.savedAt,ver:APP_VER});baseAt=+S.savedAt;cloud='saved';lastCloudAt=Date.now()}catch(e){cloud='error'}if(tab==='backups')render()},1200)}
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!db||!cloudReady||cloudT||modal)return;const r=await newerCloud();if(r&&!cloudT&&!modal){loadCloud(r);render()}});
 setInterval(async()=>{if(document.visibilityState!=='visible'||!db||!cloudReady||cloudT||modal)return;const r=await newerCloud();if(r&&!cloudT&&!modal){loadCloud(r);render()}},60000);
 const bkMeta=s=>{try{const W=s.weeks&&Object.keys(s.weeks).length?Object.entries(s.weeks).map(([k,w])=>k===s.wk?s.shifts:w.shifts):[s.shifts];return `${s.emps.length} staff · ${W.reduce((n,x)=>n+Object.values(x||{}).reduce((m,l)=>m+l.length,0),0)} shifts · ${(s.res||[]).length} reservations`}catch(e){return ''}};
 async function makeBackup(reason,dataStr){
   if(remote){if(!emp(who)?.mgr)return;try{await pushSaveNow();const r=await api('backupNow',{reason});if(r.ok)backups=r.backups;else toast(r.msg||ERR[r.err]||'Backup failed')}catch(e){toast('Couldn\'t reach your Google script, so no backup was made.')}return}
-  const data=scrub(dataStr?JSON.parse(dataStr):JSON.parse(JSON.stringify(S)));
+  const data=scrub(dataStr?JSON.parse(dataStr):PS());
   const b={id:'b'+Date.now()+uid(),at:Date.now(),reason,meta:bkMeta(data),data};
   addLocalBackup(b);
   if(db&&cloudReady){try{await db.doc('backups/'+b.id).set(b);await loadBackups();const extra=backups.slice(40);for(const x of extra)await db.doc('backups/'+x.id).delete();if(extra.length)await loadBackups()}catch(e){toast('Saved the backup on this device only. The cloud backup failed.')}}
@@ -471,7 +509,7 @@ const prefers=(e,d,p)=>prefOf(e,d).includes(p);
 const naAll=(e,d)=>e.na.includes(d);
 const naHits=(e,d,t)=>naOf(e,d).includes(perOf(t));
 const naTxt=(e,d)=>{const n=naOf(e,d);return n.length===2?'all day':n.length?n[0]:''};
-const offOf=(e,d)=>S.off.find(o=>o.emp===e&&o.day===d&&o.wk===S.wk&&o.status!=='denied');
+const offOf=(e,d)=>(AV&&AV.wk===S.wk?AV.off:S.off).find(o=>o.emp===e&&o.day===d&&o.wk===S.wk&&o.status!=='denied');
 const isClosed=d=>!!(S.closed[d]||(S.closedDates||[]).includes(DATES[d]));
 const closedOn=date=>!!(S.closed[posOf(date)]||(S.closedDates||[]).includes(date));
 const offOfDate=(e,date)=>S.off.find(o=>o.emp===e&&o.date===date&&o.status!=='denied');
@@ -583,8 +621,8 @@ function schedView(){
   const ariaS=k=>sk===k?`aria-sort="${dir>0?'ascending':'descending'}"`:'';
   const shorts=DAYS.map((_,d)=>d).filter(d=>gaps(d).length);
   return `<div class="head"><div><div class="sub">Click a cell to add or change shifts · click a day to sort by who\'s working${sk?` · <button class="ghost" data-ssort="" style="min-height:32px;padding:0 6px;font-size:14px;color:var(--acc)">Back to schedule order</button>`:''}</div><h1>Week of ${wkLabel()}</h1></div>
-  <div class="row">${weekNav()}<button data-act="autofill">Auto-fill open spots</button><button data-act="printopt">Print</button>${Object.keys(S.shifts).length?`<button data-act="clearwk">Clear week</button>`:''}${S.dirty?`<span class="pendc">Unposted changes</span>`:''}${S.dirty||!S.postedAt?'<button class="pri" data-act="post">Post schedule</button>':'<span class="ok" style="padding:0 6px">✓ Posted</span>'}</div></div>
-  ${coverage()}
+  <div class="row">${weekNav()}${AV?`<button data-act="printopt">Print</button><span class="pendc">Archived · view only</span></div></div>`:`<button data-act="autofill">Auto-fill open spots</button><button data-act="printopt">Print</button>${Object.keys(S.shifts).length?`<button data-act="clearwk">Clear week</button>`:''}${S.dirty?`<span class="pendc">Unposted changes</span>`:''}${S.dirty||!S.postedAt?'<button class="pri" data-act="post">Post schedule</button>':'<span class="ok" style="padding:0 6px">✓ Posted</span>'}</div></div>`}
+  ${AV?`<div class="notice">This week is more than a year old, so it's kept in the archive. You can look at it and print it, but not change it. <button class="ghost" data-wk="0" style="min-height:32px;padding:0 4px;color:inherit;text-decoration:underline">Back to this week</button></div>`:coverage()}
   <div class="split"><div class="big card" style="padding:0;overflow:hidden"><div class="scroll"><table class="grid" style="min-width:960px">
   <thead><tr><th scope="col" style="width:15%" ${ariaS('name')}>${sh_('name','Employee')}</th>${DAYS.map((l,d)=>`<th scope="col" style="width:11%" ${ariaS('d'+d)}>${isClosed(d)?l:sh_('d'+d,l)}</th>`).join('')}<th scope="col" style="width:8%" ${ariaS('shifts')}>${sh_('shifts','Shifts')}</th></tr></thead>
   <tbody>${st.map(e=>`<tr><th scope="row"><div style="font-weight:600;font-size:14px">${esc(e.name)}</div><div class="muted" style="font-weight:400;font-size:12px">${esc(rolesTxt(e))} · ${esc(e.status)}</div></th>${DAYS.map((_,d)=>{
@@ -597,7 +635,7 @@ function schedView(){
     <td><b style="${count(S.shifts,e.id)>e.max||count(S.shifts,e.id)<(+e.min||0)?'color:var(--warn)':''}">${count(S.shifts,e.id)}</b><span class="muted"> / ${+e.min?e.min+'–':''}${e.max}</span>${count(S.shifts,e.id)<(+e.min||0)?'<div class="warnl" style="font-size:11px">Under min</div>':''}</td></tr>`).join('')}</tbody></table></div>
   <div class="muted" style="font-size:12px;padding:10px 14px;border-top:1px solid var(--line)">Striped = can't work that day · OFF = approved time off (all day, or LUNCH / DINNER) · OFF? = request waiting on you</div></div>
   <aside class="side"><h2 style="font-size:19px">Needs attention</h2>
-  ${!Object.keys(S.shifts).length?`<div class="card"><b>The week is blank</b><div class="muted" style="font-size:14px;margin-top:4px">Click any cell to add a shift, use Auto-fill open spots, or start from last week.</div>${Object.keys((S.weeks[addD(S.wk,-7)]||{}).shifts||{}).length?`<div style="margin-top:10px"><button data-act="copywk">Copy last week's shifts</button></div>`:''}</div>`:shorts.map(d=>{const G=gaps(d);const tot=G.reduce((a,x)=>a+x.miss,0);return `<div class="warnbox req"><b style="color:var(--warn)">${DAYS[d]} · ${tot} spot${tot>1?'s':''} to fill</b>${bigs(d).map(r=>`<span style="font-size:13px">Party of ${r.size} at ${esc(r.time)}.</span>`).join('')}
+  ${AV?(Object.keys(S.shifts).length?'':`<div class="card"><b>Nothing saved for this week</b><div class="muted" style="font-size:14px;margin-top:4px">No shifts were kept in the archive for this week.</div></div>`):!Object.keys(S.shifts).length?`<div class="card"><b>The week is blank</b><div class="muted" style="font-size:14px;margin-top:4px">Click any cell to add a shift, use Auto-fill open spots, or start from last week.</div>${Object.keys((S.weeks[addD(S.wk,-7)]||{}).shifts||{}).length?`<div style="margin-top:10px"><button data-act="copywk">Copy last week's shifts</button></div>`:''}</div>`:shorts.map(d=>{const G=gaps(d);const tot=G.reduce((a,x)=>a+x.miss,0);return `<div class="warnbox req"><b style="color:var(--warn)">${DAYS[d]} · ${tot} spot${tot>1?'s':''} to fill</b>${bigs(d).map(r=>`<span style="font-size:13px">Party of ${r.size} at ${esc(r.time)}.</span>`).join('')}
     <div class="list">${G.map(x=>`<div><span style="font-size:14px"><b>${x.pl}</b> · ${x.miss} ${nm(x.g,x.miss)} <span class="muted">(${x.h}/${x.n})</span></span>${S.open.some(o=>o.status==='open'&&!o.from&&o.date===DATES[d]&&perOf(o.t)===x.p&&x.g.pos.includes(o.p))?'<span class="pendc">Posted</span>':`<button data-act="openshift" data-day="${d}" data-p="${x.p}" data-g="${x.g.k}" style="min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap">Post as open shift</button>`}</div>`).join('')}</div></div>`}).join('')||`<div class="card ok">Every day is covered.</div>`}
   <div class="card" style="font-size:14px"><span class="muted">How many people each shift needs is set on the</span> <button class="ghost" data-tab="staffing" style="min-height:32px;padding:0 4px;color:var(--acc);font-size:14px">Staffing needs tab</button></div>
   ${(()=>{if(!Object.keys(S.shifts).length)return '';const u=S.emps.filter(e=>(+e.min||0)>count(S.shifts,e.id));return u.length?`<div class="card"><b>Under minimum shifts</b><div class="list" style="margin-top:6px">${u.map(e=>`<div><span>${esc(e.name)}</span><span class="warnl" style="font-size:13px">${count(S.shifts,e.id)} of ${e.min}</span></div>`).join('')}</div></div>`:''})()}
@@ -740,7 +778,10 @@ function backupView(){
    <div class="muted" style="font-size:13px">Keep a copy outside the app, like in your email or Google Drive.</div>
    ${dl||!inClaude?`<button data-act="export">Download backup file</button>`:''}<button data-act="copybk">Copy backup as text</button>
    <label>Restore from a file<input type="file" id="importf"></label>
-   <label>Or paste backup text<textarea id="pastebk" rows="3" placeholder="Paste the text of a backup here"></textarea></label><button data-act="pastebk">Restore pasted text</button></div></aside></div>`;
+   <label>Or paste backup text<textarea id="pastebk" rows="3" placeholder="Paste the text of a backup here"></textarea></label><button data-act="pastebk">Restore pasted text</button></div>
+  ${emp(who)?.mgr&&archAvail()?`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Past schedules</h2>
+   <div class="muted" style="font-size:13px">Weeks older than about a year move to the archive${remote?' (a "Beekashift archive" folder in your Google Drive)':''}, so the app stays fast. You can still open and print them.</div>
+   <label>Week of<input type="date" id="archd" max="${todayIso()}"></label><button data-act="archgo">Open that week</button></div>`:''}</aside></div>`;
 }
 function staffingView(){
   const d=floorDay,dn=DAYS[d].split(' ')[0];
@@ -955,12 +996,13 @@ app.addEventListener('click',ev=>{
   if(t.dataset.dnav!==undefined){const v=+t.dataset.dnav;dayAt=v?addD(dayAt||todayIso(),v):null;render();document.querySelector(`[data-dnav="${v}"]`)?.focus();return}
   if(t.dataset.dgo){dayAt=t.dataset.dgo===todayIso()?null:t.dataset.dgo;render();return}
   if(t.dataset.wk!==undefined){const v=+t.dataset.wk;goWeek(v?addD(S.wk,7*v):wkOf(todayIso()));return}
+  if(AV&&tab==='sched'&&!modal&&(t.dataset.cell||(t.dataset.act&&t.closest('main')&&t.dataset.act!=='printopt'))){toast('This is an archived week, so it can\'t be changed.');return}
   if(t.dataset.ssort!==undefined){const k=t.dataset.ssort;schedSort=!k?{key:'',dir:1}:schedSort.key===k?{key:k,dir:-schedSort.dir}:{key:k,dir:1};try{localStorage.setItem('shiftable-ssort',JSON.stringify(schedSort))}catch(e){}render();document.querySelector(`[data-ssort="${k}"]`)?.focus();return}
   if(t.dataset.sort!==undefined){const k=t.dataset.sort;staffSort=!k?{key:'',dir:1}:staffSort.key===k?{key:k,dir:-staffSort.dir}:{key:k,dir:1};try{localStorage.setItem('shiftable-sort',JSON.stringify(staffSort))}catch(e){}render();document.querySelector(`[data-sort="${k}"]`)?.focus();return}
   if(t.dataset.act==='close'&&t.classList.contains('overlay')&&ev.target!==t)return;
   const a=t.dataset.act,id=t.dataset.id;
   if(t.dataset.k){key(t.dataset.k);return}
-  if(t.dataset.tab){tab=t.dataset.tab;render();return}
+  if(t.dataset.tab){if(AV)exitArch();tab=t.dataset.tab;render();return}
   if(t.dataset.fday){floorDay=+t.dataset.fday;render();return}
   if(t.dataset.cell){const [e,d]=t.dataset.cell.split('|');modal={type:'cell',e,d:+d,list:JSON.parse(JSON.stringify(sh(S.shifts,e,+d)))};render();document.getElementById('st')?.focus();return}
   const A={
@@ -989,8 +1031,9 @@ app.addEventListener('click',ev=>{
     async bknow(){await makeBackup('Made by you');toast('Backup saved');render()},
     restore(){const b=backups.find(x=>x.id===id);if(!b)return;modal={type:'confirm',title:'Restore this backup?',body:`Everything goes back to how it was on ${new Date(b.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${b.meta||''}). A backup of what you have now is made first.`,act:'dorestore',btn:'Restore',bid:id};render()},
     async dorestore(){if(remote){const id=modal.bid;modal=null;try{await pushSaveNow();const r=await api('restore',{id});if(r.ok){S=migrate(r.data);sver=r.ver;await loadBackups();toast('Backup restored')}else toast(r.msg||ERR[r.err]||'Restore failed')}catch(e){toast('Couldn\'t reach your Google script.')}render();return}const b=backups.find(x=>x.id===modal.bid);modal=null;if(!b)return;await makeBackup('Automatic: before restore');S=migrate(JSON.parse(JSON.stringify(b.data)));save();toast('Backup restored');render()},
-    async export(){const n=new Date(),f=`beekashift-backup-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;try{await saveFile(f,JSON.stringify({app:'Beekashift',at:Date.now(),data:S},null,1),'application/json');toast('Backup file saved')}catch(e){toast(e?.code==='declined'?'Download canceled':'Couldn\'t save the file here. Try Copy backup as text.')}},
-    async copybk(){try{await navigator.clipboard.writeText(JSON.stringify({app:'Beekashift',at:Date.now(),data:S}));toast('Copied. Paste it somewhere safe.')}catch(e){toast('Copying isn\'t allowed here. Use Download backup file.')}},
+    archgo(){const v=document.getElementById('archd')?.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Pick a date first');return}tab='sched';goWeek(wkOf(v))},
+    async export(){const n=new Date(),f=`beekashift-backup-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;try{await saveFile(f,JSON.stringify({app:'Beekashift',at:Date.now(),data:PS()},null,1),'application/json');toast('Backup file saved')}catch(e){toast(e?.code==='declined'?'Download canceled':'Couldn\'t save the file here. Try Copy backup as text.')}},
+    async copybk(){try{await navigator.clipboard.writeText(JSON.stringify({app:'Beekashift',at:Date.now(),data:PS()}));toast('Copied. Paste it somewhere safe.')}catch(e){toast('Copying isn\'t allowed here. Use Download backup file.')}},
     copyst(){const src=JSON.stringify(S.staffing[floorDay]||{lunch:{},dinner:{}});let n=0;DAYS.forEach((_,d)=>{if(d===floorDay||S.closed[d]||(t.dataset.to==='week'&&d>4))return;S.staffing[d]=JSON.parse(src);n++});save();toast(`Copied to ${n} day${n===1?'':'s'}`);render()},
     offok(){const o=S.off.find(x=>x.id===id);o.status='approved';const W=wkShifts(o.wk),k=o.emp+'|'+o.day,all=sh(W,o.emp,o.day),keep=all.filter(x=>!offHits(o,x.t));let ch=false;if(keep.length!==all.length){if(keep.length)W[k]=keep;else delete W[k];markDirty(o.wk);ch=true}save();toast('Time off approved'+(ch?'. Post that week\'s schedule to update staff.':''));render()},
     offno(){S.off.find(x=>x.id===id).status='denied';save();toast('Request denied');render()},
