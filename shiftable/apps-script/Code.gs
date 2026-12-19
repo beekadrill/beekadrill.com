@@ -74,9 +74,16 @@ function getBackup_(id) {
   return it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString()) : null;
 }
 
-/* ---------- personal-data guard: only first name + last initial is kept ---------- */
+/* ---------- personal-data guard: employees' first name + last initial; reservation notes are party details only ---------- */
+function cleanNote_(v) {
+  return String(v || '').replace(/(\+?\(?\d[\d\s().-]{6,}\d)/g, '').replace(/\S+@\S+\.\S+/g, '').replace(/\s{2,}/g, ' ').replace(/[\s,;:-]+$/, '').trim().slice(0, 200);
+}
 function scrub_(d) {
-  (d.res || []).forEach(function (r) { delete r.name; delete r.phone; delete r.note; });
+  var t = today_();
+  (d.res || []).forEach(function (r) {
+    delete r.name; delete r.phone;
+    if (r.note) { r.note = cleanNote_(r.note); if (!r.note || (r.date && r.date < t)) delete r.note; }
+  });
   (d.off || []).forEach(function (o) { delete o.note; });
   delete d.tables;
   return d;
