@@ -75,6 +75,10 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .pad .ghost{font-size:16px;color:var(--mut)}
 .demo{font-size:13px;color:var(--mut);text-align:center;max-width:420px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 14px}
 .err{color:var(--warn);font-weight:600;min-height:24px;font-size:15px}
+.login-week{display:block}.login-help{display:block}
+.lpanel .mini{display:none;font-size:12px;color:#C9CDD1;text-align:right;margin:0}
+@media(max-width:760px){.login{flex-direction:column;flex-wrap:nowrap;min-height:100dvh}.lpanel{flex:0 0 auto;padding:14px 20px;flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.lpanel .brand.big .bk{font-size:12px;margin-left:2px}.lpanel .brand.big .sh{font-size:30px;margin-top:-2px}.lpanel .tagline{display:none}.login-week{display:none}.login-help{display:none}.lpanel .mini{display:block}
+.lmain{flex:1 0 auto;justify-content:flex-start;gap:14px;padding:18px 16px 16px}.lmain h1{font-size:24px!important}.dots{gap:16px}.dots span{width:18px;height:18px}.err{min-height:20px;font-size:14px}.pad{gap:10px;width:min(320px,100%)}.pad button{height:58px;font-size:26px;border-radius:14px}.lmain .kbd{display:none}}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
 </style>
 
@@ -182,7 +186,7 @@ privacy:{title:'Privacy Policy',html:`
 <h3>Who can see it</h3>
 <p>Managers at your workplace can see and change everything listed above, including sign-in codes. Employees see their own shifts and requests, the posted schedule and open shifts. They can't see other people's codes or availability.</p>
 <h3>Where it's kept</h3>
-<p>On the website version, your workplace's data is saved in a file in the Google Drive of the manager who connected it, through a Google Apps Script they control. Sign-in codes are checked there, and the schedule isn't stored on your device; only a sign-in token is kept, until you sign out. On the Claude version, data is saved with Anthropic's Claude, with a working copy in the browser. The demo keeps sample data only in your browser. Automatic backups are kept so mistakes can be undone, and older ones are deleted automatically.</p>
+<p>On the website version, your workplace's data is saved in a file in the Google Drive of the manager who connected it, through a Google Apps Script they control. Sign-in codes are checked there, and nothing from the schedule is stored on your device. On phones, you sign in again each time you open the app. On the Claude version, data is saved with Anthropic's Claude, with a working copy in the browser. The demo keeps sample data only in your browser. Automatic backups are kept so mistakes can be undone, and older ones are deleted automatically.</p>
 <h3>How long it's kept, and removing it</h3>
 <p>Information stays until a manager changes or removes it. When a manager removes an employee, that person is taken off the staff list and the current schedule. Copies can stay in backups until those backups are replaced. Open shifts are removed automatically after their date passes. To have your information corrected or removed, ask a manager at your workplace.</p>
 <h3>Security</h3>
@@ -265,7 +269,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=40;
+const APP_VER=42;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -320,6 +324,7 @@ let srv=null,token=null,sver=0,saveT=null,saving=false,again=false;
 function linkInUrl(id){try{history.replaceState(null,'',location.pathname+location.search+(id?'#s='+id:''))}catch(e){}}
 try{const h=location.hash.match(/[#&]s=([A-Za-z0-9_-]{20,})/);if(h&&!inClaude)localStorage.setItem(SKEY,h[1]);srv=inClaude?null:(h?h[1]:localStorage.getItem(SKEY));token=srv?localStorage.getItem(TKEY):null;if(srv)linkInUrl(srv)}catch(e){if(!inClaude){const h=location.hash.match(/[#&]s=([A-Za-z0-9_-]{20,})/);if(h)srv=h[1]}}
 let remote=!!srv;
+try{localStorage.removeItem(TKEY)}catch(e){}token=null; // sign-ins are never kept on the device
 const srvUrl=id=>`https://script.google.com/macros/s/${id}/exec`;
 const srvId=v=>{v=String(v||'').trim();const m=v.match(/\/macros\/s\/([A-Za-z0-9_-]{20,})/)||v.match(/[#&]s=([A-Za-z0-9_-]{20,})/)||v.match(/^([A-Za-z0-9_-]{20,})$/);return m?m[1]:null};
 const staffLink=()=>`${location.origin}${location.pathname}#s=${srv}`;
@@ -331,8 +336,8 @@ async function api(a,body={},id=srv){
 const ERR={signed_out:'You were signed out. Sign in again.',not_allowed:'Only managers can do that.',busy:'The schedule is busy. Try again in a moment.',not_set_up:'This workplace isn\'t set up yet.'};
 function viewWeek(k){if(!S.weeks[k])S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false};const w=S.weeks[k];S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S)}
 function remoteBlank(){const s=seed();s.emps=[];s.res=[];s.open=[];s.off=[];s.pickup=[];return migrate(s)}
-function signedIn(r){token=r.token||token;try{localStorage.setItem(TKEY,token)}catch(e){}S=migrate(JSON.parse(JSON.stringify(r.data)));sver=r.ver;who=r.me;viewWeek(wkOf(todayIso()));cloud='saved';lastCloudAt=Date.now()}
-function signOutRemote(msg){if(token)api('logout').catch(()=>{});token=null;try{localStorage.removeItem(TKEY)}catch(e){}who=null;modal=null;code='';S=remoteBlank();if(msg)toast(msg);render()}
+function signedIn(r){token=r.token||token;S=migrate(JSON.parse(JSON.stringify(r.data)));sver=r.ver;who=r.me;viewWeek(wkOf(todayIso()));cloud='saved';lastCloudAt=Date.now()}
+function signOutRemote(msg){if(token){try{navigator.sendBeacon?navigator.sendBeacon(srvUrl(srv),new Blob([JSON.stringify({a:'logout',token})],{type:'text/plain'})):api('logout').catch(()=>{})}catch(e){}}token=null;who=null;modal=null;code='';S=remoteBlank();if(msg)toast(msg);render()}
 async function remoteStart(){
   S=remoteBlank();cloud='checking';render();
   if(!token){cloud='saved';render();return}
@@ -372,7 +377,10 @@ async function saveFile(name,text,type){
   if(dl){await dl.save({filename:name,data:text});return}
   const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+const phone=matchMedia('(pointer:coarse)');
+function autoLock(){if(!who)return;if(remote){signOutRemote();return}who=null;code='';modal=null;errMsg='';dayAt=null;render()}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(phone.matches||narrow.matches)autoLock()}else refresh()});
+window.addEventListener('pagehide',()=>{if(who&&remote)signOutRemote()});
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},120000);
 
 function localBackups(){try{const l=JSON.parse(localStorage.getItem(LBK))||[];let ch=false;for(const b of l)if(b&&b.data&&((b.data.res||[]).some(r=>r.name||r.phone||r.note)||(b.data.off||[]).some(o=>o.note))){scrub(b.data);ch=true}if(ch)localStorage.setItem(LBK,JSON.stringify(l));return l}catch(e){return []}}
@@ -479,17 +487,17 @@ function loginView(){
   const locked=Date.now()<lockUntil;
   const left=Math.ceil((lockUntil-Date.now())/1000);
   return `<div class="login">
-  <div class="lpanel"><div><div class="brand big" role="img" aria-label="Beekashift"><span class="bk" aria-hidden="true">beeka</span><span class="sh" aria-hidden="true">shift</span></div><p style="margin-top:10px">Staff schedule</p></div>
-  ${remote?`<div><p class="wk" style="font-size:28px">Sign in to see your schedule.</p><p style="margin-top:12px">Connected to your workplace.</p></div>`:`<div><p style="font-weight:600;color:#9FD3CC;margin-bottom:10px">${S.wk===wkOf(todayIso())?'This week':'Schedule week'}</p><div class="wk">${(()=>{const open=DATES.filter((_,i)=>!isClosed(i));return open.length?`${dLabel(open[0])} –<br>${dLabel(open[open.length-1])}`:wkLabel()})()}</div>
-  <p style="margin-top:12px">${S.postedAt?`Schedule posted ${esc(S.postedAt)}.`:'Schedule not posted yet.'} ${(()=>{const n=S.open.filter(o=>o.status==='open').length;return n?`${n} open shift${n===1?'':'s'} to pick up.`:''})()}</p></div>`}
-  <p style="font-size:13px">Forgot your code? Ask a manager to reset it.<br>${remote?'Too many wrong tries pauses sign-in for a few minutes.':'5 wrong tries locks this device for 30 seconds.'}</p></div>
-  <div class="lmain"><div style="text-align:center"><h1 style="font-size:32px">Enter your code</h1><div class="sub" style="margin-top:6px">Your manager gives you a 4-digit code.</div></div>
+  <div class="lpanel"><div><div class="brand big" role="img" aria-label="Beekashift"><span class="bk" aria-hidden="true">beeka</span><span class="sh" aria-hidden="true">shift</span></div><p class="tagline" style="margin-top:10px">Staff schedule</p></div><p class="mini">Forgot your code?<br>Ask a manager.</p>
+  <div class="login-week">${remote?`<div><p class="wk" style="font-size:28px">Sign in to see your schedule.</p><p style="margin-top:12px">Connected to your workplace.</p></div>`:`<div><p style="font-weight:600;color:#9FD3CC;margin-bottom:10px">${S.wk===wkOf(todayIso())?'This week':'Schedule week'}</p><div class="wk">${(()=>{const open=DATES.filter((_,i)=>!isClosed(i));return open.length?`${dLabel(open[0])} –<br>${dLabel(open[open.length-1])}`:wkLabel()})()}</div>
+  <p style="margin-top:12px">${S.postedAt?`Schedule posted ${esc(S.postedAt)}.`:'Schedule not posted yet.'} ${(()=>{const n=S.open.filter(o=>o.status==='open').length;return n?`${n} open shift${n===1?'':'s'} to pick up.`:''})()}</p></div>`}</div>
+  <p class="login-help" style="font-size:13px">Forgot your code? Ask a manager to reset it.<br>${remote?'Too many wrong tries pauses sign-in for a few minutes.':'5 wrong tries locks this device for 30 seconds.'}</p></div>
+  <div class="lmain"><div style="text-align:center"><h1 style="font-size:32px">Enter your code</h1><div class="sub kbd" style="margin-top:6px">Your manager gives you a 4-digit code.</div></div>
   <div class="dots ${errMsg&&!locked?'shake':''}" role="img" aria-label="${code.length} of 4 digits entered">${[0,1,2,3].map(i=>`<span class="${i<code.length?'on':''}"></span>`).join('')}</div>
   <div class="err" id="err">${checking?'<span class="muted">Checking…</span>':locked?`Too many tries. Try again in ${left}s.`:esc(errMsg)}</div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}" ${locked?'disabled':''}>${n}</button>`).join('')}
   <button class="ghost" data-k="c" ${locked?'disabled':''}>Clear</button><button data-k="0" ${locked?'disabled':''}>0</button>
   <button class="ghost" data-k="b" aria-label="Delete last digit" ${locked?'disabled':''}>⌫</button></div>
-  <div class="sub">On a computer, you can type your code on the keyboard.</div>
+  <div class="sub kbd">On a computer, you can type your code on the keyboard.</div>
   ${inClaude?'':remote?'':`<div class="demo">This is a demo with sample data, saved only on this device. Try code <b>1111</b> (manager) or <b>2001</b>.<br><button class="ghost" data-act="connect" style="min-height:36px;color:var(--acc);text-decoration:underline;font-size:13px">Connect your workplace</button></div>`}
   <div class="foot" style="font-size:12px">By signing in, you agree to the <button data-act="legal" data-id="terms" style="font-size:12px">Terms of Use</button> and <button data-act="legal" data-id="privacy" style="font-size:12px">Privacy Policy</button>. Questions? <a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-size:12px">Send feedback</a></div>
   </div></div>`;
@@ -575,7 +583,7 @@ function schedView(){
   ${pending()?`<div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button data-tab="req">Review requests</button></div></div>`:''}
   <div class="card"><b>Pickup list</b><div class="muted" style="font-size:13px">People who want extra shifts. Auto-fill uses them last.</div><div class="list" style="margin-top:6px">${S.pickup.map(id=>emp(id)).filter(Boolean).map(e=>`<div><span>${esc(e.name)}<br><span class="muted" style="font-size:13px">${esc(rolesTxt(e))} · ${count(S.shifts,e.id)}/${e.max}</span></span><button class="ghost" data-act="unpick" data-id="${e.id}" aria-label="Remove ${esc(e.name)} from the pickup list" style="min-height:36px;padding:0 8px">×</button></div>`).join('')||'<div class="muted">Nobody yet</div>'}</div>
   <label style="margin-top:8px">Add someone<select id="addpick"><option value="">Choose a person…</option>${S.emps.filter(e=>!S.pickup.includes(e.id)).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></label></div>
-  <div class="card"><b>Open shifts</b><div class="muted" style="font-size:13px">Every employee can see these. Past ones clear on their own.</div><div class="list" style="margin-top:6px">${S.open.filter(o=>o.status!=='filled').sort((a,b)=>a.date.localeCompare(b.date)).map(o=>`<div><span style="font-size:14px">${dLabel(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}${o.from?`<br><span class="muted" style="font-size:13px">From ${esc(emp(o.from)?.name)}</span>`:''}${o.status==='claimed'?`<br><span class="pendc">${esc(emp(o.claim)?.name)} asked for it</span>`:''}</span>${o.status==='open'?`<button class="ghost" data-act="rmopen" data-id="${o.id}" aria-label="Take down the open ${esc(pn(o.p))} shift on ${dLabel(o.date)}" style="min-height:36px;padding:0 8px">×</button>`:''}</div>`).join('')||'<div class="muted">None</div>'}</div></div>
+  <div class="card"><b>Open shifts</b><div class="muted" style="font-size:13px">Every employee can see these. Past ones clear on their own.</div><div class="list" style="margin-top:6px">${S.open.filter(o=>o.status!=='filled').sort((a,b)=>a.date.localeCompare(b.date)).map(o=>`<div><span style="font-size:14px">${dLabel(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}${o.from?`<br><span class="muted" style="font-size:13px">From ${esc(emp(o.from)?.name)}</span>`:''}${o.status==='claimed'?`<br><span class="pendc">${esc(emp(o.claim)?.name)} asked for it</span>`:''}</span><button class="ghost" data-act="rmopen" data-id="${o.id}" aria-label="Take down the open ${esc(pn(o.p))} shift on ${dLabel(o.date)}" style="min-height:36px;padding:0 8px">×</button></div>`).join('')||'<div class="muted">None</div>'}</div></div>
   </aside></div>`;
 }
 function impact(o){
@@ -597,16 +605,28 @@ function reqView(){
     <span style="font-size:14px">${o.from?`${esc(emp(o.from)?.name)} → `:''}${esc(e.name)} wants it.</span>${over?`<span class="warnl">Puts ${esc(e.name)} over their limit of ${e.max} shifts.</span>`:`<span class="muted" style="font-size:14px">${esc(e.name)} stays within their shift limit.</span>`}${!canWork(e,o.p)?`<span class="warnl">${esc(posName(o.p))} isn't one of ${esc(e.name)}'s roles.</span>`:''}${naHits(e,o.day,o.t)?`<span class="warnl">${esc(e.name)} usually can't work then.</span>`:''}${offHits(offOfDate(e.id,o.date),o.t)?`<span class="warnl">${esc(e.name)} asked for time off then.</span>`:''}
     <div class="row"><button class="pri" data-act="clok" data-id="${o.id}">Approve</button><button data-act="clno" data-id="${o.id}">Deny</button></div><span class="muted" style="font-size:13px">If you deny it, the shift stays open for others and ${esc(e.name)} can't ask for it again.</span></div>`}).join('')}
   ${!offs.length&&!cl.length?`<div class="card">You're all caught up.</div>`:''}
+  ${(()=>{const up=S.off.filter(o=>o.status==='approved'&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));return up.length?`<div class="card"><b>Upcoming approved time off</b><div class="muted" style="font-size:13px">If someone can work after all, remove their time off, then add their shift back on the schedule.</div><div class="list" style="margin-top:6px">${up.map(o=>`<div><span style="font-size:14px">${esc(emp(o.emp)?.name)} · ${dLabel(o.date)} · ${offWhen(o)}</span><button data-act="rmoff" data-id="${o.id}" style="min-height:36px;font-size:13px;padding:0 10px">Remove</button></div>`).join('')}</div></div>`:''})()}
   </div><aside class="side card"><b>Recent time-off decisions</b><div class="list">${done.map(o=>`<div><span style="font-size:14px">${esc(emp(o.emp)?.name)} · ${dLabel(o.date)} · ${offWhen(o)}</span><span class="${o.status==='approved'?'ok':'muted'}" style="font-size:13px">${o.status==='approved'?'Off approved':'Denied'}</span></div>`).join('')||'<div class="muted">None yet</div>'}</div></aside></div>`;
 }
+let dayAt=null;
 function todayView(){
-  if(DATES.indexOf(todayIso())<0&&wkOf(todayIso())!==S.wk){setTimeout(()=>goWeek(wkOf(todayIso())));}
-  const d=Math.max(0,DATES.indexOf(todayIso()));
-  const on=staff().flatMap(e=>sh(S.posted,e.id,d).map(x=>({e,x}))).sort((a,b)=>tmin(a.x.t)-tmin(b.x.t));
-
-  return `<div><div class="sub">Today</div><h1 style="font-size:28px">${DLONG[d]}</h1></div>
-  <div class="card"><div style="display:flex;flex-direction:column;gap:4px;font-size:14px">${dayLines(d,S.posted)}</div><div class="list" style="margin-top:6px">${on.map(({e,x})=>`<div><span>${esc(e.name)}</span><span class="muted">${esc(x.t)} ${esc(pn(x.p))}</span></div>`).join('')||'<div class="muted">Nobody on the posted schedule today</div>'}</div></div>
-  <div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button class="pri" data-tab="req">Review requests</button></div></div>`;
+  const t=todayIso(),date=dayAt||t;
+  if(wkOf(date)!==S.wk)viewWeek(wkOf(date));
+  const d=DATES.indexOf(date),me=emp(who),mgr=!!me?.mgr,src=S.posted,posted=!!S.postedAt;
+  const rel=date===t?'Today':date===addD(t,1)?'Tomorrow':date===addD(t,-1)?'Yesterday':'Week of '+wkLabel();
+  const on=staff().flatMap(e=>sh(src,e.id,d).map(x=>({e,x}))).sort((a,b)=>tmin(a.x.t)-tmin(b.x.t)||a.e.name.localeCompare(b.e.name));
+  const mine=on.filter(o=>o.e.id===who),myOff=offOfDate(who,date);
+  const nav=`<div class="row" role="group" aria-label="Change day" style="gap:6px;flex-wrap:nowrap"><button data-dnav="-1" aria-label="Previous day" style="padding:0 16px">‹</button><button data-dnav="0" ${date===t?'disabled':''} style="flex:1;font-size:14px">${date===t?'Today':'Back to today'}</button><button data-dnav="1" aria-label="Next day" style="padding:0 16px">›</button></div>
+  <div class="days" style="grid-template-columns:repeat(7,minmax(0,1fr));gap:4px" role="group" aria-label="Days this week">${DATES.map((x,i)=>`<button data-dgo="${x}" ${x===date?'class="pri" aria-current="date"':''} style="padding:0;min-height:44px;font-size:12px;line-height:1.15;${x===t&&x!==date?'border-color:var(--acc);':''}">${WDN[dOf(x).getDay()]}<br><b>${dOf(x).getDate()}</b></button>`).join('')}</div>`;
+  const row=({e,x})=>`<div><span style="font-size:15px">${e.id===who?'<b>'+esc(e.name)+'</b> <span class="pendc">You</span>':esc(e.name)}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="chip ${pcls(x.p)}" style="margin:0">${esc(x.t)} <small>${esc(posName(x.p).toUpperCase())}</small></span></span></div>`;
+  let body;
+  if(isClosed(d))body=`<div class="card">Closed ${date===t?'today':'this day'}.</div>`;
+  else if(!posted)body=`<div class="notice">The schedule for the week of ${wkLabel()} isn't posted yet.</div>`;
+  else body=`${mgr?'':`<div class="card" style="font-size:15px">${mine.length?`You work <b>${mine.map(o=>esc(o.x.t)+' '+esc(pn(o.x.p))).join(' and ')}</b>.`:myOff&&myOff.status==='approved'?`You're off${offAll(myOff)?'':' for '+offWhen(myOff)}.`:"You're not on the schedule."}</div>`}
+  ${mgr?`<div class="card"><div style="display:flex;flex-direction:column;gap:4px;font-size:14px">${dayLines(d,src)}</div></div>`:''}
+  ${PER.map(([p,pl])=>{const l=on.filter(o=>perOf(o.x.t)===p);return l.length?`<div class="card" style="padding:12px 16px"><h2 style="font-size:17px">${pl} <span class="muted" style="font-weight:400;font-size:14px">· ${l.length} ${l.length===1?'person':'people'}</span></h2><div class="list" style="margin-top:4px">${l.map(row).join('')}</div></div>`:''}).join('')||'<div class="card muted">Nobody is on the posted schedule this day.</div>'}`;
+  return `<div><div class="sub">${rel}</div><h1 style="font-size:28px">${dLong(date)}</h1></div>${nav}${body}
+  ${mgr?`<div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button class="pri" data-tab="req">Review requests</button></div></div>`:''}`;
 }
 function floorView(){
   const d=floorDay,rs=S.res.filter(r=>r.day===d&&r.wk===S.wk).sort((a,b)=>tmin(a.time)-tmin(b.time));
@@ -755,10 +775,10 @@ function staffView(){
 /* ---------- employee ---------- */
 function empApp(){
   const me=emp(who);
-  if(!['me','open','off'].includes(tab))tab='me';
+  if(!['me','today','open','off'].includes(tab))tab='me';
   const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
-  const body=tab==='me'?myWeek(me):tab==='open'?openView(me,opens):offView(me);
-  return topBar([['me','My shifts'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off']])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
+  const body=tab==='me'?myWeek(me):tab==='today'?todayView():tab==='open'?openView(me,opens):offView(me);
+  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off']])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
 }
 function myWeek(me){
   const draft=me.mgr,src=draft?S.shifts:S.posted,unposted=!S.postedAt||S.dirty;
@@ -770,7 +790,7 @@ function myWeek(me){
   ${draft&&unposted?`<div class="notice">You're seeing the schedule as you've built it so far. Staff can't see ${S.postedAt?'your latest changes':'it'} until you post it.${narrow.matches?'':` <button class="ghost" data-act="post" style="min-height:32px;padding:0 4px;color:inherit;text-decoration:underline">Post schedule now</button>`}</div>`:''}
   ${!draft&&!S.postedAt?`<div class="notice">Your manager hasn't posted this week's schedule yet. Your shifts will show up here once they do.</div>`:''}
   <div class="card" style="padding:4px 16px"><div class="list">${mine.map(({d,list,o})=>`<div><span><b>${DLONG[d]}</b>${isClosed(d)?'<br><span class="muted" style="font-size:13px">Closed</span>':''}${o?`<br><span class="${o.status==='approved'?'offc':'pendc'}">${o.status==='approved'?'OFF':'Off requested'}${offAll(o)?'':' · '+offWhen(o)}</span>`:''}</span>
-   <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${list.map((x,i)=>{const g=giving.find(o=>o.date===DATES[d]&&o.t===x.t&&o.p===x.p);return `<span class="row" style="justify-content:flex-end"><span class="chip ${pcls(x.p)}">${esc(x.t)} <small>${esc(posName(x.p).toUpperCase())}</small></span>${g?`<span class="pendc">${g.status==='claimed'?'Someone asked for it':'Posted for coworkers'}</span>`:isPosted(d,x)?`<button data-act="give" data-day="${d}" data-t="${esc(x.t)}" data-p="${esc(x.p)}">Give away</button>`:'<span class="pendc">Not posted</span>'}</span>`}).join('')||(isClosed(d)||o?'':'<span class="muted">—</span>')}</span></div>`).join('')}</div></div>
+   <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${list.map((x,i)=>{const g=giving.find(o=>o.date===DATES[d]&&o.t===x.t&&o.p===x.p);return `<span class="row" style="justify-content:flex-end"><span class="chip ${pcls(x.p)}">${esc(x.t)} <small>${esc(posName(x.p).toUpperCase())}</small></span>${g?`<span class="pendc">${g.status==='claimed'?'Someone asked for it':'Posted for coworkers'}</span><button data-act="cancelgive" data-id="${g.id}" style="min-height:36px;font-size:13px;padding:0 10px">Keep it</button>`:isPosted(d,x)?`<button data-act="give" data-day="${d}" data-t="${esc(x.t)}" data-p="${esc(x.p)}">Give away</button>`:'<span class="pendc">Not posted</span>'}</span>`}).join('')||(isClosed(d)||o?'':'<span class="muted">—</span>')}</span></div>`).join('')}</div></div>
 `;
 }
 function openView(me,opens){
@@ -778,7 +798,7 @@ function openView(me,opens){
   return `<div><div class="sub">Shifts that need someone. Ask for one, and a manager decides.</div><h1 style="font-size:30px">Open shifts</h1></div>
   ${opens.map(o=>{const notes=[];if(count(wkPosted(o.wk),who)+1>me.max)notes.push(`over your ${me.max}-shift limit`);if(!canWork(me,o.p))notes.push(`not one of your usual roles`);if(naHits(me,o.day,o.t))notes.push(`on a day or shift you can't usually work`);if(offHits(offOfDate(who,o.date),o.t))notes.push(`during time off you asked for`);const no=(o.denied||[]).includes(who);return `<div class="${no?'card':'warnbox'} req"><b style="${no?'':'color:var(--warn)'}">${dLong(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}</b><span style="font-size:14px">${o.from?`${esc(emp(o.from)?.name)} is giving this away.`:'Posted by a manager.'} A manager approves it before it's yours.</span>${notes.length?`<span class="muted" style="font-size:13px">Your manager will see this is ${notes.join(', ')}.</span>`:''}
    <div class="row">${(o.denied||[]).includes(who)?'<span class="muted" style="font-size:14px">Your manager said no to your request for this shift.</span>':`<button class="warnb" data-act="take" data-id="${o.id}">Ask for this shift</button>`}</div></div>`}).join('')||'<div class="card">No open shifts right now.</div>'}
-  ${mineClaimed.length?`<div class="card"><b>Waiting on a manager</b><div class="list">${mineClaimed.map(o=>`<div><span>${dLabel(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}</span><span class="pendc">Pending</span></div>`).join('')}</div></div>`:''}`;
+  ${mineClaimed.length?`<div class="card"><b>Waiting on a manager</b><div class="list">${mineClaimed.map(o=>`<div><span>${dLabel(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}<br><span class="pendc">Pending</span></span><button data-act="unclaim" data-id="${o.id}" style="min-height:36px;font-size:13px;padding:0 10px">Withdraw</button></div>`).join('')}</div></div>`:''}`;
 }
 function offView(me){
   const mine=S.off.filter(o=>o.emp===who).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
@@ -786,7 +806,7 @@ function offView(me){
   <form id="offf" class="card" style="display:flex;flex-direction:column;gap:12px"><label>Date<input type="date" id="offdate" min="${todayIso()}" value="${todayIso()}"></label>
   <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px">Which shifts?</legend><div class="row" style="gap:20px"><label class="chk"><input type="checkbox" id="offlunch" checked> Lunch</label><label class="chk"><input type="checkbox" id="offdinner" checked> Dinner</label></div></fieldset>
   <button class="pri">Send request</button></form>
-  <div class="card"><b>My requests</b><div class="list">${mine.map(o=>`<div><span>${dLong(o.date)} · ${offWhen(o)}</span><span class="${o.status==='approved'?'ok':o.status==='pending'?'pendc':'muted'}" style="font-size:13px">${o.status==='approved'?'Approved':o.status==='pending'?'Pending':'Denied'}</span></div>`).join('')||'<div class="muted">None yet</div>'}</div></div>`;
+  <div class="card"><b>My requests</b><div class="list">${mine.map(o=>`<div><span>${dLong(o.date)} · ${offWhen(o)}<br><span class="${o.status==='approved'?'ok':o.status==='pending'?'pendc':'muted'}" style="font-size:13px">${o.status==='approved'?'Approved':o.status==='pending'?'Pending':'Denied'}</span></span>${o.status!=='denied'&&o.date>=todayIso()?`<button data-act="canceloff" data-id="${o.id}" style="min-height:36px;font-size:13px;padding:0 10px">${o.status==='approved'?'I can work':'Cancel'}</button>`:''}</div>`).join('')||'<div class="muted">None yet</div>'}</div></div>`;
 }
 
 /* ---------- modals ---------- */
@@ -804,6 +824,7 @@ function modalView(){
     <form id="adds" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end"><label>Start time<input id="st" list="tl" value="${modal.list.length?'4:00':'4:30'}"><datalist id="tl">${TIMES.map(t=>`<option value="${t}">`).join('')}</datalist></label>
     <label>Role<select id="sp">${posOpts(e,null)}</select></label><button style="grid-column:1/-1">+ Add shift</button></form>
     ${w.map(x=>`<div class="warnl">⚠ ${x}</div>`).join('')}
+    ${o?`<div class="row" style="justify-content:space-between;background:var(--soft);border-radius:10px;padding:8px 12px"><span style="font-size:14px">${o.status==='approved'?'Time off approved':'Time off requested'} · ${offWhen(o)}</span><button data-act="rmoff" data-id="${o.id}" style="min-height:36px;font-size:13px;padding:0 10px">Remove time off</button></div>`:''}
     <div class="row" style="justify-content:flex-end"><button data-act="close">Cancel</button><button class="pri" data-act="savecell">Save</button></div></div></div>`;
   }
   if(modal.type==='emp'){
@@ -853,7 +874,7 @@ function modalView(){
     <div class="row" style="justify-content:flex-end"><button data-act="setupcancel">Cancel</button></div></div></div>`}
   if(modal.type==='confirm'){
     return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(modal.title)}"><h2 style="font-size:22px">${esc(modal.title)}</h2><div style="font-size:15px">${esc(modal.body)}</div>
-    <div class="row" style="justify-content:flex-end"><button data-act="close">Cancel</button><button class="warnb" data-act="${modal.act}">${esc(modal.btn)}</button></div></div></div>`;
+    <div class="row" style="justify-content:flex-end"><button data-act="close">${esc(modal.no||'Cancel')}</button><button class="warnb" data-act="${modal.act}">${esc(modal.btn)}</button></div></div></div>`;
   }
   if(modal.type==='res'){
     const r=S.res.find(x=>x.id===modal.id);if(!r)return '';
@@ -891,7 +912,9 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&e.target.dataset?.cell)e.target.click();
 });
 app.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-k],[data-tab],[data-act],[data-cell],[data-fday],[data-sort],[data-ssort],[data-wk]');if(!t)return;
+  const t=ev.target.closest('[data-k],[data-tab],[data-act],[data-cell],[data-fday],[data-sort],[data-ssort],[data-wk],[data-dnav],[data-dgo]');if(!t)return;
+  if(t.dataset.dnav!==undefined){const v=+t.dataset.dnav;dayAt=v?addD(dayAt||todayIso(),v):null;render();document.querySelector(`[data-dnav="${v}"]`)?.focus();return}
+  if(t.dataset.dgo){dayAt=t.dataset.dgo===todayIso()?null:t.dataset.dgo;render();return}
   if(t.dataset.wk!==undefined){const v=+t.dataset.wk;goWeek(v?addD(S.wk,7*v):wkOf(todayIso()));return}
   if(t.dataset.ssort!==undefined){const k=t.dataset.ssort;schedSort=!k?{key:'',dir:1}:schedSort.key===k?{key:k,dir:-schedSort.dir}:{key:k,dir:1};try{localStorage.setItem('shiftable-ssort',JSON.stringify(schedSort))}catch(e){}render();document.querySelector(`[data-ssort="${k}"]`)?.focus();return}
   if(t.dataset.sort!==undefined){const k=t.dataset.sort;staffSort=!k?{key:'',dir:1}:staffSort.key===k?{key:k,dir:-staffSort.dir}:{key:k,dir:1};try{localStorage.setItem('shiftable-sort',JSON.stringify(staffSort))}catch(e){}render();document.querySelector(`[data-sort="${k}"]`)?.focus();return}
@@ -902,7 +925,7 @@ app.addEventListener('click',ev=>{
   if(t.dataset.fday){floorDay=+t.dataset.fday;render();return}
   if(t.dataset.cell){const [e,d]=t.dataset.cell.split('|');modal={type:'cell',e,d:+d,list:JSON.parse(JSON.stringify(sh(S.shifts,e,+d)))};render();document.getElementById('st')?.focus();return}
   const A={
-    lock(){document.querySelector('.toast')?.remove();if(remote){signOutRemote();return}who=null;code='';modal=null;errMsg='';render()},
+    lock(){dayAt=null;document.querySelector('.toast')?.remove();if(remote){signOutRemote();return}who=null;code='';modal=null;errMsg='';render()},
     close(){modal=null;render()},
     printopt(){modal={type:'print'};render()},
     connect(){modal={type:'connect'};render();document.getElementById('connurl')?.focus()},
@@ -935,6 +958,12 @@ app.addEventListener('click',ev=>{
     clok(){const o=S.open.find(x=>x.id===id);const add=src=>{const k=o.claim+'|'+o.day;(src[k]=src[k]||[]).push({t:o.t,p:o.p});if(o.from){const fk=o.from+'|'+o.day;src[fk]=(src[fk]||[]).filter(x=>!(x.t===o.t&&x.p===o.p));if(!src[fk].length)delete src[fk]}};add(wkShifts(o.wk));add(wkPosted(o.wk));o.status='filled';save();toast('Shift assigned to '+emp(o.claim).name);render()},
     clno(){const o=S.open.find(x=>x.id===id);o.denied=[...new Set([...(o.denied||[]),o.claim])];o.claim=null;o.status='open';save();toast("Denied. The shift is open for others, and that person can't ask for it again.");render()},
     rmopen(){S.open=S.open.filter(x=>x.id!==id);save();toast('Open shift taken down');render()},
+    rmoff(){const o=S.off.find(x=>x.id===id);if(!o)return;modal={type:'confirm',title:`Remove ${emp(o.emp)?.name||'this'} time off?`,body:`${dLong(o.date)} · ${offWhen(o)}. ${o.status==='approved'?'Any shifts that were removed when it was approved are not added back automatically, so add them on the schedule if needed.':'The request goes away.'}`,act:'dormoff',btn:'Remove time off',oid:id};render()},
+    dormoff(){const oid=modal.oid;S.off=S.off.filter(x=>x.id!==oid);modal=null;save();toast('Time off removed');render()},
+    canceloff(){const o=S.off.find(x=>x.id===id);if(!o)return;modal={type:'confirm',title:o.status==='approved'?'Cancel your approved time off?':'Cancel this request?',body:`${dLong(o.date)} · ${offWhen(o)}. ${o.status==='approved'?'Your manager will need to put you back on the schedule, so let them know you can work.':''}`,act:'docanceloff',btn:'Cancel time off',no:'Keep it',oid:id};render()},
+    docanceloff(){const oid=modal.oid;modal=null;if(remote&&!emp(who)?.mgr){staffAct('canceloff',{id:oid},'Time off canceled. Let your manager know you can work.');return}S.off=S.off.filter(x=>x.id!==oid);save();toast('Time off canceled. Let your manager know you can work.');render()},
+    cancelgive(){if(remote&&!emp(who)?.mgr){staffAct('cancelgive',{id},"It's yours again. It's no longer posted for coworkers.");return}S.open=S.open.filter(x=>x.id!==id);save();toast("It's yours again. It's no longer posted for coworkers.");render()},
+    unclaim(){if(remote&&!emp(who)?.mgr){staffAct('unclaim',{id},'Request withdrawn');return}const o=S.open.find(x=>x.id===id);if(o&&o.claim===who&&o.status==='claimed'){o.claim=null;o.status='open'}save();toast('Request withdrawn');render()},
     deljob(){const j=S.jobs.find(x=>x.k===id);if(!j)return;if(S.jobs.length<2){toast('Keep at least one role');return}const n=S.emps.filter(e=>rolesOf(e).includes(j.k)).length;modal={type:'confirm',title:`Remove the ${j.name} role?`,body:`${n?`${n} ${n===1?'person has':'people have'} this role, and it will be taken off their profile. `:''}Shifts already on the schedule keep their ${j.name} label. Its staffing needs stop counting. A backup is made first.`,act:'dodeljob',btn:'Remove role',jk:j.k};render()},
     async dodeljob(){const k=modal.jk;modal=null;await makeBackup('Automatic: before removing a job role');const j=S.jobs.find(x=>x.k===k);if(!j)return;S.posNames[j.k]=j.name;(j.alt||[]).forEach(a=>S.posNames[a.k]=a.name);S.jobs=S.jobs.filter(x=>x.k!==k);S.emps.forEach(e=>{e.roles=(e.roles||[]).filter(r=>r!==k)});if(S.rules.resJob===k)S.rules.resJob=(S.jobs.find(x=>x.k==='SERVER')||S.jobs[0]).k;refreshJobs();save();toast(`${j.name} removed`);render()},
     delres(){S.res=S.res.filter(x=>x.id!==id);modal=null;save();toast('Reservation removed');render()},
