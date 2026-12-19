@@ -1,6 +1,6 @@
 # Beekashift: Google Apps Script setup
 
-This connects Beekashift (beekadrill.com/shiftable/) to a file in **your own Google Drive**, so everyone on your team sees the same schedule. It's free. Sign-in codes are checked by your script, not in the browser, and staff only receive their own details, the posted schedule and open shifts.
+This connects Beekashift (beekadrill.com/shiftable/) to a file in **your own Google Drive**, so everyone on your team sees the same schedule. Google Apps Script itself costs nothing to run. Sign-in codes are checked by your script, not in the browser, and staff only receive their own details, the posted schedule and open shifts.
 
 ## 1. Create the script (about 5 minutes, on a computer)
 
