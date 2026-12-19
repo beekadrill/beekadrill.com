@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>Shiftable</title>
+<title>Beekashift</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -32,7 +32,10 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
 <body>
 <style>
 .top{background:var(--top);color:#fff;display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:8px 24px;min-height:60px}
-.brand{font:700 21px "Space Grotesk",sans-serif;color:#fff}
+.brand{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1;color:#fff}
+.brand .bk{font:600 11px Inter,sans-serif;letter-spacing:.04em;color:#9FD3CC;margin-left:2px}
+.brand .sh{font:700 26px "Space Grotesk",sans-serif;letter-spacing:-.03em;color:#fff;margin-top:-2px}
+.brand.big .bk{font-size:22px;margin-left:4px}.brand.big .sh{font-size:76px;margin-top:-5px}
 .tabs{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button{background:transparent;border:0;color:#C9CDD1;font-size:14px;padding:0 14px}
 .tabs button[aria-current=page]{background:#33383E;color:#fff}
@@ -56,7 +59,8 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .muted{color:var(--mut)}
 .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-size:15px;z-index:20;max-width:90vw}
 </style>
-<div id="app" aria-live="polite"><p style="padding:40px;font-family:Inter,sans-serif">Loading Shiftable…</p></div>
+<div id="printarea" aria-hidden="true"></div>
+<div id="app" aria-live="polite"><p style="padding:40px;font-family:Inter,sans-serif">Loading Beekashift…</p></div>
 
 <style>
 .login{min-height:100vh;display:flex;flex-wrap:wrap}
@@ -83,15 +87,19 @@ tbody tr:last-child>*{border-bottom:0}
 .grid td.cl{background:var(--hatch);color:var(--mut);font-size:12px}
 .chip{border-radius:6px;padding:3px 6px;line-height:1.2;margin:2px 0;font-weight:700}
 .chip small{display:block;font-size:10.5px;font-weight:700;letter-spacing:.02em}
-.p-SERVER{background:light-dark(#E3F1EE,#173431);color:light-dark(#0B524C,#8FDCD0)}
-.p-EXPO{background:light-dark(#F1ECF8,#2B2340);color:light-dark(#5B3B8C,#CDB6F2)}
-.p-BAR{background:light-dark(#FBF0DC,#3A2C12);color:light-dark(#7A4E07,#EFC679)}
-.p-DISH{background:light-dark(#E9EEF5,#1F2A38);color:light-dark(#2F4A6B,#A9C3E4)}
-.p-CLOSER{background:light-dark(#2A2F35,#E2E5E8);color:light-dark(#FFFFFF,#1B1E22)}
-.p-PATIO{background:light-dark(#E8F3E1,#1F3216);color:light-dark(#2F5D1B,#B4DE9C)}
-.p-MANAGER{background:light-dark(#DDEBE8,#0F3B37);color:light-dark(#0B3F3A,#BDEBE3)}
-.p-HOST{background:light-dark(#FCE8EF,#3B1D28);color:light-dark(#8C2A4F,#F2AFC7)}
-.p-BUSSER{background:light-dark(#EFEFEA,#2C2F2C);color:light-dark(#44483F,#D3D6CC)}
+.jc0{background:light-dark(#E3F1EE,#173431);color:light-dark(#0B524C,#8FDCD0)}
+.jc1{background:light-dark(#FBF0DC,#3A2C12);color:light-dark(#7A4E07,#EFC679)}
+.jc2{background:light-dark(#F1ECF8,#2B2340);color:light-dark(#5B3B8C,#CDB6F2)}
+.jc3{background:light-dark(#FCE8EF,#3B1D28);color:light-dark(#8C2A4F,#F2AFC7)}
+.jc4{background:light-dark(#EFEFEA,#2C2F2C);color:light-dark(#44483F,#D3D6CC)}
+.jc5{background:light-dark(#E9EEF5,#1F2A38);color:light-dark(#2F4A6B,#A9C3E4)}
+.jc6{background:light-dark(#DDEBE8,#0F3B37);color:light-dark(#0B3F3A,#BDEBE3)}
+.jc7{background:light-dark(#E8F3E1,#1F3216);color:light-dark(#2F5D1B,#B4DE9C)}
+.jc8{background:light-dark(#FDEBE4,#3A1E16);color:light-dark(#8A3415,#F4B39A)}
+.jc9{background:light-dark(#E6EAF0,#262C34);color:light-dark(#33404F,#C3CCD8)}
+.chip.alt,.alt{box-shadow:inset 4px 0 0 currentColor}
+.avt{width:100%;font-size:14px}.avt td,.avt th{padding:6px 6px}.avt select{min-height:40px;font-size:15px;width:100%}
+.areah th{background:var(--soft);font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
 .offc{display:inline-block;border:1px solid var(--mut);border-radius:6px;padding:2px 8px;font-weight:700;font-size:12px;color:var(--mut)}
 .pendc{display:inline-block;background:var(--blueBg);color:var(--blue);border-radius:6px;padding:2px 8px;font-weight:700;font-size:12px}
 .req{display:flex;flex-direction:column;gap:8px}
@@ -99,11 +107,7 @@ tbody tr:last-child>*{border-bottom:0}
 .list>div{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);align-items:center}
 .list>div:last-child{border-bottom:0}
 .sorth{border:0;background:transparent;padding:0 4px;margin:0 -4px;min-height:36px;font-size:12px;font-weight:600;color:var(--mut);white-space:nowrap}.sorth:hover,.sorth.on{color:var(--ink)}.sorth span{font-size:10px}
-.resb{border:0;background:transparent;padding:4px 0;text-align:left;display:flex;flex-direction:column;gap:2px;flex:1;min-height:44px;font-size:15px;border-radius:8px}.resb:hover b{text-decoration:underline}.rs{font-size:13px}.rn{font-style:italic;overflow-wrap:anywhere}
-.tables{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px}
-.tbl{aspect-ratio:1;border:1.5px solid var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;background:var(--card)}
-.tbl.rd{border-radius:50%}.tbl b{font-size:15px}.tbl span{font-size:12px;color:var(--mut)}
-.tbl{padding:0;cursor:grab;width:100%;height:auto}.tbl:hover{border-color:var(--acc)}.room{border-radius:12px;padding:6px;margin:-6px}.room.over{background:var(--accBg);outline:2px dashed var(--acc)}
+.resb{border:0;background:transparent;padding:4px 0;text-align:left;display:flex;flex-direction:column;gap:2px;flex:1;min-height:44px;font-size:15px;border-radius:8px}.resb:hover b{text-decoration:underline}
 .stat{font:700 28px "Space Grotesk",sans-serif}
 .need{background:var(--acc);color:var(--accInk);border-color:var(--acc)}
 .need .muted{color:inherit;opacity:.85}
@@ -112,6 +116,11 @@ tbody tr:last-child>*{border-bottom:0}
 .overlay{position:fixed;inset:0;background:rgba(10,12,14,.5);display:flex;align-items:center;justify-content:center;padding:16px;z-index:10}
 .modal{background:var(--card);border-radius:16px;padding:20px;width:min(460px,100%);max-height:90vh;overflow:auto;display:flex;flex-direction:column;gap:14px}
 .warnl{color:var(--warn);font-size:14px;font-weight:600}
+.legal{font-size:15px;line-height:1.55}.legal h3{font-size:17px;margin:16px 0 4px}.legal p{margin:6px 0}.legal ul{margin:6px 0;padding-left:22px}.legal li{margin:3px 0}
+#printarea{display:none}
+@media print{body>*:not(#printarea){display:none!important}#printarea{display:block}body{background:#fff}}
+.foot a{color:var(--acc);font-size:13px;padding:0 6px}
+.foot{text-align:center;font-size:13px;color:var(--mut);padding:8px 0 0}.foot button{min-height:36px;border:0;background:transparent;color:var(--acc);font-size:13px;padding:0 6px;text-decoration:underline}
 .chk{display:flex;flex-direction:row;align-items:center;gap:6px;font-weight:500;color:var(--ink);font-size:14px}
 .chk input{min-height:20px;width:20px}
 @media(max-width:600px){.head h1{font-size:28px}main{padding:18px 14px 40px}.top{padding:8px 14px}}
@@ -134,16 +143,97 @@ let DAYS=[],DLONG=[],DATES=[];
 function setWeekLabels(wk){DATES=[0,1,2,3,4,5,6].map(i=>addD(wk,i));DAYS=DATES.map(dLabel);DLONG=DATES.map(dLong)}
 setWeekLabels('2026-12-14');
 const wkLabel=()=>{const a=dOf(DATES[0]),b=dOf(DATES[6]),m=x=>x.toLocaleDateString('en-US',{month:'short'});return `${m(a)} ${a.getDate()} – ${m(a)===m(b)?'':m(b)+' '}${b.getDate()}`};
-const POS=['SERVER','CLOSER','PATIO','EXPO','BAR','HOST','BUSSER','DISH','MANAGER'];
-const SERV=['SERVER','CLOSER','PATIO'];
+const DEFJOBS=[{k:'SERVER',name:'Server',area:'front',c:0,alt:[{k:'CLOSER',name:'Closer'},{k:'PATIO',name:'Patio'}]},{k:'BAR',name:'Bartender',area:'front',c:1,alt:[]},{k:'EXPO',name:'Expo',area:'front',c:2,alt:[]},{k:'HOST',name:'Host',area:'front',c:3,alt:[]},{k:'BUSSER',name:'Busser',area:'front',c:4,alt:[]},{k:'DISH',name:'Dish',area:'back',c:5,alt:[]},{k:'MANAGER',name:'Manager',area:'front',c:6,alt:[]}];
+const AREAS=[['front','Front of house'],['back','Back of house']];
+const plu=n=>/s$/i.test(n)||/(expo|dish|prep|staff|security)$/i.test(n)?n:n+'s';
+let POS=[],SERV=[],GRP=[];
+const resK=()=>S.rules.resJob||'SERVER';
+function refreshJobs(){GRP=S.jobs.map(j=>({k:j.k,name:j.name,one:j.name.toLowerCase(),many:plu(j.name).toLowerCase(),area:j.area,c:j.c,alt:j.alt||[],pos:[j.k,...(j.alt||[]).map(a=>a.k)]}));POS=GRP.flatMap(g=>g.pos);SERV=(GRP.find(g=>g.k===resK())||{pos:[]}).pos}
+const jobOfPos=p=>S.jobs.find(j=>j.k===p||(j.alt||[]).some(a=>a.k===p));
+const posName=p=>{const j=jobOfPos(p);if(j)return j.k===p?j.name:j.alt.find(a=>a.k===p).name;const o=(S.posNames||{})[p];return o||String(p||'').charAt(0)+String(p||'').slice(1).toLowerCase()};
+const pn=p=>posName(p).toLowerCase();
+const jobName=k=>(S.jobs.find(j=>j.k===k)||{}).name||posName(k);
+const pcls=p=>{const j=jobOfPos(p);return `jc${j?(j.c%10):9}${j&&j.k!==p?' alt':''}`};
 const TIMES=['10:15','11:00','11:30','12:00','2:30','3:00','3:30','4:00','4:30','5:00','5:30'];
+const LEGAL_DATE='December 19, 2026';
+const LEGAL={
+privacy:{title:'Privacy Policy',html:`
+<p class="sub">Effective ${LEGAL_DATE}</p>
+<p>Beekashift is a staff scheduling app made by Beekadrill (beekadrill.com). This policy explains what the app stores, why, and who can see it. "Your workplace" means the business that set up Beekashift and gave you a sign-in code.</p>
+<h3>What we store about you</h3>
+<p>The only personal detail Beekashift keeps about anyone is an employee's <b>first name and last initial</b> (for example, "Sam R."). It does not ask for or store full names, phone numbers, email addresses, home addresses, birth dates, photos, pay, or any government or financial ID.</p>
+<p>To make the schedule work, it also keeps work information that goes with that name:</p>
+<ul>
+<li>your 4-digit sign-in code</li>
+<li>your job roles, employment type (full-time, part-time or fill-in) and weekly shift limits</li>
+<li>the days and shifts you can't work, must work or prefer</li>
+<li>your scheduled shifts, time-off requests (date and lunch or dinner only, no reasons) and open-shift requests</li>
+<li>whether you're on the pickup list or have manager access</li>
+</ul>
+<h3>What we store about guests</h3>
+<p>Reservations keep only a date, a time and a party size. No guest names, phone numbers or notes are stored.</p>
+<h3>What we don't do</h3>
+<ul>
+<li>No ads, tracking, analytics or cookies for marketing.</li>
+<li>We never sell, rent or share your information with anyone outside your workplace.</li>
+<li>The app does not read your location, contacts, camera or other apps.</li>
+</ul>
+<h3>Who can see it</h3>
+<p>Managers at your workplace can see and change everything listed above, including sign-in codes. Employees see their own shifts and requests, the posted schedule and open shifts. They can't see other people's codes or availability.</p>
+<h3>Where it's kept</h3>
+<p>On the website version, your workplace's data is saved in a file in the Google Drive of the manager who connected it, through a Google Apps Script they control. Sign-in codes are checked there, and the schedule isn't stored on your device; only a sign-in token is kept, until you sign out. On the Claude version, data is saved with Anthropic's Claude, with a working copy in the browser. The demo keeps sample data only in your browser. Automatic backups are kept so mistakes can be undone, and older ones are deleted automatically.</p>
+<h3>How long it's kept, and removing it</h3>
+<p>Information stays until a manager changes or removes it. When a manager removes an employee, that person is taken off the staff list and the current schedule. Copies can stay in backups until those backups are replaced. Open shifts are removed automatically after their date passes. To have your information corrected or removed, ask a manager at your workplace.</p>
+<h3>Security</h3>
+<p>Data travels over encrypted connections, and too many wrong sign-in codes pauses sign-in for a few minutes. Keep your sign-in code to yourself, and sign out on shared devices. No system is perfectly secure, so the app is designed to hold as little personal information as possible.</p>
+<h3>Children</h3>
+<p>Beekashift is meant for workplace use and is not intended for children under 13.</p>
+<h3>Changes</h3>
+<p>If this policy changes, the new version will appear here with a new effective date.</p>
+<h3>Questions</h3>
+<p>Ask a manager at your workplace, or contact the app's maker through beekadrill.com.</p>`},
+terms:{title:'Terms of Use',html:`
+<p class="sub">Effective ${LEGAL_DATE}</p>
+<p>These terms apply to anyone who uses Beekashift, made by Beekadrill (beekadrill.com). By signing in, you agree to them. If you don't agree, don't use the app.</p>
+<h3>1. What the app is</h3>
+<p>Beekashift is a tool to help a workplace plan staff schedules, time off and open shifts. Your workplace, not Beekadrill, decides your schedule, approves requests and sets work policies. Beekadrill is not your employer and is not part of any employment relationship.</p>
+<h3>2. Check your schedule with your workplace</h3>
+<p>The app may show out-of-date or wrong information, for example if a schedule hasn't been posted, a device is offline, or someone makes a mistake. Your workplace's official schedule and your manager's instructions always take priority. Beekadrill is not responsible for missed shifts, late arrivals, scheduling conflicts, lost pay or employment decisions.</p>
+<h3>3. Your sign-in code</h3>
+<p>Keep your code private and don't use anyone else's. You're responsible for what happens under your code. Tell a manager right away if you think someone else knows it.</p>
+<h3>4. Acceptable use</h3>
+<p>You agree not to:</p>
+<ul>
+<li>enter personal information about anyone beyond an employee's first name and last initial, such as phone numbers, addresses, health details or guest information</li>
+<li>access accounts, codes or data you aren't permitted to</li>
+<li>try to break, overload, copy or get around the app's security</li>
+<li>use the app for anything illegal, harmful, harassing or discriminatory</li>
+</ul>
+<h3>5. Managers' responsibilities</h3>
+<p>Managers are responsible for who gets access, for the accuracy of what they enter, for keeping sign-in codes private, and for following the employment, scheduling and privacy laws that apply to their workplace. Managers may remove a person's access at any time.</p>
+<h3>6. Provided "as is"</h3>
+<p>Beekashift is provided "as is" and "as available," without warranties of any kind, express or implied, including fitness for a particular purpose, accuracy, or uninterrupted, error-free or secure operation. Features may change or stop without notice. Data can be lost, so keep your own backups.</p>
+<h3>7. Limitation of liability</h3>
+<p>To the fullest extent the law allows, Beekadrill and its maker will not be liable for any indirect, incidental, special, consequential or punitive damages, or for lost wages, profits, data or business, arising from the use of or inability to use the app. In any case, total liability will not exceed the amount you paid to use the app, if any.</p>
+<h3>8. Indemnity</h3>
+<p>You agree to defend and hold harmless Beekadrill and its maker from claims, losses and costs (including reasonable legal fees) that come from your misuse of the app, your breaking these terms, or information you enter.</p>
+<h3>9. Ending use</h3>
+<p>You can stop using the app at any time. Access may be suspended or ended for anyone who breaks these terms or misuses the app.</p>
+<h3>10. Changes to these terms</h3>
+<p>These terms may be updated. The new version will appear here with a new effective date, and continuing to use the app means you accept it.</p>
+<h3>11. Governing law</h3>
+<p>These terms are governed by the laws of the State of Missouri, USA, without regard to its conflict-of-law rules. If any part is found unenforceable, the rest still applies.</p>
+<h3>12. Contact</h3>
+<p>Questions about these terms can be sent to the app's maker through beekadrill.com.</p>`}
+};
+const FEEDBACK='https://forms.gle/skejPPLmWFKyXCV69';
 const KEY='shiftable-demo-v2';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const tmin=t=>{const [h,m]=String(t).split(':').map(Number);return ((h||0)<10?(h||0)+12:(h||0))*60+(m||0)};
 const uid=()=>Math.random().toString(36).slice(2,9);
 
 function seed(){
-  const E=(id,name,role,status,max,code,na=[],mgr=false)=>({id,name,role,status,max,code,na,mgr});
+  const E=(id,name,role,status,max,code,na=[],mgr=false)=>({id,name,roles:[{Server:'SERVER',Bar:'BAR',Expo:'EXPO',Dish:'DISH',Manager:'MANAGER'}[role]],status,max,code,na,mgr});
   const emps=[E('mgr','Manager','Manager','Full-time',5,'1111',[],true),
     E('e1','Sam R.','Server','Full-time',5,'2001'),
     E('e2','Jordan T.','Server','Full-time',5,'2002'),
@@ -160,20 +250,12 @@ function seed(){
     E('e13','Avery N.','Server','Fill-in',3,'2013'),
     E('e14','Parker J.','Server','Fill-in',3,'2014')];
   const shifts={},off=[];
-  const R=(day,time,name,size)=>({id:uid(),day,time,name,size});
+  const R=(day,time,size)=>({id:uid(),day,time,size});
   const res=[];
-  const plan=[[[ '5:30','Nguyen',4],['6:00','Patel',2],['7:00','Brooks',4]],
-    [['6:00','Lee',2],['6:30','Diaz',4]],
-    [['5:30','Hart',6],['7:00','Moore',2],['7:30','Fox',4]],
-    [['6:00','Grant',4],['6:30','Shaw',5],['7:00','Price',2],['7:30','Young',4]],
-    [['5:30','Ross',4],['6:00','Bell',6],['6:30','Cole',2],['7:00','Ward',8],['7:30','Hill',4],['8:00','King',2]],
-    [['5:30','Nguyen',4],['6:00','Patel',2],['6:15','Harper',6],['7:00','Wallace retirement',24],['7:00','Kim',4],['7:30','Okafor',5],['8:00','Reyes',6]],[]];
-  plan.forEach((l,d)=>l.forEach(([t,n,s])=>res.push(R(d,t,n,s))));
-  const tables=[];
-  [['T1',4,'Main room'],['T2',4,'Main room'],['T3',4,'Main room'],['T4',2,'Main room'],['T5',6,'Main room'],['T6',6,'Main room'],
-   ['T7',2,'Bar side'],['T8',2,'Bar side'],['T9',4,'Bar side'],['T10',4,'Bar side'],
-   ['T11',6,'Patio'],['T12',6,'Patio'],['T13',6,'Patio'],['T14',6,'Patio']].forEach(([id,seats,sec])=>tables.push({id,seats,sec}));
-  const s={emps,shifts,off,res,tables,open:[],
+  const plan=[[['5:30',4],['6:00',2],['7:00',4]],[['6:00',2],['6:30',4]],[['5:30',6],['7:00',2],['7:30',4]],[['6:00',4],['6:30',5],['7:00',2],['7:30',4]],
+    [['5:30',4],['6:00',6],['6:30',2],['7:00',8],['7:30',4],['8:00',2]],[['5:30',4],['6:00',2],['6:15',6],['7:00',24],['7:00',4],['7:30',5],['8:00',6]],[]];
+  plan.forEach((l,d)=>l.forEach(([t,n])=>res.push(R(d,t,n))));
+  const s={emps,shifts,off,res,jobs:JSON.parse(JSON.stringify(DEFJOBS)),open:[],
     pickup:['e13','e14'],rules:{per:30,min:3,big:15,walk:[70,64,74,90,130,90,0]},closed:[false,false,false,false,false,false,true]};
   s.posted={};s.postedAt='';s.dirty=false;
   return s;
@@ -182,7 +264,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=27;
+const APP_VER=38;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -203,17 +285,25 @@ function goWeek(k){stash();const w=S.weeks[k]||(S.weeks[k]={shifts:{},posted:{},
 const wkShifts=k=>k===S.wk?S.shifts:((S.weeks[k]=S.weeks[k]||{shifts:{},posted:{},postedAt:'',dirty:false}).shifts);
 const wkPosted=k=>k===S.wk?S.posted:((S.weeks[k]=S.weeks[k]||{shifts:{},posted:{},postedAt:'',dirty:false}).posted);
 const markDirty=k=>{if(k===S.wk)S.dirty=true;else (S.weeks[k]||{}).dirty=true};
+function scrub(s){for(const r of s.res||[]){delete r.name;delete r.phone;delete r.note}for(const o of s.off||[])delete o.note;delete s.tables;return s}
 function migrate(s){
   for(const e of s.emps){if(!Array.isArray(e.roles))e.roles=[e.role||'Server'];}
   s.migRoles=true;
+  if(!Array.isArray(s.jobs)){s.jobs=JSON.parse(JSON.stringify(DEFJOBS));const M={Server:'SERVER',Bar:'BAR',Expo:'EXPO',Host:'HOST',Busser:'BUSSER',Dish:'DISH',Manager:'MANAGER'};for(const e of s.emps){e.roles=[...new Set(e.roles.map(r=>M[r]||r))];delete e.role}delete s.tables}
+  s.posNames=s.posNames||{};s.rules=s.rules||{};
+  scrub(s);
+  {const t=todayIso();if(Array.isArray(s.open))s.open=s.open.filter(o=>!(o.date&&o.date<t))}
   if(!s.staffing){s.staffing={};DAYS.forEach((_,d)=>{s.staffing[d]={lunch:{},dinner:{SERVER:{auto:true},BAR:{auto:s.rules.bar===true},BUSSER:{auto:s.rules.bus===true}}}});s.rules.ratio={BAR:+s.rules.barPer||5,BUSSER:+s.rules.busPer||2}}
   if(s.rules&&s.rules.bus===undefined)s.rules.bus=false;
   if(!Number.isInteger(s.weekStart))s.weekStart=1;
-  if(!s.weeks){const wk=wkOf(todayIso(),1);s.weeks={};s.wk=s.wk||wk;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(!o.date&&Number.isInteger(o.day))o.date=addD(wk,o.day)}
+  if(!s.migNoRatio){for(const day of Object.values(s.staffing||{}))for(const per of ['lunch','dinner'])for(const k of ['BAR','BUSSER']){const c=day&&day[per]&&day[per][k];if(c&&c.auto){c.auto=false;c.n=Math.max(+c.n||0,k==='BAR'?1:0)}}s.migNoRatio=true}
+  if(Array.isArray(s.open)){const seen=new Set();s.open=s.open.filter(o=>{if(o.status!=='open'||o.from)return true;const key=[o.date,o.t,o.p].join('|');if(seen.has(key))return false;seen.add(key);return true})}
+  if(!s.weeks){const wk='2026-12-14';s.weeks={};s.wk=s.wk||wk;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(!o.date&&Number.isInteger(o.day))o.date=addD(wk,o.day)}
   if(!s.wk)s.wk=wkOf(todayIso(),s.weekStart);
   s.shifts=s.shifts||{};s.posted=s.posted||{};
   s.weeks[s.wk]={shifts:s.shifts,posted:s.posted,postedAt:s.postedAt||'',dirty:!!s.dirty};
   setWeekLabels(s.wk);syncDays(s);
+  S=s;refreshJobs();
   return s;
 }
 const hasUserData=s=>!!(s&&s.emps&&(s.savedAt||Object.keys(s.shifts||{}).length));
@@ -223,25 +313,86 @@ if(!S||!S.emps)S=seed();
 const localPre=hasUserData(S)&&S.appVer!==APP_VER?rawLocal:null;
 S=migrate(S);
 let db=null,dl=null,cloud='checking',cloudReady=false,cloudT=null,backups=[],lastCloudAt=0;
-function localBackups(){try{return JSON.parse(localStorage.getItem(LBK))||[]}catch(e){return []}}
+/* ---------- workplace connection (website version, Google Apps Script) ---------- */
+const inClaude=!!window.claude,SKEY='beekashift-server',TKEY='beekashift-token';
+let srv=null,token=null,sver=0,saveT=null,saving=false,again=false;
+try{const h=location.hash.match(/[#&]s=([A-Za-z0-9_-]{20,})/);if(h&&!inClaude){localStorage.setItem(SKEY,h[1]);history.replaceState(null,'',location.pathname+location.search)}srv=inClaude?null:localStorage.getItem(SKEY);token=srv?localStorage.getItem(TKEY):null}catch(e){}
+let remote=!!srv;
+const srvUrl=id=>`https://script.google.com/macros/s/${id}/exec`;
+const srvId=v=>{v=String(v||'').trim();const m=v.match(/\/macros\/s\/([A-Za-z0-9_-]{20,})/)||v.match(/[#&]s=([A-Za-z0-9_-]{20,})/)||v.match(/^([A-Za-z0-9_-]{20,})$/);return m?m[1]:null};
+const staffLink=()=>`${location.origin}${location.pathname}#s=${srv}`;
+async function api(a,body={},id=srv){
+  const r=await fetch(srvUrl(id),{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a,token,...body})});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+const ERR={signed_out:'You were signed out. Sign in again.',not_allowed:'Only managers can do that.',busy:'The schedule is busy. Try again in a moment.',not_set_up:'This workplace isn\'t set up yet.'};
+function viewWeek(k){if(!S.weeks[k])S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false};const w=S.weeks[k];S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S)}
+function remoteBlank(){const s=seed();s.emps=[];s.res=[];s.open=[];s.off=[];s.pickup=[];return migrate(s)}
+function signedIn(r){token=r.token||token;try{localStorage.setItem(TKEY,token)}catch(e){}S=migrate(JSON.parse(JSON.stringify(r.data)));sver=r.ver;who=r.me;viewWeek(wkOf(todayIso()));cloud='saved';lastCloudAt=Date.now()}
+function signOutRemote(msg){if(token)api('logout').catch(()=>{});token=null;try{localStorage.removeItem(TKEY)}catch(e){}who=null;modal=null;code='';S=remoteBlank();if(msg)toast(msg);render()}
+async function remoteStart(){
+  S=remoteBlank();cloud='checking';render();
+  if(!token){cloud='saved';render();return}
+  try{const r=await api('get');if(r.ok){signedIn(r);tab=r.mgr?(narrow.matches?'today':'sched'):'me'}else signOutRemote()}catch(e){cloud='error'}
+  render();
+}
+function remoteSave(){
+  if(!remote||!emp(who)?.mgr)return;
+  cloud='saving';clearTimeout(saveT);saveT=setTimeout(pushSave,900);
+}
+async function pushSave(){
+  if(saving){again=true;return}saving=true;again=false;stash();
+  try{
+    const r=await api('save',{data:JSON.parse(JSON.stringify(S)),base:sver});
+    if(r.ok){sver=r.ver;cloud='saved';lastCloudAt=Date.now()}
+    else if(r.err==='conflict'){const wk0=S.wk;S=migrate(r.data);sver=r.ver;viewWeek(wk0);cloud='saved';toast('Another manager changed the schedule. You\'re now seeing the newest version. Check your last change.');render()}
+    else if(r.err==='signed_out')signOutRemote(ERR.signed_out);
+    else{cloud='error';toast(r.msg||ERR[r.err]||'Couldn\'t save. Try again.');await refresh(true)}
+  }catch(e){cloud='error';toast('Couldn\'t reach your Google script. Changes will retry when you edit again.')}
+  saving=false;if(again)pushSave();if(tab==='backups')render();
+}
+async function refresh(force){
+  if(!remote||!who||(!force&&(saving||saveT&&cloud==='saving')))return;
+  try{const r=await api('get');if(!r.ok){if(r.err==='signed_out')signOutRemote(ERR.signed_out);return}if(force||r.ver!==sver){const keep={tab,floorDay},wk0=S.wk;S=migrate(r.data);sver=r.ver;viewWeek(wk0);tab=keep.tab;floorDay=keep.floorDay;if(!modal)render()}}catch(e){}
+}
+async function staffAct(a,body,okMsg){
+  try{const r=await api(a,body);if(r.ok){const wk0=S.wk;S=migrate(r.data);sver=r.ver;viewWeek(wk0);toast(okMsg)}else if(r.err==='signed_out')signOutRemote(ERR.signed_out);else toast(r.msg||ERR[r.err]||'That didn\'t work. Try again.')}
+  catch(e){toast('Couldn\'t reach the schedule. Check your connection and try again.')}
+  render();
+}
+async function initWith(d){
+  try{const r=await api('init',{data:d});if(r.ok){modal=null;S=remoteBlank();toast('All set. Sign in with a manager code from that data.')}else{modal.err=r.msg||(r.err==='already_set_up'?'This workplace is already set up. Sign in with your code.':'Setup failed.');if(r.err==='already_set_up')modal=null}}
+  catch(e){modal.err='Couldn\'t reach your Google script.'}
+  render();
+}
+async function saveFile(name,text,type){
+  if(dl){await dl.save({filename:name,data:text});return}
+  const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
+}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refresh()});
+setInterval(()=>{if(document.visibilityState==='visible')refresh()},120000);
+
+function localBackups(){try{const l=JSON.parse(localStorage.getItem(LBK))||[];let ch=false;for(const b of l)if(b&&b.data&&((b.data.res||[]).some(r=>r.name||r.phone||r.note)||(b.data.off||[]).some(o=>o.note))){scrub(b.data);ch=true}if(ch)localStorage.setItem(LBK,JSON.stringify(l));return l}catch(e){return []}}
 function addLocalBackup(b){try{const l=[b,...localBackups()].slice(0,5);localStorage.setItem(LBK,JSON.stringify(l))}catch(e){}}
-const ROLES=['Server','Bar','Expo','Host','Busser','Dish','Manager'];
-const RP={Server:['SERVER','CLOSER','PATIO'],Bar:['BAR'],Expo:['EXPO'],Host:['HOST'],Busser:['BUSSER'],Dish:['DISH'],Manager:['MANAGER']};
-const rolesOf=e=>(e.roles||[e.role]).filter(Boolean);
-const rolesTxt=e=>rolesOf(e).join(', ');
-const canWork=(e,p)=>rolesOf(e).some(r=>(RP[r]||[]).includes(p));
-const save=()=>{stash();S.savedAt=Date.now();S.appVer=APP_VER;try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()};
+const rolesOf=e=>(e.roles||[]).filter(k=>S.jobs.some(j=>j.k===k));
+const rolesTxt=e=>rolesOf(e).map(jobName).join(', ')||'No role';
+const canWork=(e,p)=>{const j=jobOfPos(p);return !!j&&rolesOf(e).includes(j.k)};
+const save=()=>{stash();S.savedAt=Date.now();S.appVer=APP_VER;if(remote){remoteSave();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()};
 function cloudSave(){if(!db||!cloudReady)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await db.doc('app/state').set({data:JSON.parse(JSON.stringify(S)),savedAt:S.savedAt,ver:APP_VER});cloud='saved';lastCloudAt=Date.now()}catch(e){cloud='error'}if(tab==='backups')render()},1200)}
-const bkMeta=s=>{try{return `${s.emps.length} staff · ${Object.values(s.shifts||{}).reduce((n,l)=>n+l.length,0)} shifts · ${(s.res||[]).length} reservations`}catch(e){return ''}};
+const bkMeta=s=>{try{const W=s.weeks&&Object.keys(s.weeks).length?Object.entries(s.weeks).map(([k,w])=>k===s.wk?s.shifts:w.shifts):[s.shifts];return `${s.emps.length} staff · ${W.reduce((n,x)=>n+Object.values(x||{}).reduce((m,l)=>m+l.length,0),0)} shifts · ${(s.res||[]).length} reservations`}catch(e){return ''}};
 async function makeBackup(reason,dataStr){
-  const data=dataStr?JSON.parse(dataStr):JSON.parse(JSON.stringify(S));
+  if(remote){if(!emp(who)?.mgr)return;try{await pushSaveNow();const r=await api('backupNow',{reason});if(r.ok)backups=r.backups;else toast(r.msg||ERR[r.err]||'Backup failed')}catch(e){toast('Couldn\'t reach your Google script, so no backup was made.')}return}
+  const data=scrub(dataStr?JSON.parse(dataStr):JSON.parse(JSON.stringify(S)));
   const b={id:'b'+Date.now()+uid(),at:Date.now(),reason,meta:bkMeta(data),data};
   addLocalBackup(b);
   if(db&&cloudReady){try{await db.doc('backups/'+b.id).set(b);await loadBackups();const extra=backups.slice(40);for(const x of extra)await db.doc('backups/'+x.id).delete();if(extra.length)await loadBackups()}catch(e){toast('Saved the backup on this device only. The cloud backup failed.')}}
   else backups=[b,...backups.filter(x=>x.id!==b.id)];
 }
-async function loadBackups(){if(!db)return;try{const q=await db.collection('backups').orderBy('at','desc').limit(100).get();backups=q.docs.map(d=>d.data())}catch(e){}}
+async function loadBackups(){if(remote){try{const r=await api('backups');if(r.ok)backups=r.backups}catch(e){}return}if(!db)return;try{const q=await db.collection('backups').orderBy('at','desc').limit(100).get();backups=q.docs.map(d=>d.data())}catch(e){}}
+async function pushSaveNow(){if(saveT&&cloud==='saving'){clearTimeout(saveT);saveT=null;await pushSave()}}
 async function cloudStart(){
+  if(remote){try{dl=(await window.claude?.use?.('downloads'))||null}catch(e){dl=null}return remoteStart()}
   try{db=(await window.claude?.use?.('db'))||null}catch(e){db=null}
   try{dl=(await window.claude?.use?.('downloads'))||null}catch(e){dl=null}
   if(!db){cloud='off';backups=localBackups();render();return}
@@ -293,23 +444,21 @@ const covers=d=>S.res.filter(r=>r.day===d&&r.wk===S.wk&&r.size<S.rules.big).redu
 const bigs=d=>S.res.filter(r=>r.day===d&&r.wk===S.wk&&r.size>=S.rules.big);
 const need=d=>isClosed(d)?0:Math.max(+S.rules.min||0,Math.ceil(covers(d)/(+S.rules.per||30)))+bigs(d).length;
 const have=(d,src=S.shifts,set=SERV)=>staff().reduce((n,e)=>n+sh(src,e.id,d).filter(x=>set.includes(x.p)).length,0);
-const GRP=[{k:'SERVER',one:'server',many:'servers',pos:['SERVER','CLOSER','PATIO']},{k:'BAR',one:'bartender',many:'bartenders',pos:['BAR']},{k:'EXPO',one:'expo',many:'expo',pos:['EXPO']},{k:'HOST',one:'host',many:'hosts',pos:['HOST']},{k:'BUSSER',one:'busser',many:'bussers',pos:['BUSSER']},{k:'DISH',one:'dish',many:'dish',pos:['DISH']},{k:'MANAGER',one:'manager',many:'managers',pos:['MANAGER']}];
 const PER=[['lunch','Lunch'],['dinner','Dinner']];
-const RAT={BAR:5,BUSSER:2};
-const grp=k=>GRP.find(g=>g.k===k);
+const grp=k=>GRP.find(g=>g.k===k)||{k,name:posName(k),one:pn(k),many:pn(k),pos:[k],alt:[]};
 const nm=(g,n)=>n===1?g.one:g.many;
 const cut=()=>tmin(S.rules.dinnerAt||'3:00');
 const perOf=t=>tmin(t)<cut()?'lunch':'dinner';
 const cell=(d,p,k)=>S.staffing?.[d]?.[p]?.[k]||{};
-const ratio=k=>Math.max(1,+(S.rules.ratio||{})[k]||RAT[k]||2);
-const req=(d,p,k)=>{if(isClosed(d))return 0;const c=cell(d,p,k);if(c.auto){if(k==='SERVER')return p==='dinner'?need(d):0;return Math.ceil(req(d,p,'SERVER')/ratio(k))}return Math.max(0,+c.n||0)};
+const setVal=(d,p,k)=>{const c=cell(d,p,k);if(c.auto&&k===resK())return p==='dinner'?Math.max(+S.rules.min||0,Math.ceil(covers(d)/(+S.rules.per||30)))+bigs(d).length:0;return Math.max(0,+c.n||0)};
+const req=(d,p,k)=>isClosed(d)?0:setVal(d,p,k);
 const hv=(d,p,k,src=S.shifts)=>staff().reduce((n,e)=>n+sh(src,e.id,d).filter(x=>grp(k).pos.includes(x.p)&&perOf(x.t)===p).length,0);
 const gaps=(d,src=S.shifts)=>{const out=[];if(isClosed(d))return out;for(const [p,pl] of PER)for(const g of GRP){const n=req(d,p,g.k);if(!n)continue;const h=hv(d,p,g.k,src);if(h<n)out.push({p,pl,g,n,h,miss:n-h})}return out};
 const perSum=(d,p,src=S.shifts)=>GRP.reduce((a,g)=>{const n=req(d,p,g.k);return {n:a.n+n,h:a.h+Math.min(n,hv(d,p,g.k,src))}},{n:0,h:0});
 const gapTxt=list=>list.map(x=>`${x.miss} ${nm(x.g,x.miss)}`).join(', ');
 const extra=(d,src=S.shifts)=>{const out=[];if(isClosed(d))return out;for(const [p,pl] of PER)for(const g of GRP){const n=req(d,p,g.k),h=hv(d,p,g.k,src);if(h>n)out.push({p,pl,g,x:h-n})}return out};
 const dayLines=(d,src=S.shifts)=>{const G=gaps(d,src),X=extra(d,src);const out=PER.map(([p,pl])=>{const t=perSum(d,p,src);if(!t.n)return '';const gp=G.filter(x=>x.p===p);const xp=X.filter(x=>x.p===p),xs=xp.length?`<span class="pendc">${pl} over: ${xp.map(x=>`${x.x} ${nm(x.g,x.x)}`).join(', ')}</span>`:'';if(!t.n)return xs;return (gp.length?`<span class="short">${pl} short: ${gapTxt(gp)}</span>`:`<span class="ok">✓ ${pl} ${t.h}/${t.n}</span>`)+xs}).join('');return out||`<span class="muted">No staffing needs set</span>`};
-const chip=x=>`<div class="chip p-${esc(x.p)}">${esc(x.t)}<small>${esc(x.p)}</small></div>`;
+const chip=x=>`<div class="chip ${pcls(x.p)}">${esc(x.t)}<small>${esc(posName(x.p).toUpperCase())}</small></div>`;
 const pending=()=>S.off.filter(o=>o.status==='pending').length+S.open.filter(o=>o.status==='claimed').length;
 function toast(m){clearTimeout(toastT);document.querySelector('.toast')?.remove();const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.append(t);toastT=setTimeout(()=>t.remove(),2600)}
 function touch(){S.dirty=true;save()}
@@ -319,23 +468,37 @@ function loginView(){
   const locked=Date.now()<lockUntil;
   const left=Math.ceil((lockUntil-Date.now())/1000);
   return `<div class="login">
-  <div class="lpanel"><div><div class="brand">Shiftable</div><p style="margin-top:6px">Front of house</p></div>
-  <div><p style="font-weight:600;color:#9FD3CC;margin-bottom:10px">This week</p><div class="wk">${(()=>{const open=DATES.filter((_,i)=>!isClosed(i));return open.length?`${dLabel(open[0])} –<br>${dLabel(open[open.length-1])}`:wkLabel()})()}</div>
-  <p style="margin-top:12px">${S.postedAt?`Schedule posted ${esc(S.postedAt)}.`:'Schedule not posted yet.'} ${S.open.filter(o=>o.status==='open').length} shift(s) open for pickup.</p></div>
-  <p style="font-size:13px">Forgot your code? Ask a manager to reset it.<br>5 wrong tries locks this device for 30 seconds.</p></div>
-  <div class="lmain"><div style="text-align:center"><h1 style="font-size:32px">Enter your code</h1><div class="sub" style="margin-top:6px">Your 4-digit code opens your schedule.</div></div>
+  <div class="lpanel"><div><div class="brand big" role="img" aria-label="Beekashift"><span class="bk" aria-hidden="true">beeka</span><span class="sh" aria-hidden="true">shift</span></div><p style="margin-top:10px">Staff schedule</p></div>
+  ${remote?`<div><p class="wk" style="font-size:28px">Sign in to see your schedule.</p><p style="margin-top:12px">Connected to your workplace.</p></div>`:`<div><p style="font-weight:600;color:#9FD3CC;margin-bottom:10px">${S.wk===wkOf(todayIso())?'This week':'Schedule week'}</p><div class="wk">${(()=>{const open=DATES.filter((_,i)=>!isClosed(i));return open.length?`${dLabel(open[0])} –<br>${dLabel(open[open.length-1])}`:wkLabel()})()}</div>
+  <p style="margin-top:12px">${S.postedAt?`Schedule posted ${esc(S.postedAt)}.`:'Schedule not posted yet.'} ${(()=>{const n=S.open.filter(o=>o.status==='open').length;return n?`${n} open shift${n===1?'':'s'} to pick up.`:''})()}</p></div>`}
+  <p style="font-size:13px">Forgot your code? Ask a manager to reset it.<br>${remote?'Too many wrong tries pauses sign-in for a few minutes.':'5 wrong tries locks this device for 30 seconds.'}</p></div>
+  <div class="lmain"><div style="text-align:center"><h1 style="font-size:32px">Enter your code</h1><div class="sub" style="margin-top:6px">Your manager gives you a 4-digit code.</div></div>
   <div class="dots ${errMsg&&!locked?'shake':''}" role="img" aria-label="${code.length} of 4 digits entered">${[0,1,2,3].map(i=>`<span class="${i<code.length?'on':''}"></span>`).join('')}</div>
-  <div class="err" id="err">${locked?`Too many tries. Try again in ${left}s.`:esc(errMsg)}</div>
+  <div class="err" id="err">${checking?'<span class="muted">Checking…</span>':locked?`Too many tries. Try again in ${left}s.`:esc(errMsg)}</div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}" ${locked?'disabled':''}>${n}</button>`).join('')}
   <button class="ghost" data-k="c" ${locked?'disabled':''}>Clear</button><button data-k="0" ${locked?'disabled':''}>0</button>
   <button class="ghost" data-k="b" aria-label="Delete last digit" ${locked?'disabled':''}>⌫</button></div>
-  <div class="demo">Prototype codes: <b>1111</b> manager · staff are <b>2001</b> and up (Sam R. is 2001). Codes are listed on the Staff tab. You can also type on a keyboard.</div>
+  <div class="sub">On a computer, you can type your code on the keyboard.</div>
+  ${inClaude?'':remote?'':`<div class="demo">This is a demo with sample data, saved only on this device. Try code <b>1111</b> (manager) or <b>2001</b>.<br><button class="ghost" data-act="connect" style="min-height:36px;color:var(--acc);text-decoration:underline;font-size:13px">Connect your workplace</button></div>`}
+  <div class="foot" style="font-size:12px">By signing in, you agree to the <button data-act="legal" data-id="terms" style="font-size:12px">Terms of Use</button> and <button data-act="legal" data-id="privacy" style="font-size:12px">Privacy Policy</button>. Questions? <a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-size:12px">Send feedback</a></div>
   </div></div>`;
 }
+let checking=false,backupsLoaded=false;
+async function remoteLogin(c){
+  checking=true;render();
+  try{const r=await api('login',{code:c});checking=false;
+    if(r.ok){signedIn(r);tab=r.mgr?(narrow.matches?'today':'sched'):'me';errMsg=''}
+    else if(r.err==='locked'||r.wait){lockUntil=Date.now()+(r.wait||300)*1000;const iv=setInterval(()=>{if(who){clearInterval(iv);return}render();if(Date.now()>=lockUntil)clearInterval(iv)},1000)}
+    else if(r.err==='not_set_up')errMsg='This workplace isn\'t set up yet. A manager needs to finish setup.';
+    else errMsg="That code didn't match.";
+  }catch(e){checking=false;errMsg='Couldn\'t reach the schedule. Check your internet connection.'}
+  render();
+}
 function key(k){
-  if(Date.now()<lockUntil)return;
+  if(Date.now()<lockUntil||checking)return;
   errMsg='';
   if(k==='c')code='';else if(k==='b')code=code.slice(0,-1);else if(code.length<4)code+=k;
+  if(code.length===4&&remote){const c=code;code='';remoteLogin(c);return}
   if(code.length===4){
     const e=S.emps.find(x=>x.code===code);code='';
     if(e){who=e.id;tries=0;tab=e.mgr?(narrow.matches?'today':'sched'):'me';render();return}
@@ -350,18 +513,18 @@ function key(k){
 const weekNav=()=>{const cur=wkOf(todayIso())===S.wk;return `<div class="row" role="group" aria-label="Change week" style="gap:4px"><button data-wk="-1" aria-label="Previous week" style="padding:0 14px">‹</button><button data-wk="0" ${cur?'disabled':''} style="font-size:14px">${cur?'This week':'Back to this week'}</button><button data-wk="1" aria-label="Next week" style="padding:0 14px">›</button></div>`};
 function topBar(tabs){
   const me=emp(who);
-  return `<header class="top"><div class="brand">Shiftable</div><nav class="tabs" aria-label="Sections">${tabs.map(([id,l,b])=>`<button data-tab="${id}" ${tab===id?'aria-current="page"':''}>${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>
-  <div class="who"><span>${me.mgr&&me.name!=='Manager'?'Manager · ':''}${esc(me.name)}</span><button data-act="lock">${me.mgr&&!narrow.matches?'Lock':'Sign out'}</button></div></header>`;
+  return `<header class="top"><div class="brand" role="img" aria-label="Beekashift"><span class="bk" aria-hidden="true">beeka</span><span class="sh" aria-hidden="true">shift</span></div><nav class="tabs" aria-label="Sections">${tabs.map(([id,l,b])=>`<button data-tab="${id}" ${tab===id?'aria-current="page"':''}>${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>
+  <div class="who"><span>${me.mgr&&me.name!=='Manager'?'Manager · ':''}${esc(me.name)}</span><button data-act="lock">Sign out</button></div></header>`;
 }
 function mgrApp(){
   const p=pending();
   if(narrow.matches){
-    if(!['today','req','me'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['me','My shifts']])+`<main><div class="notice">To build or edit the schedule, open Shiftable on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):reqView()}</main>`;
+    if(!['today','req','me','backups'].includes(tab))tab='today';
+    return topBar([['today','Today'],['req','Requests',p],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='backups'?backupView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
   }
   if(tab==='today')tab='sched';
-  const body={backups:backupView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
-  return topBar([['sched','Schedule'],['req','Requests',p],['staffing','Staffing'],['floor','Floor & reservations'],['staff','Staff'],['me','My shifts'],['backups','Backups']])+`<main>${body}</main>`;
+  const body={backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
+  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
 }
 function coverage(){
   return `<section class="days" aria-label="Coverage by day">${DAYS.map((l,d)=>{
@@ -379,8 +542,8 @@ function schedView(){
   const sh_=(k,l)=>{const on=sk===k;return `<button class="sorth${on?' on':''}" data-ssort="${k}" ${!isClosed(+k.slice(1))&&k[0]==='d'&&gaps(+k.slice(1)).length?'style="color:var(--warn)"':''}>${l}<span aria-hidden="true">${on?(dir>0?' ▲':' ▼'):''}</span></button>`};
   const ariaS=k=>sk===k?`aria-sort="${dir>0?'ascending':'descending'}"`:'';
   const shorts=DAYS.map((_,d)=>d).filter(d=>gaps(d).length);
-  return `<div class="head"><div><div class="sub">Front of house · tap any cell to edit · tap a day to see who\'s on first${sk?` · <button class="ghost" data-ssort="" style="min-height:32px;padding:0 6px;font-size:14px;color:var(--acc)">Back to schedule order</button>`:''}</div><h1>Week of ${wkLabel()}</h1></div>
-  <div class="row">${weekNav()}<button data-act="autofill">Auto-fill open spots</button>${Object.keys(S.shifts).length?`<button data-act="clearwk">Clear week</button>`:''}${S.dirty?`<span class="pendc">Unposted changes</span>`:''}<button class="pri" data-act="post">${S.dirty||!S.postedAt?'Post schedule':'Posted ✓'}</button></div></div>
+  return `<div class="head"><div><div class="sub">Click a cell to add or change shifts · click a day to sort by who\'s working${sk?` · <button class="ghost" data-ssort="" style="min-height:32px;padding:0 6px;font-size:14px;color:var(--acc)">Back to schedule order</button>`:''}</div><h1>Week of ${wkLabel()}</h1></div>
+  <div class="row">${weekNav()}<button data-act="autofill">Auto-fill open spots</button><button data-act="printopt">Print</button>${Object.keys(S.shifts).length?`<button data-act="clearwk">Clear week</button>`:''}${S.dirty?`<span class="pendc">Unposted changes</span>`:''}${S.dirty||!S.postedAt?'<button class="pri" data-act="post">Post schedule</button>':'<span class="ok" style="padding:0 6px">✓ Posted</span>'}</div></div>
   ${coverage()}
   <div class="split"><div class="big card" style="padding:0;overflow:hidden"><div class="scroll"><table class="grid" style="min-width:960px">
   <thead><tr><th scope="col" style="width:15%" ${ariaS('name')}>${sh_('name','Employee')}</th>${DAYS.map((l,d)=>`<th scope="col" style="width:11%" ${ariaS('d'+d)}>${isClosed(d)?l:sh_('d'+d,l)}</th>`).join('')}<th scope="col" style="width:8%" ${ariaS('shifts')}>${sh_('shifts','Shifts')}</th></tr></thead>
@@ -391,23 +554,24 @@ function schedView(){
     if(o)inner+=o.status==='approved'?`<span class="offc">OFF${offTag(o)}</span>`:`<span class="pendc">OFF${offTag(o)}?</span>`;
     if(np)inner+=`<span class="muted" style="font-size:11px;font-weight:600;display:block">No ${np}</span>`;
     return `<td class="c ${na&&!list.length?'na':''}" data-cell="${e.id}|${d}" tabindex="0" aria-label="${esc(e.name)}, ${DLONG[d]}">${inner||'<br>'}</td>`}).join('')}
-    <td><b style="${count(S.shifts,e.id)>e.max?'color:var(--warn)':''}">${count(S.shifts,e.id)}</b><span class="muted"> / ${e.max}</span></td></tr>`).join('')}</tbody></table></div>
-  <div class="muted" style="font-size:12px;padding:10px 14px;border-top:1px solid var(--line)">Hatched = can't work that day · OFF = approved time off (all day, or LUNCH / DINNER) · OFF? = waiting on you</div></div>
+    <td><b style="${count(S.shifts,e.id)>e.max||count(S.shifts,e.id)<(+e.min||0)?'color:var(--warn)':''}">${count(S.shifts,e.id)}</b><span class="muted"> / ${+e.min?e.min+'–':''}${e.max}</span>${count(S.shifts,e.id)<(+e.min||0)?'<div class="warnl" style="font-size:11px">Under min</div>':''}</td></tr>`).join('')}</tbody></table></div>
+  <div class="muted" style="font-size:12px;padding:10px 14px;border-top:1px solid var(--line)">Striped = can't work that day · OFF = approved time off (all day, or LUNCH / DINNER) · OFF? = request waiting on you</div></div>
   <aside class="side"><h2 style="font-size:19px">Needs attention</h2>
-  ${!Object.keys(S.shifts).length?`<div class="card"><b>The week is blank</b><div class="muted" style="font-size:14px;margin-top:4px">Tap any cell to add a shift, use Auto-fill, or start from last week.</div>${Object.keys((S.weeks[addD(S.wk,-7)]||{}).shifts||{}).length?`<div style="margin-top:10px"><button data-act="copywk">Copy last week's shifts</button></div>`:''}</div>`:shorts.map(d=>{const G=gaps(d);const tot=G.reduce((a,x)=>a+x.miss,0);return `<div class="warnbox req"><b style="color:var(--warn)">${DAYS[d]} · ${tot} spot${tot>1?'s':''} to fill</b>${bigs(d).map(r=>`<span style="font-size:13px">Party of ${r.size} at ${esc(r.time)}.</span>`).join('')}
-    <div class="list">${G.map(x=>`<div><span style="font-size:14px"><b>${x.pl}</b> · ${x.miss} ${nm(x.g,x.miss)} <span class="muted">(${x.h}/${x.n})</span></span><button data-act="openshift" data-day="${d}" data-p="${x.p}" data-g="${x.g.k}" style="min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap">Post shift</button></div>`).join('')}</div></div>`}).join('')||`<div class="card ok">Every day is covered.</div>`}
-  <div class="card" style="font-size:14px"><span class="muted">Needs come from the</span> <button class="ghost" data-tab="staffing" style="min-height:32px;padding:0 4px;color:var(--acc);font-size:14px">Staffing tab</button></div>
+  ${!Object.keys(S.shifts).length?`<div class="card"><b>The week is blank</b><div class="muted" style="font-size:14px;margin-top:4px">Click any cell to add a shift, use Auto-fill open spots, or start from last week.</div>${Object.keys((S.weeks[addD(S.wk,-7)]||{}).shifts||{}).length?`<div style="margin-top:10px"><button data-act="copywk">Copy last week's shifts</button></div>`:''}</div>`:shorts.map(d=>{const G=gaps(d);const tot=G.reduce((a,x)=>a+x.miss,0);return `<div class="warnbox req"><b style="color:var(--warn)">${DAYS[d]} · ${tot} spot${tot>1?'s':''} to fill</b>${bigs(d).map(r=>`<span style="font-size:13px">Party of ${r.size} at ${esc(r.time)}.</span>`).join('')}
+    <div class="list">${G.map(x=>`<div><span style="font-size:14px"><b>${x.pl}</b> · ${x.miss} ${nm(x.g,x.miss)} <span class="muted">(${x.h}/${x.n})</span></span>${S.open.some(o=>o.status==='open'&&!o.from&&o.date===DATES[d]&&perOf(o.t)===x.p&&x.g.pos.includes(o.p))?'<span class="pendc">Posted</span>':`<button data-act="openshift" data-day="${d}" data-p="${x.p}" data-g="${x.g.k}" style="min-height:36px;font-size:13px;padding:0 10px;white-space:nowrap">Post as open shift</button>`}</div>`).join('')}</div></div>`}).join('')||`<div class="card ok">Every day is covered.</div>`}
+  <div class="card" style="font-size:14px"><span class="muted">How many people each shift needs is set on the</span> <button class="ghost" data-tab="staffing" style="min-height:32px;padding:0 4px;color:var(--acc);font-size:14px">Staffing needs tab</button></div>
+  ${(()=>{if(!Object.keys(S.shifts).length)return '';const u=S.emps.filter(e=>(+e.min||0)>count(S.shifts,e.id));return u.length?`<div class="card"><b>Under minimum shifts</b><div class="list" style="margin-top:6px">${u.map(e=>`<div><span>${esc(e.name)}</span><span class="warnl" style="font-size:13px">${count(S.shifts,e.id)} of ${e.min}</span></div>`).join('')}</div></div>`:''})()}
   ${pending()?`<div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button data-tab="req">Review requests</button></div></div>`:''}
-  <div class="card"><b>Pickup list</b><div class="muted" style="font-size:13px">Want extra shifts this week</div><div class="list" style="margin-top:6px">${S.pickup.map(id=>emp(id)).filter(Boolean).map(e=>`<div><span>${esc(e.name)}<br><span class="muted" style="font-size:13px">${esc(rolesTxt(e))} · ${count(S.shifts,e.id)}/${e.max}</span></span><button class="ghost" data-act="unpick" data-id="${e.id}" aria-label="Remove ${esc(e.name)} from the pickup list" style="min-height:36px;padding:0 8px">×</button></div>`).join('')||'<div class="muted">Nobody yet</div>'}</div>
+  <div class="card"><b>Pickup list</b><div class="muted" style="font-size:13px">People who want extra shifts. Auto-fill uses them last.</div><div class="list" style="margin-top:6px">${S.pickup.map(id=>emp(id)).filter(Boolean).map(e=>`<div><span>${esc(e.name)}<br><span class="muted" style="font-size:13px">${esc(rolesTxt(e))} · ${count(S.shifts,e.id)}/${e.max}</span></span><button class="ghost" data-act="unpick" data-id="${e.id}" aria-label="Remove ${esc(e.name)} from the pickup list" style="min-height:36px;padding:0 8px">×</button></div>`).join('')||'<div class="muted">Nobody yet</div>'}</div>
   <label style="margin-top:8px">Add someone<select id="addpick"><option value="">Choose a person…</option>${S.emps.filter(e=>!S.pickup.includes(e.id)).map(e=>`<option value="${e.id}">${esc(e.name)}</option>`).join('')}</select></label></div>
-  <div class="card"><b>Open shifts</b><div class="list" style="margin-top:6px">${S.open.filter(o=>o.status!=='filled').map(o=>`<div><span>${dLabel(o.date)} · ${esc(o.t)} ${esc(o.p.toLowerCase())}${o.from?` <span class="muted">from ${esc(emp(o.from)?.name)}</span>`:''}</span><span class="${o.status==='open'?'muted':'pendc'}" style="font-size:13px">${o.status==='open'?'Open':'Claimed'}</span></div>`).join('')||'<div class="muted">None</div>'}</div></div>
+  <div class="card"><b>Open shifts</b><div class="muted" style="font-size:13px">Every employee can see these. Past ones clear on their own.</div><div class="list" style="margin-top:6px">${S.open.filter(o=>o.status!=='filled').sort((a,b)=>a.date.localeCompare(b.date)).map(o=>`<div><span style="font-size:14px">${dLabel(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}${o.from?`<br><span class="muted" style="font-size:13px">From ${esc(emp(o.from)?.name)}</span>`:''}${o.status==='claimed'?`<br><span class="pendc">${esc(emp(o.claim)?.name)} asked for it</span>`:''}</span>${o.status==='open'?`<button class="ghost" data-act="rmopen" data-id="${o.id}" aria-label="Take down the open ${esc(pn(o.p))} shift on ${dLabel(o.date)}" style="min-height:36px;padding:0 8px">×</button>`:''}</div>`).join('')||'<div class="muted">None</div>'}</div></div>
   </aside></div>`;
 }
 function impact(o){
   const msgs=[];const list=sh(wkShifts(o.wk),o.emp,o.day).filter(x=>offHits(o,x.t));
-  if(list.length&&o.wk!==S.wk){msgs.push(`Removes their ${list.map(x=>x.t+' '+x.p.toLowerCase()).join(' and ')} shift.`)}
+  if(list.length&&o.wk!==S.wk){msgs.push(`Removes their ${list.map(x=>x.t+' '+pn(x.p)).join(' and ')} shift.`)}
   else if(list.length){const src={...S.shifts},k=o.emp+'|'+o.day;src[k]=sh(S.shifts,o.emp,o.day).filter(x=>!offHits(o,x.t));const G=gaps(o.day,src);
-    msgs.push(`Removes their ${list.map(x=>x.t+' '+x.p.toLowerCase()).join(' and ')} shift.`);
+    msgs.push(`Removes their ${list.map(x=>x.t+' '+pn(x.p)).join(' and ')} shift.`);
     if(G.length)msgs.push(`${dLabel(o.date)} would be short ${G.map(x=>`${x.miss} ${x.pl.toLowerCase()} ${nm(x.g,x.miss)}`).join(', ')}.`)}
   return msgs.join(' ');
 }
@@ -416,13 +580,13 @@ function reqView(){
   const done=S.off.filter(o=>o.status!=='pending').slice(-6).reverse();
   return `<div class="head"><div><div class="sub">Time off and shift pickups</div><h1>Requests</h1></div></div>
   <div class="split"><div class="big" style="display:flex;flex-direction:column;gap:12px">
-  ${offs.map(o=>`<div class="card req"><b>Time off · ${esc(emp(o.emp)?.name)} · ${dLong(o.date)} · ${offWhen(o)}</b>${o.note?`<span class="muted" style="font-size:14px">“${esc(o.note)}”</span>`:''}${impact(o)?`<span class="warnl">${impact(o)}</span>`:''}
+  ${offs.map(o=>`<div class="card req"><b>Time off · ${esc(emp(o.emp)?.name)} · ${dLong(o.date)} · ${offWhen(o)}</b>${impact(o)?`<span class="warnl">${impact(o)}</span>`:''}
     <div class="row"><button class="pri" data-act="offok" data-id="${o.id}">Approve</button><button data-act="offno" data-id="${o.id}">Deny</button></div></div>`).join('')}
-  ${cl.map(o=>{const e=emp(o.claim);const over=count(wkShifts(o.wk),o.claim)+1>e.max;return `<div class="card req"><b>${o.from?'Swap':'Pickup'} · ${dLong(o.date)} · ${esc(o.t)} ${esc(o.p.toLowerCase())}</b>
-    <span style="font-size:14px">${o.from?`${esc(emp(o.from)?.name)} → `:''}${esc(e.name)} wants it.</span>${over?`<span class="warnl">Puts ${esc(e.name)} over their limit of ${e.max} shifts.</span>`:`<span class="muted" style="font-size:14px">${esc(e.name)} stays within their shift limit.</span>`}
-    <div class="row"><button class="pri" data-act="clok" data-id="${o.id}">Approve</button><button data-act="clno" data-id="${o.id}">Deny</button></div></div>`}).join('')}
+  ${cl.map(o=>{const e=emp(o.claim);const over=count(wkShifts(o.wk),o.claim)+1>e.max;return `<div class="card req"><b>${o.from?'Swap':'Open shift'} · ${dLong(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}</b>
+    <span style="font-size:14px">${o.from?`${esc(emp(o.from)?.name)} → `:''}${esc(e.name)} wants it.</span>${over?`<span class="warnl">Puts ${esc(e.name)} over their limit of ${e.max} shifts.</span>`:`<span class="muted" style="font-size:14px">${esc(e.name)} stays within their shift limit.</span>`}${!canWork(e,o.p)?`<span class="warnl">${esc(posName(o.p))} isn't one of ${esc(e.name)}'s roles.</span>`:''}${naHits(e,o.day,o.t)?`<span class="warnl">${esc(e.name)} usually can't work then.</span>`:''}${offHits(offOfDate(e.id,o.date),o.t)?`<span class="warnl">${esc(e.name)} asked for time off then.</span>`:''}
+    <div class="row"><button class="pri" data-act="clok" data-id="${o.id}">Approve</button><button data-act="clno" data-id="${o.id}">Deny</button></div><span class="muted" style="font-size:13px">If you deny it, the shift stays open for others and ${esc(e.name)} can't ask for it again.</span></div>`}).join('')}
   ${!offs.length&&!cl.length?`<div class="card">You're all caught up.</div>`:''}
-  </div><aside class="side card"><b>Recent decisions</b><div class="list">${done.map(o=>`<div><span style="font-size:14px">${esc(emp(o.emp)?.name)} · ${dLabel(o.date)} · ${offWhen(o)}</span><span class="${o.status==='approved'?'ok':'muted'}" style="font-size:13px">${o.status==='approved'?'Off approved':'Denied'}</span></div>`).join('')}</div></aside></div>`;
+  </div><aside class="side card"><b>Recent time-off decisions</b><div class="list">${done.map(o=>`<div><span style="font-size:14px">${esc(emp(o.emp)?.name)} · ${dLabel(o.date)} · ${offWhen(o)}</span><span class="${o.status==='approved'?'ok':'muted'}" style="font-size:13px">${o.status==='approved'?'Off approved':'Denied'}</span></div>`).join('')||'<div class="muted">None yet</div>'}</div></aside></div>`;
 }
 function todayView(){
   if(DATES.indexOf(todayIso())<0&&wkOf(todayIso())!==S.wk){setTimeout(()=>goWeek(wkOf(todayIso())));}
@@ -430,44 +594,33 @@ function todayView(){
   const on=staff().flatMap(e=>sh(S.posted,e.id,d).map(x=>({e,x}))).sort((a,b)=>tmin(a.x.t)-tmin(b.x.t));
 
   return `<div><div class="sub">Today</div><h1 style="font-size:28px">${DLONG[d]}</h1></div>
-  <div class="card"><div style="display:flex;flex-direction:column;gap:4px;font-size:14px">${dayLines(d,S.posted)}</div><div class="list" style="margin-top:6px">${on.map(({e,x})=>`<div><span>${esc(e.name)}</span><span class="muted">${esc(x.t)} ${esc(x.p.toLowerCase())}</span></div>`).join('')}</div></div>
+  <div class="card"><div style="display:flex;flex-direction:column;gap:4px;font-size:14px">${dayLines(d,S.posted)}</div><div class="list" style="margin-top:6px">${on.map(({e,x})=>`<div><span>${esc(e.name)}</span><span class="muted">${esc(x.t)} ${esc(pn(x.p))}</span></div>`).join('')||'<div class="muted">Nobody on the posted schedule today</div>'}</div></div>
   <div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button class="pri" data-tab="req">Review requests</button></div></div>`;
 }
 function floorView(){
   const d=floorDay,rs=S.res.filter(r=>r.day===d&&r.wk===S.wk).sort((a,b)=>tmin(a.time)-tmin(b.time));
-  const secs=[...new Set(S.tables.map(t=>t.sec))];
-  const seats=S.tables.reduce((n,t)=>n+t.seats,0),resC=rs.reduce((n,r)=>n+r.size,0);
-  return `<div class="head"><div><div class="sub">Tables, reservations and staffing math · week of ${wkLabel()}</div><h1>${DLONG[d]}</h1></div>
+  const resC=rs.reduce((n,r)=>n+r.size,0);
+  return `<div class="head"><div><div class="sub">Reservations · week of ${wkLabel()}</div><h1>${DLONG[d]}</h1></div>
   <div class="row">${weekNav()}</div>
   <div class="row" role="group" aria-label="Day">${DAYS.map((l,i)=>`<button data-fday="${i}" ${i===d?'class="pri"':''}>${l.split(' ')[0]}</button>`).join('')}</div></div>
-  ${S.closed[d]?`<div class="card">Closed every ${WDL[dOf(DATES[d]).getDay()]}. Change this on the Staffing tab.</div>`:isClosed(d)?`<div class="card">Closed on ${DLONG[d]}. Uncheck "Closed this date only" below to open it again.</div>`:`
+  ${S.closed[d]?`<div class="card">Closed every ${WDL[dOf(DATES[d]).getDay()]}. Change this on the Staffing needs tab.</div>`:isClosed(d)?`<div class="card">Closed on ${DLONG[d]}. Uncheck "Closed this date only" below to open it again.</div>`:`
   <section class="days" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
-   <div class="card"><div class="sub">On the floor</div><div class="stat">${S.tables.length} tables</div><div class="sub">${seats} seats</div></div>
-   <div class="card"><div class="sub">Reserved covers</div><div class="stat">${resC}</div><div class="sub">${rs.length} reservations</div></div>
+   <div class="card"><div class="sub">Reserved covers</div><div class="stat">${resC}</div><div class="sub">${rs.length} reservation${rs.length===1?'':'s'}</div></div>
    <div class="card"><div class="sub">Estimated walk-ins</div><div class="stat">+${+S.rules.walk[d]||0}</div><div class="sub">Set below</div></div>
-   <div class="card need"><div class="muted" style="font-size:13px">Dinner servers from reservations · ${resC+(+S.rules.walk[d]||0)} covers</div><div class="stat" style="font-size:24px;line-height:1.25">${need(d)} server${need(d)===1?'':'s'}</div><div class="muted" style="font-size:13px">${cell(d,'dinner','SERVER').auto?`Scheduled now: ${hv(d,'dinner','SERVER')}`:'Not in use: set dinner servers to "From reservations" on the Staffing tab'}</div></div>
+   <div class="card need"><div class="muted" style="font-size:13px">Dinner ${esc(grp(resK()).many)} for ${resC+(+S.rules.walk[d]||0)} covers</div><div class="stat" style="font-size:24px;line-height:1.25">${need(d)} ${esc(need(d)===1?grp(resK()).one:grp(resK()).many)}</div><div class="muted" style="font-size:13px">${cell(d,'dinner',resK()).auto?`Scheduled now: ${hv(d,'dinner',resK())}`:'Not used yet. To use it, check "From reservations" on the Staffing needs tab.'}</div></div>
   </section>`}
-  <div class="split"><section class="big card" style="display:flex;flex-direction:column;gap:14px"><h2 style="font-size:19px">Floor plan</h2>
-  <div class="sub" style="margin-top:-8px">Tap a table to edit it or move it to another room. On a computer you can also drag it.</div>
-  ${secs.map(s=>{const ts=S.tables.filter(t=>t.sec===s);return `<div class="room" data-room="${esc(s)}"><div style="font-size:14px;font-weight:600;margin-bottom:6px">${esc(s)} <span class="muted" style="font-weight:400">· ${ts.length} table${ts.length===1?'':'s'} · ${ts.reduce((n,t)=>n+t.seats,0)} seats</span></div>
-   <div class="tables">${ts.map(t=>`<button class="tbl ${t.seats<=2?'rd':''}" draggable="true" data-act="edittable" data-id="${esc(t.id)}" aria-label="Edit table ${esc(t.id)}, ${t.seats} seats, ${esc(s)}"><b>${esc(t.id)}</b><span>${t.seats} seats</span></button>`).join('')}</div></div>`}).join('')}
-  <form id="addt" class="row" style="align-items:flex-end;border-top:1px solid var(--line);padding-top:14px">
-   <label>Table #<input id="tid" style="width:90px" value="T${S.tables.length+1}"></label>
-   <label>Seats<input id="tseats" type="number" min="1" max="40" style="width:80px" value="4"></label>
-   <label>Section<input id="tsec" list="secl" style="width:140px" value="${esc(secs[0]||'Main room')}"><datalist id="secl">${secs.map(s=>`<option value="${esc(s)}">`).join('')}</datalist></label>
-   <button class="pri">Add table</button></form></section>
-  <section class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Reservations</h2>
-   <div class="list">${rs.map(r=>`<div style="${r.size>=S.rules.big?'background:var(--warnBg);margin:0 -8px;padding:10px 8px;border-radius:8px':''}"><button class="resb" data-act="editres" data-id="${r.id}" aria-label="Details for ${esc(r.name)}, ${esc(r.time)}"><span><b>${esc(r.time)}</b> · ${esc(r.name)}</span>${r.phone?`<span class="muted rs">${esc(r.phone)}</span>`:''}${r.note?`<span class="muted rs rn">${esc(r.note)}</span>`:''}${r.size>=S.rules.big?`<span class="warnl" style="font-size:12px">Large party · own server</span>`:''}</button><b style="font-size:16px">${r.size}</b></div>`).join('')||'<div class="muted">No reservations</div>'}</div>
+  <div class="split">  <section class="big"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Reservations</h2>
+   <div class="list">${rs.map(r=>`<div style="${r.size>=S.rules.big?'background:var(--warnBg);margin:0 -8px;padding:10px 8px;border-radius:8px':''}"><button class="resb" data-act="editres" data-id="${r.id}" aria-label="Change the ${esc(r.time)} reservation for ${r.size}"><span><b>${esc(r.time)}</b> · party of ${r.size}</span>${r.size>=S.rules.big?`<span class="warnl" style="font-size:12px">Large party · gets its own ${esc(grp(resK()).one)}</span>`:''}</button></div>`).join('')||'<div class="muted">No reservations</div>'}</div>
    <form id="addr" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;align-items:end">
-    <label>Time<input id="rtime" value="6:00"></label><label>Guests<input id="rsize" type="number" min="1" max="200" value="4"></label><label>Name<input id="rname" placeholder="Guest"></label>
-    <label style="grid-column:1/-1">Phone<input id="rphone" type="tel" placeholder="Contact number"></label><label style="grid-column:1/-1">Notes<input id="rnote" placeholder="Birthday, high chair, allergy…"></label>
-    <button class="pri" style="grid-column:1/-1">Add reservation</button></form></div>
-   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Reservation math</h2>
-    <div class="row"><label>Covers per server<input id="per" type="number" min="5" max="80" value="${S.rules.per}" style="width:110px"></label><label>Min servers<input id="min" type="number" min="0" max="20" value="${S.rules.min}" style="width:100px"></label><label>Large party at<input id="big" type="number" min="5" max="100" value="${S.rules.big}" style="width:100px"></label></div>
+    <label>Time<input id="rtime" value="6:00"></label><label>Guests<input id="rsize" type="number" min="1" max="200" value="4"></label><button class="pri">Add reservation</button>
+    <div class="muted" style="grid-column:1/-1;font-size:13px">Only the time and party size are kept. They're all staffing needs, so no guest names or phone numbers are stored.</div></form></div></section>
+   <section class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">How reservations set staffing</h2>
+    <label>Role staffed from reservations<select id="resjob">${GRP.map(g=>`<option value="${g.k}" ${g.k===resK()?'selected':''}>${esc(g.name)}</option>`).join('')}</select></label>
+    <div class="row"><label>Covers per person<input id="per" type="number" min="5" max="80" value="${S.rules.per}" style="width:110px"></label><label>Minimum<input id="min" type="number" min="0" max="20" value="${S.rules.min}" style="width:100px"></label><label>Large party size<input id="big" type="number" min="5" max="100" value="${S.rules.big}" style="width:100px"></label></div>
     <label>Walk-ins expected on ${DAYS[d].split(' ')[0]}<input id="walk" type="number" min="0" max="999" value="${+S.rules.walk[d]||0}"></label>
     ${S.closed[d]?'':`<label class="chk"><input type="checkbox" id="closeddate" ${isClosed(d)?'checked':''}> Closed this date only (${DLONG[d]})</label>`}
-    <div class="muted" style="font-size:13px">To close every ${WDL[dOf(DATES[d]).getDay()]}, use the Staffing tab.</div>
-    <div class="muted" style="font-size:13px">Servers needed = covers ÷ covers per server, rounded up (at least the minimum), plus one for each large party. This is used wherever the Staffing tab says "From reservations."</div></div>
+    <div class="muted" style="font-size:13px">To close every ${WDL[dOf(DATES[d]).getDay()]}, use the Staffing needs tab.</div>
+    <div class="muted" style="font-size:13px">People needed = covers ÷ covers per person, rounded up (never below the minimum), plus one for each large party. It only counts where the Staffing needs tab has "From reservations" checked.</div></div>
   </section></div>`;
 }
 const stTime=p=>(S.rules.start||{})[p]||(p==='lunch'?'10:15':'4:30');
@@ -503,73 +656,98 @@ function autoPlan(){
         let left=req(d,p,g.k)-hv(d,p,g.k)-planned(d,p,g.k);
         while(left>0){
           const c=S.emps.filter(e=>g.pos.some(x=>canWork(e,x))&&!naHits(e,d,t)&&!offHits(offOf(e.id,d),t)&&!on(e,d).some(x=>perOf(x.t)===p)&&cnt(e)<(+e.max||0))
-            .map(e=>{const tier=S.pickup.includes(e.id)?3:(rank[e.status]??2);return {e,k:[prefers(e,d,p)?0:1,tier,on(e,d).length?1:0,cnt(e)/Math.max(1,e.max)]}})
-            .sort((a,b)=>{for(let i=0;i<4;i++)if(a.k[i]!==b.k[i])return a.k[i]-b.k[i];return a.e.name.localeCompare(b.e.name)});
+            .map(e=>{const tier=S.pickup.includes(e.id)?3:(rank[e.status]??2);return {e,k:[prefers(e,d,p)?0:1,cnt(e)<(+e.min||0)?0:1,tier,on(e,d).length?1:0,cnt(e)/Math.max(1,e.max)]}})
+            .sort((a,b)=>{for(let i=0;i<a.k.length;i++)if(a.k[i]!==b.k[i])return a.k[i]-b.k[i];return a.e.name.localeCompare(b.e.name)});
           if(!c.length){miss.push({d,pl,g,n:left});break}
           const e=c[0].e,pos=g.pos.find(x=>canWork(e,x))||g.pos[0];
           (add[e.id+'|'+d]=add[e.id+'|'+d]||[]).push({t,p:pos});
-          plan.push({id:e.id,d,t,p:pos,pl,bar:g.k==='BAR',on:true,pf:c[0].k[0]===0,dbl:c[0].k[2]===1,fi:e.status==='Fill-in',pk:S.pickup.includes(e.id)});left--;
+          plan.push({id:e.id,d,t,p:pos,pl,bar:g.k==='BAR',on:true,pf:c[0].k[0]===0,dbl:c[0].k[3]===1,fi:e.status==='Fill-in',pk:S.pickup.includes(e.id)});left--;
         }}}}
   return {plan,miss};
 }
+function findBackup(j){if(!j||typeof j!=='object')return null;if(Array.isArray(j.emps))return j;for(const k of ['data','state'])if(j[k]){const r=findBackup(j[k]);if(r)return r}return null}
+async function restoreText(txt){
+  let j=null;const s=String(txt||'').replace(/^\uFEFF/,'').trim();
+  try{j=JSON.parse(s)}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a){try{j=JSON.parse(s.slice(a,b+1))}catch(e2){}}}
+  const d=findBackup(j);
+  if(!d){toast(j?"That file doesn't look like a Beekashift backup.":"That file couldn't be read as a backup. It may have been changed when it was saved. Try Paste backup text instead.");return false}
+  try{await makeBackup('Automatic: before restoring a backup');S=migrate(JSON.parse(JSON.stringify(d)));save();modal=null;if(!emp(who)){who=null;code="";toast(`Restored: ${bkMeta(S)}. Sign in with a code from that data.`)}else toast(`Restored: ${bkMeta(S)}`);render();return true}
+  catch(e){toast('Restore failed: '+(e&&e.message||e));return false}
+}
 function backupView(){
   const when=t=>new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
-  const st={checking:'Connecting to cloud storage…',saved:`Saved to the cloud${lastCloudAt?' · '+new Date(lastCloudAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''}`,slow:'Cloud storage is slow to answer. Your changes are saved on this device.',error:'Cloud storage had a problem. Your changes are saved on this device.',off:'Cloud storage isn\'t available here. Changes and backups are saved on this device only.'}[cloud];
+  const st=remote?{checking:'Connecting…',saving:'Saving…',saved:`Saved to your Google Drive${lastCloudAt?' · '+new Date(lastCloudAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''}`,error:'Your Google script had a problem saving. Make a change again to retry.'}[cloud]||'':{checking:'Connecting to cloud storage…',saved:`Saved to the cloud${lastCloudAt?' · '+new Date(lastCloudAt).toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'}):''}`,slow:'Cloud storage is slow to answer. Your changes are saved on this device.',error:'Cloud storage had a problem. Your changes are saved on this device.',off:'Cloud storage isn\'t available here. Changes and backups are saved on this device only.'}[cloud];
+  if(remote&&!backupsLoaded){backupsLoaded=true;loadBackups().then(render)}
   return `<div class="head"><div><div class="sub">Your data is saved as you go, and backed up automatically</div><h1>Backups</h1></div>
   <div class="row"><button class="pri" data-act="bknow">Back up now</button></div></div>
   <div class="card row" style="justify-content:space-between"><span><b>${cloud==='saved'?'✓ ':''}${esc(st)}</b></span><span class="muted" style="font-size:13px">${esc(bkMeta(S))}</span></div>
-  <div class="split"><div class="big card" style="padding:0;overflow:hidden"><div style="padding:16px 16px 8px"><h2 style="font-size:19px">Saved backups</h2><div class="muted" style="font-size:13px">Made before each app update, once a day, before a reset or restore, and when you tap Back up now. The newest 40 are kept.</div></div>
+  <div class="split"><div class="big card" style="padding:0;overflow:hidden"><div style="padding:16px 16px 8px"><h2 style="font-size:19px">Saved backups</h2><div class="muted" style="font-size:13px">${remote?'Kept in a "Beekashift backups" folder in your Google Drive. Made at setup, once a day, before a restore, and when you tap Back up now. The newest 30 are kept.':'Made before each app update, once a day, before a restore, and when you tap Back up now. The newest 40 are kept.'}</div></div>
    <div class="list" style="padding:0 16px">${backups.map(b=>`<div><span><b>${esc(when(b.at))}</b><br><span class="muted" style="font-size:13px">${esc(b.reason)} · ${esc(b.meta||'')}</span></span><button data-act="restore" data-id="${esc(b.id)}">Restore</button></div>`).join('')||'<div class="muted">No backups yet.</div>'}</div></div>
   <aside class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Backup file</h2>
    <div class="muted" style="font-size:13px">Keep a copy outside the app, like in your email or Google Drive.</div>
-   ${dl?`<button data-act="export">Download backup file</button>`:''}<button data-act="copybk">Copy backup as text</button>
-   <label>Restore from a file<input type="file" id="importf" accept=".json,application/json,text/plain"></label></div></aside></div>`;
+   ${dl||!inClaude?`<button data-act="export">Download backup file</button>`:''}<button data-act="copybk">Copy backup as text</button>
+   <label>Restore from a file<input type="file" id="importf"></label>
+   <label>Or paste backup text<textarea id="pastebk" rows="3" placeholder="Paste the text of a backup here"></textarea></label><button data-act="pastebk">Restore pasted text</button></div></aside></div>`;
 }
 function staffingView(){
   const d=floorDay,dn=DAYS[d].split(' ')[0];
-  const cellUI=(p,g)=>{const c=cell(d,p,g.k),canAuto=(g.k==='SERVER'&&p==='dinner')||g.k==='BAR'||g.k==='BUSSER';const n=req(d,p,g.k),h=hv(d,p,g.k);
+  const cellUI=(p,g)=>{const c=cell(d,p,g.k),canAuto=g.k===resK()&&p==='dinner';const n=setVal(d,p,g.k),h=hv(d,p,g.k);
     return `<td><div style="display:flex;flex-direction:column;gap:6px"><div class="row" style="gap:8px;flex-wrap:nowrap"><input type="number" min="0" max="30" value="${n}" ${c.auto?'disabled':''} data-sf="n|${p}|${g.k}" aria-label="${p} ${g.many} needed" style="width:76px"><span class="${n&&h<n?'short':'muted'}" style="font-size:12px;white-space:nowrap">${h} scheduled</span></div>
-    ${canAuto?`<label class="chk" style="font-size:13px"><input type="checkbox" data-sf="a|${p}|${g.k}" ${c.auto?'checked':''}>${g.k==='SERVER'?'From reservations':`1 per ${ratio(g.k)} servers`}</label>`:''}</div></td>`};
-  return `<div class="head"><div><div class="sub">How many people each shift needs</div><h1>Staffing · ${DLONG[d].split(',')[0]}s</h1></div>
+    ${canAuto?`<label class="chk" style="font-size:13px"><input type="checkbox" data-sf="a|${p}|${g.k}" ${c.auto?'checked':''}>From reservations</label>`:''}</div></td>`};
+  return `<div class="head"><div><div class="sub">How many people each shift needs</div><h1>Staffing needs · ${DLONG[d].split(',')[0]}s</h1></div>
   <div class="row" role="group" aria-label="Day">${DAYS.map((l,i)=>`<button data-fday="${i}" ${i===d?'class="pri"':''}>${l.split(' ')[0]}</button>`).join('')}</div></div>
   <div class="split"><div class="big card" style="padding:0;overflow:hidden">
   ${S.closed[d]?`<div style="padding:20px">Closed every ${dn}. <label class="chk" style="margin-top:10px"><input type="checkbox" data-sf="closed"> Open on ${dn}s</label></div>`:`<div class="scroll"><table style="min-width:560px">
-  <thead><tr><th scope="col" style="width:28%">Position</th><th scope="col" style="width:36%">Lunch <span style="font-weight:400">(starts before ${esc(S.rules.dinnerAt||'3:00')})</span></th><th scope="col" style="width:36%">Dinner <span style="font-weight:400">(${esc(S.rules.dinnerAt||'3:00')} and later)</span></th></tr></thead>
-  <tbody>${GRP.map(g=>`<tr><th scope="row" style="font-size:14px">${g.many[0].toUpperCase()+g.many.slice(1)}${g.k==='SERVER'?'<div class="muted" style="font-weight:400;font-size:12px">Includes closer and patio</div>':''}</th>${PER.map(([p])=>cellUI(p,g)).join('')}</tr>`).join('')}</tbody></table></div>
-  <div style="padding:12px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:14px">${dayLines(d)}</div>`}
+  <thead><tr><th scope="col" style="width:28%">Role</th><th scope="col" style="width:36%">Lunch <span style="font-weight:400">(starts before ${esc(S.rules.dinnerAt||'3:00')})</span></th><th scope="col" style="width:36%">Dinner <span style="font-weight:400">(${esc(S.rules.dinnerAt||'3:00')} and later)</span></th></tr></thead>
+  <tbody>${AREAS.map(([a,al])=>{const gs=GRP.filter(g=>g.area===a);return gs.length?`<tr class="areah"><th colspan="3" scope="colgroup">${al}</th></tr>`+gs.map(g=>`<tr><th scope="row" style="font-size:14px">${esc(plu(g.name))}${g.alt.length?`<div class="muted" style="font-weight:400;font-size:12px">Includes ${esc(g.alt.map(x=>x.name.toLowerCase()).join(' and '))}</div>`:''}</th>${PER.map(([p])=>cellUI(p,g)).join('')}</tr>`).join(''):''}).join('')}</tbody></table></div>
+  <div style="padding:12px 16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:14px">${isClosed(d)?`<span class="muted">These are your usual ${dn} needs. ${DLONG[d]} itself is closed, so nothing is scheduled that day.</span>`:dayLines(d)}</div>`}
   </div>
   <aside class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Copy ${dn}'s needs</h2>
    <div class="muted" style="font-size:13px">Set up one day, then copy it. Closed days are skipped.</div>
    <button data-act="copyst" data-to="week">To Mon–Fri</button><button data-act="copyst" data-to="all">To every open day</button></div>
-  <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Settings</h2>
+  ${S.closed[d]?'':`<div class="card" style="display:flex;flex-direction:column;gap:6px"><h2 style="font-size:19px">Open on ${dn}s?</h2><label class="chk"><input type="checkbox" data-sf="closed" checked> Open every ${dn}</label><div class="muted" style="font-size:13px">Closed for just one date, like a holiday? Use the Reservations tab.</div></div>`}
+  <div class="card" style="font-size:14px"><span class="muted">Job roles, the week start day and lunch and dinner times are on the</span> <button class="ghost" data-tab="settings" style="min-height:32px;padding:0 4px;color:var(--acc);font-size:14px">Settings tab</button></div></aside></div>`;
+}
+function settingsView(){
+  const used=k=>S.emps.filter(e=>rolesOf(e).includes(k)).length;
+  return `<div class="head"><div><div class="sub">Job roles and how your week works</div><h1>Settings</h1></div></div>
+  <div class="split"><div class="big card" style="display:flex;flex-direction:column;gap:12px"><div><h2 style="font-size:19px">Job roles</h2><div class="muted" style="font-size:13px">The jobs you schedule. Front and back of house both work. Variations are kinds of the same job, like Closer or Patio for Server; they share its staffing needs.</div></div>
+   <div class="scroll"><table style="min-width:620px"><thead><tr><th scope="col" style="width:28%">Role</th><th scope="col" style="width:22%">Area</th><th scope="col" style="width:30%">Variations <span style="font-weight:400">(optional, comma between)</span></th><th scope="col" style="width:10%">People</th><th scope="col" style="width:10%"><span class="muted">Remove</span></th></tr></thead>
+   <tbody>${AREAS.map(([a,al])=>{const js=S.jobs.filter(j=>j.area===a);return js.length?`<tr class="areah"><th colspan="5" scope="colgroup">${al}</th></tr>`+js.map(j=>`<tr><td><input data-job="name|${j.k}" value="${esc(j.name)}" aria-label="Role name" class="${pcls(j.k)}" style="width:100%;font-weight:600"></td><td><select data-job="area|${j.k}" aria-label="Area for ${esc(j.name)}" style="width:100%">${AREAS.map(([v,l])=>`<option value="${v}" ${v===j.area?'selected':''}>${l}</option>`).join('')}</select></td><td><input data-job="alt|${j.k}" value="${esc((j.alt||[]).map(x=>x.name).join(', '))}" placeholder="None" aria-label="Variations of ${esc(j.name)}" style="width:100%"></td><td>${used(j.k)}</td><td><button class="ghost" data-act="deljob" data-id="${j.k}" aria-label="Remove ${esc(j.name)}" style="color:var(--warn);padding:0 10px">Remove</button></td></tr>`).join(''):''}).join('')}</tbody></table></div>
+   <form id="addjob" class="row" style="align-items:flex-end;border-top:1px solid var(--line);padding-top:12px"><label style="flex:2 1 180px">New role<input id="jname" placeholder="e.g. Line cook, Prep, Barback"></label><label style="flex:1 1 150px">Area<select id="jarea">${AREAS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label><button class="pri">+ Add role</button></form>
+   <div class="muted" style="font-size:13px">After adding a role, give it to people on the Staff tab and set how many you need on the Staffing needs tab.</div></div>
+  <aside class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Your week</h2>
    <label>Week starts on<select data-sf="wstart">${WDL.map((n,i)=>`<option value="${i}" ${i===startDay()?'selected':''}>${n}</option>`).join('')}</select></label>
    <div class="muted" style="font-size:13px;margin-top:-4px">Each week runs 7 days from this day. Changing it keeps every shift on its date.</div>
    <label>Dinner shifts start at<input data-sf="dinnerAt" value="${esc(S.rules.dinnerAt||'3:00')}" style="width:110px"></label>
-   <div class="muted" style="font-size:13px">Shifts that start earlier count as lunch. A double counts for both.</div>
-   <div class="row"><label>Auto-fill lunch start<input data-sf="start|lunch" value="${esc(stTime('lunch'))}" style="width:100px"></label><label>Auto-fill dinner start<input data-sf="start|dinner" value="${esc(stTime('dinner'))}" style="width:100px"></label></div>
-   <div class="row" style="gap:6px;font-size:14px">Bartenders: 1 per <input type="number" min="1" max="30" data-sf="ratio|BAR" value="${ratio('BAR')}" style="width:62px" aria-label="Servers per bartender"> servers</div>
-   <div class="row" style="gap:6px;font-size:14px">Bussers: 1 per <input type="number" min="1" max="30" data-sf="ratio|BUSSER" value="${ratio('BUSSER')}" style="width:62px" aria-label="Servers per busser"> servers</div>
-   <div class="muted" style="font-size:13px">Ratios only apply where you check "1 per … servers."</div>
-   ${S.closed[d]?'':`<label class="chk"><input type="checkbox" data-sf="closed" checked> Open every ${dn}</label>`}</div></aside></div>`;
+   <div class="muted" style="font-size:13px;margin-top:-4px">Shifts that start earlier count as lunch.</div></div>
+   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Auto-fill start times</h2>
+   <div class="row"><label>Lunch shifts<input data-sf="start|lunch" value="${esc(stTime('lunch'))}" style="width:110px"></label><label>Dinner shifts<input data-sf="start|dinner" value="${esc(stTime('dinner'))}" style="width:110px"></label></div>
+   <div class="muted" style="font-size:13px">Auto-fill uses these times. You can change any shift afterward.</div></div>
+   ${inClaude?'':`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Workplace connection</h2>${remote?`<div class="muted" style="font-size:13px">✓ Connected. Your schedule is saved in your Google Drive. Staff open this link once on their phone, then sign in with their code.</div><button class="pri" data-act="copylink">Copy staff link</button><button data-act="disconnect">Disconnect this device</button>`:`<div class="muted" style="font-size:13px">Demo mode: sample data saved only on this device. Connect a Google Apps Script to share the schedule with your team.</div><button class="pri" data-act="connect">Connect your workplace</button>`}</div>`}
+   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Privacy and terms</h2>
+   <div class="muted" style="font-size:13px">Beekashift only stores each employee's first name and last initial, plus their work schedule details. Everyone can read these from the sign-in screen and the bottom of each page.</div>
+   <button data-act="legal" data-id="privacy">Privacy Policy</button><button data-act="legal" data-id="terms">Terms of Use</button></div>
+   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Feedback</h2><div class="muted" style="font-size:13px">Found a bug or have an idea? Everyone can reach this form from the bottom of each page.</div><a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-weight:600;padding:10px 0">Open the feedback form ↗</a></div></aside></div>`;
 }
 function staffView(){
   const ST={'Full-time':0,'Part-time':1,'Fill-in':2},k=staffSort.key;
-  const val=e=>k==='max'?e.max:k==='status'?(ST[e.status]??9):k==='na'?DAYS.reduce((n,_,d)=>n+naOf(e,d).length,0)*10+(DAYS.findIndex((_,d)=>naOf(e,d).length)):k==='code'?+e.code:(k==='role'?rolesTxt(e):String(e[k]||'')).toLowerCase();
+  const val=e=>k==='max'?e.max+(+e.min||0)/100:k==='status'?(ST[e.status]??9):k==='na'?DAYS.reduce((n,_,d)=>n+naOf(e,d).length,0)*10+(DAYS.findIndex((_,d)=>naOf(e,d).length)):k==='code'?+e.code:(k==='role'?rolesTxt(e):String(e[k]||'')).toLowerCase();
   const st=k?[...S.emps].sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:a.name.localeCompare(b.name))*(x===y?1:staffSort.dir)}):S.emps;
-  return `<div class="head"><div><div class="sub">${st.length} people · managers hand out codes${k?` · <button class="ghost" data-sort="" style="min-height:32px;padding:0 6px;font-size:14px;color:var(--acc)">Back to schedule order</button>`:''}</div><h1>Staff</h1></div>
-  <div class="row"><button data-act="codes">${showCodes?'Hide codes':'Show codes'}</button><button class="pri" data-act="newemp">+ Add employee</button></div></div>
+  return `<div class="head"><div><div class="sub">${st.length} people · click a column to sort${k?` · <button class="ghost" data-sort="" style="min-height:32px;padding:0 6px;font-size:14px;color:var(--acc)">Back to schedule order</button>`:''}</div><h1>Staff</h1></div>
+  <div class="row"><button data-tab="settings">Job roles</button><button data-act="codes">${showCodes?'Hide codes':'Show codes'}</button><button class="pri" data-act="newemp">+ Add employee</button></div></div>
   <div class="card scroll" style="padding:0"><table class="stack" style="min-width:0">
-  <thead><tr>${[['name','Name',22],['role','Roles',13],['status','Status',13],['max','Max shifts',12],['na',"Can't work",18],['code','Code',10]].map(([k,l,w])=>{const on=staffSort.key===k,sortable=k!=='code'||showCodes;return `<th scope="col" style="width:${w}%" ${on?`aria-sort="${staffSort.dir>0?'ascending':'descending'}"`:''}>${sortable?`<button class="sorth${on?' on':''}" data-sort="${k}">${l}<span aria-hidden="true">${on?(staffSort.dir>0?' ▲':' ▼'):' ↕'}</span></button>`:l}</th>`}).join('')}<th scope="col" style="width:12%"><span class="muted">Edit</span></th></tr></thead>
-  <tbody>${st.map(e=>`<tr><th scope="row" style="font-size:14px">${esc(e.name)}${S.pickup.includes(e.id)?` <span class="pendc">Pickup list</span>`:''}</th><td>${esc(rolesTxt(e))}</td><td>${esc(e.status)}</td><td>${e.max}</td><td>${DAYS.map((l,d)=>naOf(e,d).length?l.split(' ')[0]+(naOf(e,d).length===1?' '+naOf(e,d)[0]:''):'').filter(Boolean).join(', ')}${(()=>{const s=DAYS.map((l,d)=>prefOf(e,d).length?l.split(' ')[0]+(prefOf(e,d).length===1?' '+prefOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px;color:var(--acc)">Prefers ${s}</div>`:''})()}${(()=>{const s=DAYS.map((l,d)=>mustOf(e,d).length?l.split(' ')[0]+(mustOf(e,d).length===1?' '+mustOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px;color:var(--warn);font-weight:600">Must work ${s}</div>`:''})()}</td><td style="font-variant-numeric:tabular-nums">${showCodes?esc(e.code):'••••'}</td><td><button data-act="editemp" data-id="${e.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`;
+  <thead><tr>${[['name','Name',22],['role','Roles',13],['status','Status',13],['max','Shifts / week',12],['na',"Availability",18],['code','Code',10]].map(([k,l,w])=>{const on=staffSort.key===k,sortable=k!=='code'||showCodes;return `<th scope="col" style="width:${w}%" ${on?`aria-sort="${staffSort.dir>0?'ascending':'descending'}"`:''}>${sortable?`<button class="sorth${on?' on':''}" data-sort="${k}">${l}<span aria-hidden="true">${on?(staffSort.dir>0?' ▲':' ▼'):' ↕'}</span></button>`:l}</th>`}).join('')}<th scope="col" style="width:12%"><span class="muted">Edit</span></th></tr></thead>
+  <tbody>${st.map(e=>`<tr><th scope="row" style="font-size:14px">${esc(e.name)}${S.pickup.includes(e.id)?` <span class="pendc">Pickup list</span>`:''}</th><td>${esc(rolesTxt(e))}</td><td>${esc(e.status)}</td><td>${+e.min?`${e.min}–${e.max}`:`Up to ${e.max}`}</td><td>${(()=>{const s=DAYS.map((l,d)=>naOf(e,d).length?l.split(' ')[0]+(naOf(e,d).length===1?' '+naOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px">Can't work ${s}</div>`:''})()}${(()=>{const s=DAYS.map((l,d)=>prefOf(e,d).length?l.split(' ')[0]+(prefOf(e,d).length===1?' '+prefOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px;color:var(--acc)">Prefers ${s}</div>`:''})()}${(()=>{const s=DAYS.map((l,d)=>mustOf(e,d).length?l.split(' ')[0]+(mustOf(e,d).length===1?' '+mustOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px;color:var(--warn);font-weight:600">Must work ${s}</div>`:''})()}${!DAYS.some((_,d)=>naOf(e,d).length||prefOf(e,d).length||mustOf(e,d).length)?'<span class="muted" style="font-size:12px">Any time</span>':''}</td><td style="font-variant-numeric:tabular-nums">${showCodes?esc(e.code):'••••'}</td><td><button data-act="editemp" data-id="${e.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ---------- employee ---------- */
 function empApp(){
   const me=emp(who);
   if(!['me','open','off'].includes(tab))tab='me';
-  const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&canWork(me,o.p)&&!closedOn(o.date)&&!naHits(me,o.day,o.t)&&!offHits(offOfDate(who,o.date),o.t)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
+  const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
   const body=tab==='me'?myWeek(me):tab==='open'?openView(me,opens):offView(me);
-  return topBar([['me','My shifts'],['open','Open shifts',opens.length],['off','Time off']])+`<main style="max-width:720px">${body}</main>`;
+  return topBar([['me','My shifts'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off']])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
 }
 function myWeek(me){
   const draft=me.mgr,src=draft?S.shifts:S.posted,unposted=!S.postedAt||S.dirty;
@@ -581,22 +759,22 @@ function myWeek(me){
   ${draft&&unposted?`<div class="notice">You're seeing the schedule as you've built it so far. Staff can't see ${S.postedAt?'your latest changes':'it'} until you post it.${narrow.matches?'':` <button class="ghost" data-act="post" style="min-height:32px;padding:0 4px;color:inherit;text-decoration:underline">Post schedule now</button>`}</div>`:''}
   ${!draft&&!S.postedAt?`<div class="notice">Your manager hasn't posted this week's schedule yet. Your shifts will show up here once they do.</div>`:''}
   <div class="card" style="padding:4px 16px"><div class="list">${mine.map(({d,list,o})=>`<div><span><b>${DLONG[d]}</b>${isClosed(d)?'<br><span class="muted" style="font-size:13px">Closed</span>':''}${o?`<br><span class="${o.status==='approved'?'offc':'pendc'}">${o.status==='approved'?'OFF':'Off requested'}${offAll(o)?'':' · '+offWhen(o)}</span>`:''}</span>
-   <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${list.map((x,i)=>{const g=giving.find(o=>o.date===DATES[d]&&o.t===x.t&&o.p===x.p);return `<span class="row" style="justify-content:flex-end"><span class="chip p-${esc(x.p)}">${esc(x.t)} <small>${esc(x.p)}</small></span>${g?`<span class="pendc">${g.status==='claimed'?'Claimed · waiting':'Up for grabs'}</span>`:isPosted(d,x)?`<button data-act="give" data-day="${d}" data-t="${esc(x.t)}" data-p="${esc(x.p)}">Give away</button>`:'<span class="pendc">Not posted</span>'}</span>`}).join('')||(isClosed(d)||o?'':'<span class="muted">—</span>')}</span></div>`).join('')}</div></div>
+   <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${list.map((x,i)=>{const g=giving.find(o=>o.date===DATES[d]&&o.t===x.t&&o.p===x.p);return `<span class="row" style="justify-content:flex-end"><span class="chip ${pcls(x.p)}">${esc(x.t)} <small>${esc(posName(x.p).toUpperCase())}</small></span>${g?`<span class="pendc">${g.status==='claimed'?'Someone asked for it':'Posted for coworkers'}</span>`:isPosted(d,x)?`<button data-act="give" data-day="${d}" data-t="${esc(x.t)}" data-p="${esc(x.p)}">Give away</button>`:'<span class="pendc">Not posted</span>'}</span>`}).join('')||(isClosed(d)||o?'':'<span class="muted">—</span>')}</span></div>`).join('')}</div></div>
 `;
 }
 function openView(me,opens){
   const mineClaimed=S.open.filter(o=>o.claim===who&&o.status==='claimed');
-  return `<div><div class="sub">Shifts that need someone</div><h1 style="font-size:30px">Open shifts</h1></div>
-  ${opens.map(o=>{const over=count(wkPosted(o.wk),who)+1>me.max;return `<div class="warnbox req"><b style="color:var(--warn)">${dLong(o.date)} · ${esc(o.t)} ${esc(o.p.toLowerCase())}</b><span style="font-size:14px">${o.from?`${esc(emp(o.from)?.name)} is giving this away.`:'Posted by a manager.'} A manager approves before it's yours.</span>${over?`<span class="warnl">This would put you over your ${me.max}-shift limit.</span>`:''}
-   <div class="row"><button class="warnb" data-act="take" data-id="${o.id}">Take it</button></div></div>`}).join('')||'<div class="card">No open shifts right now.</div>'}
-  ${mineClaimed.length?`<div class="card"><b>Waiting on a manager</b><div class="list">${mineClaimed.map(o=>`<div><span>${dLabel(o.date)} · ${esc(o.t)} ${esc(o.p.toLowerCase())}</span><span class="pendc">Pending</span></div>`).join('')}</div></div>`:''}`;
+  return `<div><div class="sub">Shifts that need someone. Ask for one, and a manager decides.</div><h1 style="font-size:30px">Open shifts</h1></div>
+  ${opens.map(o=>{const notes=[];if(count(wkPosted(o.wk),who)+1>me.max)notes.push(`over your ${me.max}-shift limit`);if(!canWork(me,o.p))notes.push(`not one of your usual roles`);if(naHits(me,o.day,o.t))notes.push(`on a day or shift you can't usually work`);if(offHits(offOfDate(who,o.date),o.t))notes.push(`during time off you asked for`);const no=(o.denied||[]).includes(who);return `<div class="${no?'card':'warnbox'} req"><b style="${no?'':'color:var(--warn)'}">${dLong(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}</b><span style="font-size:14px">${o.from?`${esc(emp(o.from)?.name)} is giving this away.`:'Posted by a manager.'} A manager approves it before it's yours.</span>${notes.length?`<span class="muted" style="font-size:13px">Your manager will see this is ${notes.join(', ')}.</span>`:''}
+   <div class="row">${(o.denied||[]).includes(who)?'<span class="muted" style="font-size:14px">Your manager said no to your request for this shift.</span>':`<button class="warnb" data-act="take" data-id="${o.id}">Ask for this shift</button>`}</div></div>`}).join('')||'<div class="card">No open shifts right now.</div>'}
+  ${mineClaimed.length?`<div class="card"><b>Waiting on a manager</b><div class="list">${mineClaimed.map(o=>`<div><span>${dLabel(o.date)} · ${esc(o.t)} ${esc(pn(o.p))}</span><span class="pendc">Pending</span></div>`).join('')}</div></div>`:''}`;
 }
 function offView(me){
   const mine=S.off.filter(o=>o.emp===who).sort((a,b)=>String(b.date).localeCompare(String(a.date)));
   return `<div><div class="sub">Requests go to your manager</div><h1 style="font-size:30px">Time off</h1></div>
-  <form id="offf" class="card" style="display:flex;flex-direction:column;gap:12px"><label>Day<input type="date" id="offdate" min="${todayIso()}" value="${todayIso()}"></label>
+  <form id="offf" class="card" style="display:flex;flex-direction:column;gap:12px"><label>Date<input type="date" id="offdate" min="${todayIso()}" value="${todayIso()}"></label>
   <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px">Which shifts?</legend><div class="row" style="gap:20px"><label class="chk"><input type="checkbox" id="offlunch" checked> Lunch</label><label class="chk"><input type="checkbox" id="offdinner" checked> Dinner</label></div></fieldset>
-  <label>Note (optional)<input id="offnote" placeholder="Reason for your manager"></label><button class="pri">Send request</button></form>
+  <button class="pri">Send request</button></form>
   <div class="card"><b>My requests</b><div class="list">${mine.map(o=>`<div><span>${dLong(o.date)} · ${offWhen(o)}</span><span class="${o.status==='approved'?'ok':o.status==='pending'?'pendc':'muted'}" style="font-size:13px">${o.status==='approved'?'Approved':o.status==='pending'?'Pending':'Denied'}</span></div>`).join('')||'<div class="muted">None yet</div>'}</div></div>`;
 }
 
@@ -608,76 +786,96 @@ function modalView(){
     const w=[];
     if(modal.list.some(x=>naHits(e,d,x.t)))w.push(`${esc(e.name)} can't work ${DAYS[d].split(' ')[0]}${naOf(e,d).length===2?'s':' '+naOf(e,d)[0]+'s'}.`);
     if(o&&modal.list.some(x=>offHits(o,x.t)))w.push(o.status==='approved'?`${esc(e.name)} has ${offAll(o)?'this day':offWhen(o)} off approved.`:`${esc(e.name)} asked for ${offAll(o)?'this day':offWhen(o)} off.`);
-    const odd=[...new Set(modal.list.map(x=>x.p).filter(x=>!canWork(e,x)))];if(odd.length)w.push(`${esc(e.name)} isn't set up for ${odd.join(' or ')}. Add the role on the Staff tab if that's okay.`);
+    const odd=[...new Set(modal.list.map(x=>x.p).filter(x=>!canWork(e,x)))];if(odd.length)w.push(`${esc(e.name)} doesn't have the ${odd.map(x=>esc(posName(x))).join(' or ')} role. You can add it on the Staff tab.`);
     if(total>e.max)w.push(`That's ${total} shifts, over their limit of ${e.max}.`);
     return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Edit shifts"><div><h2 style="font-size:22px">${esc(e.name)}</h2><div class="sub">${DLONG[d]} · ${esc(rolesTxt(e))}</div></div>
-    <div>${modal.list.map((x,i)=>`<div class="row" style="justify-content:space-between;margin-bottom:6px"><span class="chip p-${esc(x.p)}">${esc(x.t)} <small>${esc(x.p)}</small></span><button data-act="rmshift" data-i="${i}">Remove</button></div>`).join('')||'<div class="muted">No shifts this day.</div>'}</div>
-    <form id="adds" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end"><label>Start<input id="st" list="tl" value="${modal.list.length?'4:00':'4:30'}"><datalist id="tl">${TIMES.map(t=>`<option value="${t}">`).join('')}</datalist></label>
-    <label>Position<select id="sp">${(()=>{const mine=POS.filter(p=>canWork(e,p)),rest=POS.filter(p=>!mine.includes(p));return (mine.length?`<optgroup label="${esc(e.name)}'s roles">${mine.map((p,i)=>`<option ${i===0?'selected':''}>${p}</option>`).join('')}</optgroup>`:'')+`<optgroup label="Other">${rest.map(p=>`<option>${p}</option>`).join('')}</optgroup>`})()}</select></label><button style="grid-column:1/-1">+ Add shift</button></form>
+    <div>${modal.list.length?`<div style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:6px">Shifts this day · change the start time or role here</div>`:''}${modal.list.map((x,i)=>`<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr) auto;gap:8px;align-items:center;margin-bottom:8px;border-left:4px solid;padding-left:8px" class="${pcls(x.p)}"><input data-et="${i}" value="${esc(x.t)}" list="tl" aria-label="Start time for shift ${i+1}"><select data-ep="${i}" aria-label="Role for shift ${i+1}">${posOpts(e,x.p)}</select><button data-act="rmshift" data-i="${i}">Remove</button></div>`).join('')||'<div class="muted">No shifts this day.</div>'}</div>
+    <form id="adds" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;align-items:end"><label>Start time<input id="st" list="tl" value="${modal.list.length?'4:00':'4:30'}"><datalist id="tl">${TIMES.map(t=>`<option value="${t}">`).join('')}</datalist></label>
+    <label>Role<select id="sp">${posOpts(e,null)}</select></label><button style="grid-column:1/-1">+ Add shift</button></form>
     ${w.map(x=>`<div class="warnl">⚠ ${x}</div>`).join('')}
     <div class="row" style="justify-content:flex-end"><button data-act="close">Cancel</button><button class="pri" data-act="savecell">Save</button></div></div></div>`;
   }
   if(modal.type==='emp'){
     const e=modal.e;
-    return `<div class="overlay" data-act="close"><form id="empf" class="modal" role="dialog" aria-modal="true" aria-label="Employee"><h2 style="font-size:22px">${modal.isNew?'Add employee':'Edit '+esc(e.name)}</h2>
+    return `<div class="overlay" data-act="close"><form id="empf" class="modal" role="dialog" aria-modal="true" aria-label="Employee" style="width:min(560px,100%)"><h2 style="font-size:22px">${modal.isNew?'Add employee':'Edit '+esc(e.name)}</h2>
     <label>Name<input id="en" value="${esc(e.name)}" required></label>
-    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px">Roles (pick all that apply)</legend><div class="row">${ROLES.map(r=>`<label class="chk"><input type="checkbox" name="er" value="${r}" ${rolesOf(e).includes(r)?'checked':''}>${r}</label>`).join('')}</div></fieldset>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px">Job roles (pick all that apply)</legend>${AREAS.map(([a,al])=>{const js=S.jobs.filter(j=>j.area===a);return js.length?`<div style="font-size:12px;color:var(--mut);margin-top:4px">${al}</div><div class="row" style="gap:6px 16px">${js.map(j=>`<label class="chk"><input type="checkbox" name="er" value="${j.k}" ${(e.roles||[]).includes(j.k)?'checked':''}>${esc(j.name)}</label>`).join('')}</div>`:''}).join('')}<div class="muted" style="font-size:12px;margin-top:4px">Add or rename roles on the Settings tab.</div></fieldset>
     <div class="row">
-    <label style="flex:1">Status<select id="es">${['Full-time','Part-time','Fill-in'].map(r=>`<option ${r===e.status?'selected':''}>${r}</option>`).join('')}</select></label></div>
-    <label>Max shifts per week<input id="em" type="number" min="0" max="14" value="${e.max}"></label>
-    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px">Can't work</legend><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:8px">${DAYS.map((l,d)=>{const v=naTxt(e,d);return `<label style="font-size:13px">${l.split(' ')[0]}<select name="na" data-d="${d}" style="min-height:40px;font-size:15px">${[['','Available'],['lunch','No lunch'],['dinner','No dinner'],['all day','All day']].map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></label>`}).join('')}</div></fieldset>
-    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px">Must work <span style="font-weight:400">(auto-fill always schedules these first)</span></legend><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 8px">${DAYS.map((l,d)=>`<div style="background:var(--warnBg);border-radius:10px;padding:6px 10px"><div style="font-size:13px;font-weight:600;color:var(--mut)">${l.split(' ')[0]}</div><div class="row" style="gap:12px">${PER.map(([p,pl])=>`<label class="chk" style="font-size:14px"><input type="checkbox" name="must" data-d="${d}" value="${p}" ${musts(e,d,p)?'checked':''}>${pl}</label>`).join('')}</div></div>`).join('')}</div></fieldset>
-    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px">Preferred shifts <span style="font-weight:400">(auto-fill gives these first)</span></legend><div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px 8px">${DAYS.map((l,d)=>`<div style="background:var(--soft);border-radius:10px;padding:6px 10px"><div style="font-size:13px;font-weight:600;color:var(--mut)">${l.split(' ')[0]}</div><div class="row" style="gap:12px">${PER.map(([p,pl])=>`<label class="chk" style="font-size:14px"><input type="checkbox" name="pref" data-d="${d}" value="${p}" ${prefers(e,d,p)?'checked':''}>${pl}</label>`).join('')}</div></div>`).join('')}</div></fieldset>
+    <label style="flex:1">Employment<select id="es">${['Full-time','Part-time','Fill-in'].map(r=>`<option ${r===e.status?'selected':''}>${r}</option>`).join('')}</select></label></div>
+    <div class="row"><label style="flex:1">Min shifts per week<input id="emin" type="number" min="0" max="14" value="${+e.min||0}"></label><label style="flex:1">Max shifts per week<input id="em" type="number" min="0" max="14" value="${e.max}"></label></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:2px">Availability</legend><div class="muted" style="font-size:12px;margin-bottom:6px">Auto-fill schedules must-work shifts first, then preferred ones, and never on shifts they can't work.</div>
+    <div class="scroll"><table class="avt"><thead><tr><th scope="col">Day</th><th scope="col">Can't work</th><th scope="col">Must work</th><th scope="col">Prefers</th></tr></thead><tbody>${DAYS.map((l,d)=>{const v=naTxt(e,d),dn=l.split(' ')[0];return `<tr><th scope="row">${dn}</th><td><select name="na" data-d="${d}" aria-label="${dn}: can't work">${[['','Available'],['lunch','No lunch'],['dinner','No dinner'],['all day','All day']].map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></td>${[['must',musts],['pref',prefers]].map(([nm,f])=>`<td><div class="row" style="gap:4px 10px">${PER.map(([p,pl])=>`<label class="chk" style="font-size:13px"><input type="checkbox" name="${nm}" data-d="${d}" value="${p}" ${f(e,d,p)?'checked':''} aria-label="${dn} ${pl}: ${nm==='must'?'must work':'prefers'}">${pl}</label>`).join('')}</div></td>`).join('')}</tr>`}).join('')}</tbody></table></div></fieldset>
     <div class="row" style="justify-content:space-between;background:var(--soft);border-radius:10px;padding:10px 12px"><span>Sign-in code <b style="font-variant-numeric:tabular-nums;font-size:18px;margin-left:6px">${esc(e.code)}</b></span><button type="button" data-act="newcode">New code</button></div>
-    <label class="chk"><input type="checkbox" id="epick" ${(modal.pick??S.pickup.includes(e.id))?'checked':''}> On the pickup list (wants extra shifts)</label>
-    <label class="chk"><input type="checkbox" id="emgr" ${e.mgr?'checked':''}> Manager (can edit the schedule)</label>
+    <label class="chk"><input type="checkbox" id="epick" ${(modal.pick??S.pickup.includes(e.id))?'checked':''}> On the pickup list (wants extra shifts; auto-fill uses them last)</label>
+    <label class="chk"><input type="checkbox" id="emgr" ${e.mgr?'checked':''}> Manager access (builds the schedule and approves requests)</label>
     <div class="row" style="justify-content:space-between">${modal.isNew||e.id===who?'<span></span>':`<button type="button" data-act="delemp" style="color:var(--warn)">Remove</button>`}<span class="row"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></span></div></form></div>`;
   }
   if(modal.type==='auto'){
     const P=modal.plan,n=P.filter(x=>x.on).length;
     const byDay=DAYS.map((_,d)=>P.map((x,i)=>({...x,i})).filter(x=>x.d===d).sort((a,b)=>(a.pl===b.pl?0:a.pl==='Lunch'?-1:1)||(b.bar-a.bar))).map((l,d)=>({d,l})).filter(x=>x.l.length);
-    return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Auto-fill preview" style="width:min(620px,100%)"><div><h2 style="font-size:22px">Auto-fill preview</h2><div class="sub">Based on the Staffing tab, reservations, time off, can't-work days and shift limits. Must-work shifts go first (people who do more than one job take the spot others can't fill), then bar shifts. For each other spot: preferred shifts first, then full-time, part-time, fill-ins, and the pickup list last. Nothing changes until you add them.</div></div>
-    ${P.length?byDay.map(({d,l})=>`<div><div style="font-weight:700;margin-bottom:4px">${DLONG[d]}</div>${l.map(x=>`<label class="chk" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span class="row" style="gap:8px"><input type="checkbox" data-ap="${x.i}" ${x.on?'checked':''}><b>${esc(emp(x.id)?.name)}</b> <span class="muted">${esc(x.pl)} · ${esc(x.t)} ${esc(x.p.toLowerCase())}</span></span><span>${x.mw?'<span class="pendc" style="background:var(--warnBg);color:var(--warn)">Must work</span> ':''}${x.over?'<span class="pendc" style="background:var(--warnBg);color:var(--warn)">Over limit</span> ':''}${x.pf?'<span class="pendc" style="background:var(--accBg);color:var(--acc)">Preferred</span> ':''}${x.dbl?'<span class="pendc">Double</span> ':''}${x.pk?'<span class="pendc">Pickup list</span>':x.fi?'<span class="pendc">Fill-in</span>':''}</span></label>`).join('')}</div>`).join(''):'<div class="card ok">Every open spot is already filled.</div>'}
-    ${modal.miss.length?`<div class="warnbox"><b style="color:var(--warn)">Couldn't fill</b><div style="font-size:14px;margin-top:4px">${modal.miss.map(m=>m.must?`${DAYS[m.d]} ${m.pl.toLowerCase()}: ${esc(m.name)} must work but ${m.why}`:`${DAYS[m.d]} ${m.pl.toLowerCase()}: ${m.n} ${nm(m.g,m.n)}`).join('<br>')}</div><div class="muted" style="font-size:13px;margin-top:6px">Nobody left who has the role, is free, and is under their shift limit.</div></div>`:''}
+    return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Auto-fill preview" style="width:min(620px,100%)"><div><h2 style="font-size:22px">Auto-fill preview</h2><div class="sub">Fills spots from the Staffing needs tab, skipping time off, can't-work shifts and anyone at their limit. Order: must-work shifts, then bar, then preferred shifts, people under their minimum, full-time, part-time, fill-in, and the pickup list last. Uncheck any you don't want. Nothing changes until you add them.</div></div>
+    ${P.length?byDay.map(({d,l})=>`<div><div style="font-weight:700;margin-bottom:4px">${DLONG[d]}</div>${l.map(x=>`<label class="chk" style="justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--line)"><span class="row" style="gap:8px"><input type="checkbox" data-ap="${x.i}" ${x.on?'checked':''}><b>${esc(emp(x.id)?.name)}</b> <span class="muted">${esc(x.pl)} · ${esc(x.t)} ${esc(pn(x.p))}</span></span><span>${x.mw?'<span class="pendc" style="background:var(--warnBg);color:var(--warn)">Must work</span> ':''}${x.over?'<span class="pendc" style="background:var(--warnBg);color:var(--warn)">Over limit</span> ':''}${x.pf?'<span class="pendc" style="background:var(--accBg);color:var(--acc)">Preferred</span> ':''}${x.dbl?'<span class="pendc">Double</span> ':''}${x.pk?'<span class="pendc">Pickup list</span>':x.fi?'<span class="pendc">Fill-in</span>':''}</span></label>`).join('')}</div>`).join(''):modal.miss.length?'<div class="card">No one is free for the spots below.</div>':'<div class="card ok">Every open spot is already filled.</div>'}
+    ${(()=>{const u=S.emps.filter(e=>(+e.min||0)>0).map(e=>({e,n:count(S.shifts,e.id)+P.filter(x=>x.on&&x.id===e.id).length})).filter(x=>x.n<x.e.min);return u.length?`<div class="warnbox"><b style="color:var(--warn)">Still under their minimum</b><div style="font-size:14px;margin-top:4px">${u.map(x=>`${esc(x.e.name)}: ${x.n} of ${x.e.min}`).join('<br>')}</div><div class="muted" style="font-size:13px;margin-top:6px">Auto-fill only adds shifts that are needed. Raise needs on the Staffing needs tab or add shifts by hand.</div></div>`:''})()}
+    ${modal.miss.length?`<div class="warnbox"><b style="color:var(--warn)">Couldn't fill</b><div style="font-size:14px;margin-top:4px">${modal.miss.map(m=>m.must?`${DAYS[m.d]} ${m.pl.toLowerCase()}: ${esc(m.name)} must work but ${m.why}`:`${DAYS[m.d]} ${m.pl.toLowerCase()}: ${m.n} ${nm(m.g,m.n)}`).join('<br>')}</div><div class="muted" style="font-size:13px;margin-top:6px">Nobody left who has the role, is free then and is under their shift limit.</div></div>`:''}
     <div class="row" style="justify-content:flex-end"><button data-act="close">Cancel</button>${P.length?`<button class="pri" data-act="applyauto" ${n?'':'disabled'}>Add ${n} shift${n===1?'':'s'}</button>`:''}</div></div></div>`;
   }
+  if(modal.type==='legal'){const L=LEGAL[modal.doc];if(!L)return '';
+    return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-labelledby="legalh" style="width:min(680px,100%)"><div class="row" style="justify-content:space-between;align-items:flex-start;flex-wrap:nowrap"><h2 id="legalh" style="font-size:24px">${L.title}</h2><button data-act="close" aria-label="Close">Close</button></div><div class="legal">${L.html}</div><div class="row" style="justify-content:flex-end"><button class="pri" data-act="close">Done</button></div></div></div>`}
+  if(modal.type==='print'){const hasPosted=!!S.postedAt&&Object.keys(S.posted||{}).length;
+    return `<div class="overlay" data-act="close"><form id="printf" class="modal" role="dialog" aria-modal="true" aria-label="Print schedule"><div><h2 style="font-size:22px">Print the week of ${wkLabel()}</h2><div class="sub">Prints sideways (landscape) so all 7 days fit.</div></div>
+    <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px">Which version?</legend>
+    <label class="chk"><input type="radio" name="pv" value="posted" ${hasPosted&&!S.dirty?'checked':''} ${hasPosted?'':'disabled'}> Posted schedule${hasPosted?'':' (not posted yet)'}</label>
+    <label class="chk" style="margin-top:6px"><input type="radio" name="pv" value="draft" ${hasPosted&&!S.dirty?'':'checked'}> Current draft${S.dirty&&hasPosted?' (has unposted changes)':''}</label></fieldset>
+    <label class="chk"><input type="checkbox" id="pall"> Include people with no shifts this week</label>
+    <div class="row" style="justify-content:flex-end"><button type="button" data-act="close">Cancel</button>${dl||!inClaude?'<button type="button" data-act="printdl">Download to print</button>':''}<button class="pri">Print</button></div>
+    ${dl||!inClaude?'<div class="muted" style="font-size:13px">If nothing happens when you press Print, use Download to print and open the file.</div>':''}</form></div>`}
+  if(modal.type==='connect'){
+    return `<div class="overlay" data-act="close"><form id="connf" class="modal" role="dialog" aria-modal="true" aria-label="Connect your workplace"><div><h2 style="font-size:22px">Connect your workplace</h2><div class="sub">Staff: open the link your manager sent you instead. Managers: paste the Web app URL from your Google Apps Script deployment, or a staff link.</div></div>
+    <label>Web app URL or staff link<input id="connurl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" required></label>
+    ${modal.err?`<div class="warnl">${esc(modal.err)}</div>`:''}
+    <div class="row" style="justify-content:flex-end"><button type="button" data-act="close">Cancel</button><button class="pri" ${modal.busy?'disabled':''}>${modal.busy?'Checking…':'Connect'}</button></div></form></div>`}
+  if(modal.type==='setup'){
+    return `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Set up your workplace"><div><h2 style="font-size:22px">Set up your workplace</h2><div class="sub">Your Google script works, but it doesn't have any data yet. Choose how to start.</div></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Upload a backup file</b><div class="muted" style="font-size:13px">Use a file from Backups › Download backup file in the Claude version, or from another device.</div><label>Backup file<input type="file" id="setupf" accept=".json,application/json,text/plain"></label></div>
+    <div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Start with sample data</b><div class="muted" style="font-size:13px">Sample staff to replace with your own. Sign in with 1111 to start, then change that code on the Staff tab.</div><button data-act="setupdemo">Start with sample data</button></div>
+    ${modal.err?`<div class="warnl">${esc(modal.err)}</div>`:''}
+    <div class="row" style="justify-content:flex-end"><button data-act="setupcancel">Cancel</button></div></div></div>`}
   if(modal.type==='confirm'){
     return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(modal.title)}"><h2 style="font-size:22px">${esc(modal.title)}</h2><div style="font-size:15px">${esc(modal.body)}</div>
     <div class="row" style="justify-content:flex-end"><button data-act="close">Cancel</button><button class="warnb" data-act="${modal.act}">${esc(modal.btn)}</button></div></div></div>`;
   }
   if(modal.type==='res'){
     const r=S.res.find(x=>x.id===modal.id);if(!r)return '';
-    return `<div class="overlay" data-act="close"><form id="resf" class="modal" role="dialog" aria-modal="true" aria-label="Reservation details"><div><h2 style="font-size:22px">${esc(r.name)}</h2><div class="sub">${dLong(r.date)} · ${esc(r.time)} · party of ${r.size}${r.size>=S.rules.big?' · large party':''}</div></div>
-    ${r.phone?`<div class="row" style="justify-content:space-between;background:var(--soft);border-radius:10px;padding:10px 12px"><span>Contact <b style="font-size:17px;margin-left:6px">${esc(r.phone)}</b></span><a href="tel:${esc(r.phone.replace(/[^0-9+]/g,''))}" style="font-weight:600;padding:10px 0">Call</a></div>`:''}
-    <div class="row"><label style="flex:2">Name<input id="rfname" value="${esc(r.name)}"></label><label style="flex:1">Guests<input id="rfsize" type="number" min="1" max="200" value="${r.size}"></label></div>
-    <div class="row"><label style="flex:2">Day<input type="date" id="rfdate" value="${esc(r.date)}"></label><label style="flex:1">Time<input id="rftime" value="${esc(r.time)}"></label></div>
-    <label>Contact phone<input id="rfphone" type="tel" value="${esc(r.phone||'')}" placeholder="Contact number"></label>
-    <label>Notes<textarea id="rfnote" rows="4" placeholder="Birthday, high chair, allergy, seating request…">${esc(r.note||'')}</textarea></label>
+    return `<div class="overlay" data-act="close"><form id="resf" class="modal" role="dialog" aria-modal="true" aria-label="Change reservation"><div><h2 style="font-size:22px">Reservation</h2><div class="sub">${dLong(r.date)} · ${esc(r.time)} · party of ${r.size}${r.size>=S.rules.big?' · large party':''}</div></div>
+    <div class="row"><label style="flex:2">Day<input type="date" id="rfdate" value="${esc(r.date)}"></label><label style="flex:1">Time<input id="rftime" value="${esc(r.time)}"></label><label style="flex:1">Guests<input id="rfsize" type="number" min="1" max="200" value="${r.size}"></label></div>
     <div class="row" style="justify-content:space-between"><button type="button" data-act="delres" data-id="${r.id}" style="color:var(--warn)">Remove</button><span class="row"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></span></div></form></div>`;
   }
-  if(modal.type==='table'){
-    const t=modal.t,secs=[...new Set(S.tables.map(x=>x.sec))];
-    return `<div class="overlay" data-act="close"><form id="tablef" class="modal" role="dialog" aria-modal="true" aria-label="Edit table"><h2 style="font-size:22px">Table ${esc(t.id)}</h2>
-    <div class="row"><label style="flex:1">Table #<input id="tfid" value="${esc(t.id)}" required></label><label style="flex:1">Seats<input id="tfseats" type="number" min="1" max="40" value="${t.seats}"></label></div>
-    <label>Room<select id="tfroom">${secs.map(s=>`<option ${s===t.sec?'selected':''}>${esc(s)}</option>`).join('')}<option value="__new">New room…</option></select></label>
-    <label id="tfnewl" hidden>New room name<input id="tfnew" placeholder="e.g. Private room"></label>
-    <div class="row" style="justify-content:space-between"><button type="button" data-act="deltable" data-id="${esc(t.id)}" style="color:var(--warn)">Remove table</button><span class="row"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></span></div></form></div>`;
-  }
   return '';
+}
+function posOpts(e,cur){const mine=POS.filter(p=>canWork(e,p)),o=p=>`<option value="${esc(p)}" ${p===cur?'selected':''}>${esc(posName(p))}</option>`;let h=mine.length?`<optgroup label="${esc(e.name)}'s roles">${mine.map(o).join('')}</optgroup>`:'';for(const [a,al] of AREAS){const r=GRP.filter(g=>g.area===a).flatMap(g=>g.pos).filter(p=>!mine.includes(p));if(r.length)h+=`<optgroup label="Other · ${al}">${r.map(o).join('')}</optgroup>`}if(cur&&!POS.includes(cur))h+=`<option value="${esc(cur)}" selected>${esc(posName(cur))} (removed role)</option>`;return h}
+function printDoc(useDraft,everyone){
+  const src=useDraft?S.shifts:S.posted;
+  const css=`@page{size:landscape;margin:10mm}body{font:12px/1.35 Arial,Helvetica,sans-serif;color:#000;margin:0}h1{font-size:20px;margin:0 0 2px}.m{color:#444;font-size:11px;margin:0 0 8px}table{width:100%;border-collapse:collapse;table-layout:fixed}th,td{border:1px solid #888;padding:4px 5px;vertical-align:top;text-align:left}thead th{background:#eee;font-size:11px}tbody th{font-size:12px;width:13%}td.c{background:#e6e6e6;color:#555;text-align:center}.s{display:block;font-weight:bold}.r{font-weight:normal;font-size:10px;text-transform:uppercase;color:#333}.o{font-size:10px;border:1px solid #555;padding:0 3px}tr{page-break-inside:avoid}td.n{text-align:center;width:6%}`;
+  const people=S.emps.filter(e=>everyone||DAYS.some((_,d)=>sh(src,e.id,d).length));
+  const rows=people.map(e=>`<tr><th scope="row">${esc(e.name)}</th>${DAYS.map((_,d)=>{if(isClosed(d))return '<td class="c">Closed</td>';const o=offOf(e.id,d);return `<td>${sh(src,e.id,d).slice().sort((a,b)=>tmin(a.t)-tmin(b.t)).map(x=>`<span class="s">${esc(x.t)} <span class="r">${esc(posName(x.p))}</span></span>`).join('')}${o&&o.status==='approved'?`<span class="o">OFF${esc(offTag(o))}</span>`:''}</td>`}).join('')}<td class="n">${count(src,e.id)}</td></tr>`).join('');
+  const when=useDraft?'Draft · not posted yet':(S.postedAt?'Posted '+esc(S.postedAt):'');
+  const body=`<h1>Schedule · week of ${esc(wkLabel())}</h1><p class="m">${when}${when?' · ':''}Printed ${esc(new Date().toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}))}</p><table><thead><tr><th scope="col" style="width:14%">Name</th>${DAYS.map(l=>`<th scope="col">${esc(l)}</th>`).join('')}<th scope="col" style="width:6%">Shifts</th></tr></thead><tbody>${rows||'<tr><td colspan="9">No shifts this week.</td></tr>'}</tbody></table>`;
+  return {css,body};
 }
 function newCode(){let c;do{c=String(Math.floor(1000+Math.random()*9000))}while(S.emps.some(e=>e.code===c));return c}
 
 /* ---------- render + events ---------- */
 const app=document.getElementById('app');
 function render(){
+  if(S.open.some(o=>o.date&&o.date<todayIso())){S.open=S.open.filter(o=>!(o.date&&o.date<todayIso()));save()}
   const focusId=document.activeElement?.id;
   app.innerHTML=(who?(emp(who)?.mgr?mgrApp():empApp()):loginView())+modalView();
   if(focusId)document.getElementById(focusId)?.focus();
 }
 narrow.addEventListener('change',render);
 document.addEventListener('keydown',e=>{
-  if(!who&&/^[0-9]$/.test(e.key))key(e.key);
-  else if(!who&&e.key==='Backspace')key('b');
+  if(!who&&!modal&&/^[0-9]$/.test(e.key))key(e.key);
+  else if(!who&&!modal&&e.key==='Backspace')key('b');
   else if(modal&&e.key==='Escape'){modal=null;render()}
   else if(e.key==='Enter'&&e.target.dataset?.cell)e.target.click();
 });
@@ -693,83 +891,96 @@ app.addEventListener('click',ev=>{
   if(t.dataset.fday){floorDay=+t.dataset.fday;render();return}
   if(t.dataset.cell){const [e,d]=t.dataset.cell.split('|');modal={type:'cell',e,d:+d,list:JSON.parse(JSON.stringify(sh(S.shifts,e,+d)))};render();document.getElementById('st')?.focus();return}
   const A={
-    lock(){who=null;code='';modal=null;errMsg='';render()},
+    lock(){document.querySelector('.toast')?.remove();if(remote){signOutRemote();return}who=null;code='';modal=null;errMsg='';render()},
     close(){modal=null;render()},
-    reset(){modal={type:'confirm',title:'Reset to the demo data?',body:'This replaces your staff, schedule, tables and reservations with the starting data. A backup of what you have now is made first, so you can restore it from the Backups tab.',act:'doreset',btn:'Reset'};render()},
-    async doreset(){modal=null;await makeBackup('Automatic: before reset');S=seed();S=migrate(S);save();toast('Reset. Your old data is in Backups.');render()},
+    printopt(){modal={type:'print'};render()},
+    connect(){modal={type:'connect'};render();document.getElementById('connurl')?.focus()},
+    async copylink(){try{await navigator.clipboard.writeText(staffLink());toast('Staff link copied. Send it to your team.')}catch(e){modal={type:'confirm',title:'Staff link',body:staffLink(),act:'close',btn:'Done'};render()}},
+    disconnect(){modal={type:'confirm',title:'Disconnect this device?',body:'This device stops showing your workplace and goes back to the demo. Nothing is deleted from your Google Drive. You can reconnect with the staff link.',act:'dodisconnect',btn:'Disconnect'};render()},
+    dodisconnect(){signOutRemote();try{localStorage.removeItem(SKEY)}catch(e){}srv=null;remote=false;modal=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.emps)S=seed();S=migrate(S);toast('Disconnected');render()},
+    setupcancel(){modal=null;srv=null;remote=false;try{localStorage.removeItem(SKEY)}catch(e){}try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.emps)S=seed();S=migrate(S);render()},
+    async setupdemo(){await initWith(scrub(JSON.parse(JSON.stringify(migrate(seed())))))},
+    async printdl(){const f=document.getElementById('printf');const {css,body}=printDoc(f.querySelector('[name=pv]:checked')?.value!=='posted',f.pall.checked);const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Schedule ${esc(wkLabel())}</title><style>${css}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`;try{await saveFile(`beekashift-schedule-${S.wk}.html`,html,'text/html');toast('Saved. Open the file to print it.')}catch(e){toast(e?.code==='declined'?'Download canceled':"Couldn't save the file here.")}},
+    legal(){modal={type:'legal',doc:id};render();document.querySelector('.modal')?.scrollTo(0,0)},
     post(){if(!S.dirty&&S.postedAt)return;S.posted=JSON.parse(JSON.stringify(S.shifts));const n=new Date();S.postedAt=n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});S.dirty=false;save();toast('Schedule posted. Staff now see the new week.');render()},
     rmshift(){modal.list.splice(+t.dataset.i,1);render()},
     savecell(){const k=modal.e+'|'+modal.d;if(modal.list.length)S.shifts[k]=modal.list;else delete S.shifts[k];modal=null;touch();render()},
-    openshift(){const d=+t.dataset.day,pp=t.dataset.p||'dinner',g=grp(t.dataset.g||'SERVER'),tm=pp==='lunch'?'11:00':'4:30';S.open.push({id:uid(),date:DATES[d],wk:S.wk,day:d,t:tm,p:g.pos[0],from:null,claim:null,status:'open'});save();toast(`Open ${DAYS[d]} ${tm} ${g.pos[0].toLowerCase()} shift posted. Change the time by editing it later if needed.`);render()},
+    openshift(){const d=+t.dataset.day,pp=t.dataset.p||'dinner',g=grp(t.dataset.g||'SERVER'),tm=pp==='lunch'?'11:00':'4:30';S.open.push({id:uid(),date:DATES[d],wk:S.wk,day:d,t:tm,p:g.pos[0],from:null,claim:null,status:'open'});save();toast(`Posted an open ${DAYS[d]} ${tm} ${pn(g.pos[0])} shift. Every employee can see it.`);render()},
     async dostart(){const n=modal.n;modal=null;await makeBackup('Automatic: before changing the week start day');changeStart(n);toast(`Weeks now start on ${WDL[n]}`);render()},
     clearwk(){const n=Object.values(S.shifts).reduce((a,l)=>a+l.length,0);modal={type:'confirm',title:`Clear the week of ${wkLabel()}?`,body:`This removes all ${n} shift${n===1?'':'s'} from this week's schedule. A backup is made first, so you can restore it from the Backups tab. ${S.postedAt?'Staff keep seeing the last posted schedule until you post again.':''}`,act:'doclearwk',btn:'Clear week'};render()},
     async doclearwk(){modal=null;await makeBackup(`Automatic: before clearing the week of ${wkLabel()}`);for(const k of Object.keys(S.shifts))delete S.shifts[k];touch();toast('Week cleared. Restore it from Backups if you need it.');render()},
     copywk(){const prev=(S.weeks[addD(S.wk,-7)]||{}).shifts||{};let n=0;for(const [k,l] of Object.entries(prev)){const [e,d]=k.split('|');if(!emp(e))continue;const keep=l.filter(x=>!offHits(offOf(e,+d),x.t)&&!naHits(emp(e),+d,x.t));if(keep.length){S.shifts[k]=JSON.parse(JSON.stringify(keep));n+=keep.length}}touch();toast(`Copied ${n} shift${n===1?'':'s'}. Skipped any that clash with time off or can't-work days.`);render()},
     autofill(){const r=autoPlan();modal={type:'auto',plan:r.plan,miss:r.miss};render()},
     async applyauto(){const P=modal.plan.filter(x=>x.on);modal=null;if(!P.length)return;await makeBackup('Automatic: before auto-fill');for(const x of P){const k=x.id+'|'+x.d;(S.shifts[k]=S.shifts[k]||[]).push({t:x.t,p:x.p})}touch();toast(`Added ${P.length} shift${P.length===1?'':'s'}. Review, then post the schedule.`);render()},
+    async pastebk(){const el=document.getElementById('pastebk');if(!el||!el.value.trim()){toast('Paste the backup text first');return}await restoreText(el.value)},
     async bknow(){await makeBackup('Made by you');toast('Backup saved');render()},
     restore(){const b=backups.find(x=>x.id===id);if(!b)return;modal={type:'confirm',title:'Restore this backup?',body:`Everything goes back to how it was on ${new Date(b.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${b.meta||''}). A backup of what you have now is made first.`,act:'dorestore',btn:'Restore',bid:id};render()},
-    async dorestore(){const b=backups.find(x=>x.id===modal.bid);modal=null;if(!b)return;await makeBackup('Automatic: before restore');S=migrate(JSON.parse(JSON.stringify(b.data)));save();toast('Backup restored');render()},
-    async export(){const n=new Date(),f=`shiftable-backup-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;try{await dl.save({filename:f,data:JSON.stringify({app:'Shiftable',at:Date.now(),data:S},null,1)});toast('Backup file saved')}catch(e){toast(e?.code==='declined'?'Download canceled':'Couldn\'t save the file here. Try Copy backup as text.')}},
-    async copybk(){try{await navigator.clipboard.writeText(JSON.stringify({app:'Shiftable',at:Date.now(),data:S}));toast('Copied. Paste it somewhere safe.')}catch(e){toast('Copying isn\'t allowed here. Use Download backup file.')}},
+    async dorestore(){if(remote){const id=modal.bid;modal=null;try{await pushSaveNow();const r=await api('restore',{id});if(r.ok){S=migrate(r.data);sver=r.ver;await loadBackups();toast('Backup restored')}else toast(r.msg||ERR[r.err]||'Restore failed')}catch(e){toast('Couldn\'t reach your Google script.')}render();return}const b=backups.find(x=>x.id===modal.bid);modal=null;if(!b)return;await makeBackup('Automatic: before restore');S=migrate(JSON.parse(JSON.stringify(b.data)));save();toast('Backup restored');render()},
+    async export(){const n=new Date(),f=`beekashift-backup-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;try{await saveFile(f,JSON.stringify({app:'Beekashift',at:Date.now(),data:S},null,1),'application/json');toast('Backup file saved')}catch(e){toast(e?.code==='declined'?'Download canceled':'Couldn\'t save the file here. Try Copy backup as text.')}},
+    async copybk(){try{await navigator.clipboard.writeText(JSON.stringify({app:'Beekashift',at:Date.now(),data:S}));toast('Copied. Paste it somewhere safe.')}catch(e){toast('Copying isn\'t allowed here. Use Download backup file.')}},
     copyst(){const src=JSON.stringify(S.staffing[floorDay]||{lunch:{},dinner:{}});let n=0;DAYS.forEach((_,d)=>{if(d===floorDay||S.closed[d]||(t.dataset.to==='week'&&d>4))return;S.staffing[d]=JSON.parse(src);n++});save();toast(`Copied to ${n} day${n===1?'':'s'}`);render()},
     offok(){const o=S.off.find(x=>x.id===id);o.status='approved';const W=wkShifts(o.wk),k=o.emp+'|'+o.day,all=sh(W,o.emp,o.day),keep=all.filter(x=>!offHits(o,x.t));let ch=false;if(keep.length!==all.length){if(keep.length)W[k]=keep;else delete W[k];markDirty(o.wk);ch=true}save();toast('Time off approved'+(ch?'. Post that week\'s schedule to update staff.':''));render()},
     offno(){S.off.find(x=>x.id===id).status='denied';save();toast('Request denied');render()},
     clok(){const o=S.open.find(x=>x.id===id);const add=src=>{const k=o.claim+'|'+o.day;(src[k]=src[k]||[]).push({t:o.t,p:o.p});if(o.from){const fk=o.from+'|'+o.day;src[fk]=(src[fk]||[]).filter(x=>!(x.t===o.t&&x.p===o.p));if(!src[fk].length)delete src[fk]}};add(wkShifts(o.wk));add(wkPosted(o.wk));o.status='filled';save();toast('Shift assigned to '+emp(o.claim).name);render()},
-    clno(){const o=S.open.find(x=>x.id===id);o.claim=null;o.status='open';save();toast('Pickup denied. The shift is open again.');render()},
-    deltable(){S.tables=S.tables.filter(x=>x.id!==id);modal=null;save();toast('Table '+id+' removed');render()},
-    edittable(){if(dragged)return;modal={type:'table',t:{...S.tables.find(x=>x.id===id)},orig:id};render()},
+    clno(){const o=S.open.find(x=>x.id===id);o.denied=[...new Set([...(o.denied||[]),o.claim])];o.claim=null;o.status='open';save();toast("Denied. The shift is open for others, and that person can't ask for it again.");render()},
+    rmopen(){S.open=S.open.filter(x=>x.id!==id);save();toast('Open shift taken down');render()},
+    deljob(){const j=S.jobs.find(x=>x.k===id);if(!j)return;if(S.jobs.length<2){toast('Keep at least one role');return}const n=S.emps.filter(e=>rolesOf(e).includes(j.k)).length;modal={type:'confirm',title:`Remove the ${j.name} role?`,body:`${n?`${n} ${n===1?'person has':'people have'} this role, and it will be taken off their profile. `:''}Shifts already on the schedule keep their ${j.name} label. Its staffing needs stop counting. A backup is made first.`,act:'dodeljob',btn:'Remove role',jk:j.k};render()},
+    async dodeljob(){const k=modal.jk;modal=null;await makeBackup('Automatic: before removing a job role');const j=S.jobs.find(x=>x.k===k);if(!j)return;S.posNames[j.k]=j.name;(j.alt||[]).forEach(a=>S.posNames[a.k]=a.name);S.jobs=S.jobs.filter(x=>x.k!==k);S.emps.forEach(e=>{e.roles=(e.roles||[]).filter(r=>r!==k)});if(S.rules.resJob===k)S.rules.resJob=(S.jobs.find(x=>x.k==='SERVER')||S.jobs[0]).k;refreshJobs();save();toast(`${j.name} removed`);render()},
     delres(){S.res=S.res.filter(x=>x.id!==id);modal=null;save();toast('Reservation removed');render()},
     editres(){modal={type:'res',id};render()},
     codes(){showCodes=!showCodes;render()},
-    newemp(){modal={type:'emp',isNew:true,e:{id:uid(),name:'',role:'Server',roles:['Server'],status:'Part-time',max:3,code:newCode(),na:[],mgr:false}};render();document.getElementById('en')?.focus()},
+    newemp(){modal={type:'emp',isNew:true,e:{id:uid(),name:'',roles:[],status:'Part-time',max:3,code:newCode(),na:[],mgr:false}};render();document.getElementById('en')?.focus()},
     editemp(){modal={type:'emp',e:JSON.parse(JSON.stringify(emp(id)))};render()},
     newcode(){modal.e.code=newCode();keepEmpForm();render()},
     delemp(){const eid=modal.e.id;S.emps=S.emps.filter(x=>x.id!==eid);for(const k of Object.keys(S.shifts))if(k.startsWith(eid+'|'))delete S.shifts[k];S.pickup=S.pickup.filter(x=>x!==eid);modal=null;touch();toast('Employee removed');render()},
-    give(){const d=+t.dataset.day,x={t:t.dataset.t,p:t.dataset.p};S.open.push({id:uid(),date:DATES[d],wk:S.wk,day:d,t:x.t,p:x.p,from:who,claim:null,status:'open'});save();toast('Posted. Coworkers can now pick it up.');render()},
-    take(){const o=S.open.find(x=>x.id===id);o.claim=who;o.status='claimed';save();toast('Sent to your manager for approval');render()},
+    give(){if(remote&&!emp(who)?.mgr){staffAct('give',{date:DATES[+t.dataset.day],t:t.dataset.t,p:t.dataset.p},'Posted. Coworkers can now pick it up.');return}const d=+t.dataset.day,x={t:t.dataset.t,p:t.dataset.p};S.open.push({id:uid(),date:DATES[d],wk:S.wk,day:d,t:x.t,p:x.p,from:who,claim:null,status:'open'});save();toast('Posted. Coworkers can now pick it up.');render()},
+    take(){if(remote&&!emp(who)?.mgr){staffAct('take',{id},'Sent to your manager for approval');return}const o=S.open.find(x=>x.id===id);if(!o||o.status!=='open'){toast('Someone else asked for that shift first');render();return}if((o.denied||[]).includes(who)){toast('Your manager already said no to this one');return}o.claim=who;o.status='claimed';save();toast('Sent to your manager for approval');render()},
     unpick(){S.pickup=S.pickup.filter(x=>x!==id);save();toast(emp(id).name+' removed from the pickup list');render()}
   };
   if(A[a])A[a]();
 });
-function keepEmpForm(){const f=document.getElementById('empf');if(!f)return;const e=modal.e;e.name=f.en.value;e.roles=[...f.querySelectorAll('[name=er]:checked')].map(x=>x.value);e.role=e.roles[0]||'';e.status=f.es.value;e.max=+f.em.value||0;e.mgr=f.emgr.checked;modal.pick=f.epick.checked;e.na=[];e.naP={};f.querySelectorAll('select[name=na]').forEach(s=>{const d=+s.dataset.d;if(s.value==='all day')e.na.push(d);else if(s.value)e.naP[d]=s.value});e.must={};f.querySelectorAll('input[name=must]:checked').forEach(c=>{const d=+c.dataset.d;(e.must[d]=e.must[d]||[]).push(c.value)});e.pref={};f.querySelectorAll('input[name=pref]:checked').forEach(c=>{const d=+c.dataset.d;(e.pref[d]=e.pref[d]||[]).push(c.value)})}
-app.addEventListener('submit',ev=>{
+function keepEmpForm(){const f=document.getElementById('empf');if(!f)return;const e=modal.e;e.name=f.en.value;e.roles=[...f.querySelectorAll('[name=er]:checked')].map(x=>x.value);e.status=f.es.value;e.max=+f.em.value||0;e.min=Math.max(0,Math.min(+f.emin.value||0,e.max));e.mgr=f.emgr.checked;modal.pick=f.epick.checked;e.na=[];e.naP={};f.querySelectorAll('select[name=na]').forEach(s=>{const d=+s.dataset.d;if(s.value==='all day')e.na.push(d);else if(s.value)e.naP[d]=s.value});e.must={};f.querySelectorAll('input[name=must]:checked').forEach(c=>{const d=+c.dataset.d;(e.must[d]=e.must[d]||[]).push(c.value)});e.pref={};f.querySelectorAll('input[name=pref]:checked').forEach(c=>{const d=+c.dataset.d;(e.pref[d]=e.pref[d]||[]).push(c.value)})}
+app.addEventListener('submit',async ev=>{
   ev.preventDefault();const f=ev.target;
   if(f.id==='adds'){const tm=f.st.value.trim();if(!tm)return;modal.list.push({t:tm,p:f.sp.value});render()}
-  if(f.id==='addt'){const id=f.tid.value.trim(),seats=+f.tseats.value;if(!id||!seats)return;if(S.tables.some(x=>x.id===id)){toast(id+' already exists');return}S.tables.push({id,seats,sec:f.tsec.value.trim()||'Main room'});save();render()}
-  if(f.id==='addr'){const size=+f.rsize.value;if(!size)return;S.res.push({id:uid(),date:DATES[floorDay],wk:S.wk,day:floorDay,time:f.rtime.value.trim()||'6:00',name:f.rname.value.trim()||'Guest',size,phone:f.rphone.value.trim(),note:f.rnote.value.trim()});save();toast('Reservation added');render()}
-  if(f.id==='resf'){const r=S.res.find(x=>x.id===modal.id);const size=+f.rfsize.value;if(!r||!size)return;const nd=f.rfdate.value||r.date;Object.assign(r,{date:nd,day:posOf(nd),wk:wkOf(nd),time:f.rftime.value.trim()||r.time,name:f.rfname.value.trim()||'Guest',size,phone:f.rfphone.value.trim(),note:f.rfnote.value.trim()});modal=null;save();toast('Reservation saved');render()}
-  if(f.id==='offf'){const date=f.offdate.value;if(!date){toast('Pick a day');return}if(date<todayIso()){toast('Pick today or a later day');return}const d=posOf(date);if(closedOn(date)){toast("We're closed that day");return}const periods=[f.offlunch.checked&&'lunch',f.offdinner.checked&&'dinner'].filter(Boolean);if(!periods.length){toast('Check lunch, dinner or both');return}const prev=offOfDate(who,date);if(prev&&periods.some(x=>offPer(prev).includes(x))){toast('You already asked for that shift');return}S.off.push({id:uid(),emp:who,date,day:d,wk:wkOf(date),status:'pending',periods,note:f.offnote.value.trim()});save();toast('Request sent');render()}
-  if(f.id==='tablef'){const nid=f.tfid.value.trim(),seats=+f.tfseats.value;let room=f.tfroom.value==='__new'?f.tfnew.value.trim():f.tfroom.value;if(!nid||!seats||!room)return;
-    if(nid!==modal.orig&&S.tables.some(x=>x.id===nid)){toast(nid+' already exists');return}
-    const t=S.tables.find(x=>x.id===modal.orig);const moved=t.sec!==room;Object.assign(t,{id:nid,seats,sec:room});modal=null;save();toast(moved?`${nid} moved to ${room}`:'Table saved');render()}
+  if(f.id==='printf'){const {css,body}=printDoc(f.querySelector('[name=pv]:checked')?.value!=='posted',f.pall.checked);const pa=document.getElementById('printarea');pa.innerHTML=`<style>${css}</style>${body}`;modal=null;render();setTimeout(()=>{try{window.print()}catch(e){toast("Printing isn't available here. Use Download to print.")}},50);return}
+  if(f.id==='connf'){const id=srvId(f.connurl.value);if(!id){modal.err="That doesn't look like a Google Apps Script web app URL. It should look like https://script.google.com/macros/s/…/exec";render();return}modal.busy=true;modal.err='';render();
+    try{const r=await api('hello',{},id);if(!r||!r.ok)throw 0;srv=id;remote=true;try{localStorage.setItem(SKEY,id)}catch(e){}token=null;who=null;S=remoteBlank();modal=r.hasData?null:{type:'setup'};if(r.hasData)toast('Connected. Sign in with your code.')}
+    catch(e){modal={type:'connect',err:"Couldn't reach that script. Check the URL, and that the deployment's access is set to Anyone."}}
+    render();return}
+  if(f.id==='addjob'){const name=f.jname.value.trim().replace(/\s+/g,' ');if(!name){toast('Type a name for the role');return}if(S.jobs.some(j=>j.name.toLowerCase()===name.toLowerCase())){toast(`There's already a ${name} role`);return}const used=new Set(S.jobs.map(j=>j.c));let c=0;while(used.has(c)&&c<10)c++;if(c>=10)c=S.jobs.length%10;S.jobs.push({k:'J'+uid(),name,area:f.jarea.value,c,alt:[]});refreshJobs();save();toast(`${name} added. Give it to people on the Staff tab.`);render();document.getElementById('jname')?.focus()}
+  if(f.id==='addr'){const size=+f.rsize.value;if(!size)return;S.res.push({id:uid(),date:DATES[floorDay],wk:S.wk,day:floorDay,time:f.rtime.value.trim()||'6:00',size});save();toast('Reservation added');render()}
+  if(f.id==='resf'){const r=S.res.find(x=>x.id===modal.id);const size=+f.rfsize.value;if(!r||!size)return;const nd=f.rfdate.value||r.date;Object.assign(r,{date:nd,day:posOf(nd),wk:wkOf(nd),time:f.rftime.value.trim()||r.time,size});modal=null;save();toast('Reservation saved');render()}
+  if(f.id==='offf'&&remote&&!emp(who)?.mgr){const periods=[f.offlunch.checked&&'lunch',f.offdinner.checked&&'dinner'].filter(Boolean);if(!f.offdate.value){toast('Pick a day');return}if(!periods.length){toast('Check lunch, dinner or both');return}staffAct('off',{date:f.offdate.value,periods},'Request sent');return}
+  if(f.id==='offf'){const date=f.offdate.value;if(!date){toast('Pick a day');return}if(date<todayIso()){toast('Pick today or a later day');return}const d=posOf(date);if(closedOn(date)){toast("We're closed that day");return}const periods=[f.offlunch.checked&&'lunch',f.offdinner.checked&&'dinner'].filter(Boolean);if(!periods.length){toast('Check lunch, dinner or both');return}const prev=offOfDate(who,date);if(prev&&periods.some(x=>offPer(prev).includes(x))){toast('You already asked for that shift');return}S.off.push({id:uid(),emp:who,date,day:d,wk:wkOf(date),status:'pending',periods});save();toast('Request sent');render()}
   if(f.id==='empf'){keepEmpForm();const e=modal.e;if(!e.name.trim())return;if(!e.roles.length){toast('Pick at least one role');return}S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id);if(i<0)S.emps.push(e);else S.emps[i]=e;modal=null;save();toast('Saved');render()}
 });
 app.addEventListener('change',async ev=>{
   const t=ev.target;
+  if(modal?.type==='cell'&&(t.dataset.et!==undefined||t.dataset.ep!==undefined)){const i=+(t.dataset.et??t.dataset.ep);if(t.dataset.et!==undefined){const v=t.value.trim();if(/^\d{1,2}:\d{2}$/.test(v))modal.list[i].t=v;else{toast('Use a time like 4:30');t.value=modal.list[i].t;return}}else modal.list[i].p=t.value;render();return}
   if(t.dataset.ap!==undefined&&modal?.type==='auto'){modal.plan[+t.dataset.ap].on=t.checked;const b=document.querySelector('[data-act=applyauto]');const n=modal.plan.filter(x=>x.on).length;if(b){b.textContent=`Add ${n} shift${n===1?'':'s'}`;b.disabled=!n}return}
   if(t.id==='addpick'&&t.value&&emp(who)?.mgr){S.pickup.push(t.value);save();toast(emp(t.value).name+' added to the pickup list');render();return}
-  if(t.id==='importf'&&t.files?.[0]){try{const j=JSON.parse(await t.files[0].text());const d=j.data||j;if(!d.emps||!Array.isArray(d.emps))throw 0;await makeBackup('Automatic: before restoring a file');S=migrate(d);save();toast('Restored from file');render()}catch(e){toast('That file isn\'t a Shiftable backup')}return}
+  if(t.id==='setupf'&&t.files?.[0]){let d=null;try{const txt=await t.files[0].text();const s2=txt.replace(/^\uFEFF/,'').trim();let j=null;try{j=JSON.parse(s2)}catch(e){const a=s2.indexOf('{'),b=s2.lastIndexOf('}');if(a>=0&&b>a)j=JSON.parse(s2.slice(a,b+1))}d=findBackup(j)}catch(e){}if(!d){modal.err="That file isn't a Beekashift backup.";render();return}await initWith(scrub(migrate(JSON.parse(JSON.stringify(d)))));return}
+  if(t.id==='importf'&&t.files?.[0]){let txt='';try{txt=await t.files[0].text()}catch(e){toast("Couldn't open that file. Try Paste backup text instead.");return}await restoreText(txt);t.value='';return}
+  if(t.dataset.job&&who&&emp(who)?.mgr){const [f,k]=t.dataset.job.split('|'),j=S.jobs.find(x=>x.k===k);if(!j)return;
+    if(f==='name'){const v=t.value.trim().replace(/\s+/g,' ');if(!v||S.jobs.some(x=>x!==j&&x.name.toLowerCase()===v.toLowerCase())){toast(v?`There's already a ${v} role`:'A role needs a name');t.value=j.name;return}j.name=v}
+    else if(f==='area')j.area=t.value;
+    else if(f==='alt'){const names=[...new Set(t.value.split(',').map(x=>x.trim().replace(/\s+/g,' ')).filter(Boolean))];const old=j.alt||[];j.alt=names.map(n=>old.find(a=>a.name.toLowerCase()===n.toLowerCase())?{...old.find(a=>a.name.toLowerCase()===n.toLowerCase()),name:n}:{k:'A'+uid(),name:n});old.filter(a=>!j.alt.some(b=>b.k===a.k)).forEach(a=>S.posNames[a.k]=a.name)}
+    refreshJobs();save();toast('Saved');render();return}
+  if(t.id==='resjob'&&emp(who)?.mgr){S.rules.resJob=t.value;refreshJobs();save();render();return}
   if(t.dataset.sf&&who&&emp(who)?.mgr){const [kind,a,b]=t.dataset.sf.split('|'),d=floorDay;
     if(kind==='n'||kind==='a'){const c=((S.staffing[d]=S.staffing[d]||{lunch:{},dinner:{}})[a]=S.staffing[d][a]||{})[b]=S.staffing[d][a][b]||{};if(kind==='n')c.n=Math.max(0,Math.min(30,+t.value||0));else{if(t.checked)c.n=req(d,a,b);c.auto=t.checked;if(!t.checked)c.n=c.n||0}}
-    else if(kind==='ratio'){S.rules.ratio=S.rules.ratio||{};S.rules.ratio[a]=Math.max(1,Math.min(30,+t.value||1))}
     else if(kind==='dinnerAt'){const v=t.value.trim();if(/^\d{1,2}:\d{2}$/.test(v))S.rules.dinnerAt=v;else toast('Use a time like 3:00')}
     else if(kind==='wstart'){const n=+t.value;if(n===startDay())return;modal={type:'confirm',title:`Start weeks on ${WDL[n]}?`,body:`Every week will run ${WDL[n]} to ${WDL[(n+6)%7]}. Shifts, time off and reservations stay on their dates, and day settings (closed days, staffing needs, walk-ins, can't-work days) stay with their weekday. Weeks that change get marked as unposted so you can check and post them again. A backup is made first.`,act:'dostart',btn:'Change',n};render();return}
     else if(kind==='closed')S.closed[d]=!t.checked;
     else if(kind==='start'){const v=t.value.trim();if(/^\d{1,2}:\d{2}$/.test(v)){S.rules.start=S.rules.start||{};S.rules.start[a]=v}else toast('Use a time like 4:30')}
     save();render();return}
-  if(t.id==='tfroom'){const l=document.getElementById('tfnewl');l.hidden=t.value!=='__new';if(!l.hidden)document.getElementById('tfnew').focus();return}if(!who||!emp(who)?.mgr||modal)return;
+  if(!who||!emp(who)?.mgr||modal)return;
   const r=S.rules;
   if(t.id==='per')r.per=Math.max(1,+t.value||30);else if(t.id==='min')r.min=Math.max(0,+t.value||0);else if(t.id==='big')r.big=Math.max(2,+t.value||15);
-  else if(t.id==='walk')r.walk[floorDay]=Math.max(0,+t.value||0);else if(t.id==='closeddate'){const dt=DATES[floorDay];S.closedDates=(S.closedDates||[]).filter(x=>x!==dt);if(t.checked)S.closedDates.push(dt);toast(t.checked?`Closed on ${DLONG[floorDay]}`:`Open on ${DLONG[floorDay]}`)}else if(t.id.startsWith('sup-'))r[t.id.slice(4)]=t.checked;else if(t.id.startsWith('per-'))r[t.id.slice(4)+'Per']=Math.max(1,Math.min(30,+t.value||1));else return;
+  else if(t.id==='walk')r.walk[floorDay]=Math.max(0,+t.value||0);else if(t.id==='closeddate'){const dt=DATES[floorDay];S.closedDates=(S.closedDates||[]).filter(x=>x!==dt);if(t.checked)S.closedDates.push(dt);toast(t.checked?`Closed on ${DLONG[floorDay]}`:`Open on ${DLONG[floorDay]}`)}else return;
   save();render();
 });
-let dragged=null;
-app.addEventListener('dragstart',e=>{const t=e.target.closest?.('.tbl');if(!t)return;dragged=t.dataset.id;e.dataTransfer.setData('text/plain',dragged);e.dataTransfer.effectAllowed='move'});
-app.addEventListener('dragover',e=>{const r=e.target.closest?.('.room');if(!r||!dragged)return;e.preventDefault();document.querySelectorAll('.room.over').forEach(x=>x!==r&&x.classList.remove('over'));r.classList.add('over')});
-app.addEventListener('dragleave',e=>{const r=e.target.closest?.('.room');if(r&&!r.contains(e.relatedTarget))r.classList.remove('over')});
-app.addEventListener('drop',e=>{const r=e.target.closest?.('.room');if(!r||!dragged)return;e.preventDefault();const t=S.tables.find(x=>x.id===dragged);const room=r.dataset.room;if(t&&t.sec!==room){t.sec=room;save();toast(`${t.id} moved to ${room}`)}render()});
-app.addEventListener('dragend',()=>{setTimeout(()=>{dragged=null},0);document.querySelectorAll('.room.over').forEach(x=>x.classList.remove('over'))});
 render();
 cloudStart();
 }
