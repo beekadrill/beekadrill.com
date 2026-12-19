@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google-adsense-account" content="ca-pub-2496586681205247">
+<title>Beekashift · Staff scheduling for restaurants</title>
+<meta name="description" content="Beekashift is a staff scheduling app for restaurants: build the week, auto-fill shifts by your rules, set staffing from reservations, and let staff check shifts, swap and request time off from their phones.">
+<link rel="canonical" href="https://beekadrill.com/beekashift/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Beekadrill">
+<meta property="og:title" content="Beekashift · Staff scheduling for restaurants">
+<meta property="og:description" content="Build the week, auto-fill by your rules, staff from reservations, and give your team the schedule on their phones.">
+<meta property="og:url" content="https://beekadrill.com/beekashift/">
+<meta property="og:image" content="https://beekadrill.com/beekashift/og-beekashift.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="The Beekashift weekly schedule">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Beekashift · Staff scheduling for restaurants">
+<meta name="twitter:description" content="Build the week, auto-fill by your rules, staff from reservations, and give your team the schedule on their phones.">
+<meta name="twitter:image" content="https://beekadrill.com/beekashift/og-beekashift.png">
+<script type="application/ld+json">
+{
+ "@context": "https://schema.org",
+ "@type": "SoftwareApplication",
+ "name": "Beekashift",
+ "applicationCategory": "BusinessApplication",
+ "operatingSystem": "Web browser on phones, tablets and computers",
+ "description": "Staff scheduling for restaurants: weekly schedule, auto-fill, staffing from reservations, time off and shift swaps.",
+ "url": "https://beekadrill.com/beekashift/",
+ "image": "https://beekadrill.com/beekashift/og-beekashift.png",
+ "publisher": {"@type": "Organization", "name": "Beekadrill", "url": "https://beekadrill.com/"}
+}
+</script>
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --bg:#f6f1e7; --ink:#1d1a17; --mut:#6b635a; --card:#fffdf8; --line:#e6ddcd;
+  --acc:#b8780a; --accInk:#1d1a17; --honey:#f4b740; --teal:#0F6E66; --shadow:0 1px 2px rgba(40,30,10,.06),0 8px 24px rgba(40,30,10,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16130f; --ink:#f3ede4; --mut:#a89f93; --card:#201c17; --line:#322c24;
+  --acc:#f4b740; --accInk:#16130f; --shadow:none;
+}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:inherit}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(5vw,20px)}
+header.wrap{padding-top:28px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.nav{display:flex;gap:18px;font-size:15px}.nav a{text-decoration:none;color:var(--mut)}.nav a:hover{color:var(--ink)}
+.nav a:focus-visible,.brand:focus-visible,.btn:focus-visible{outline:3px solid var(--honey);outline-offset:3px;border-radius:4px}
+.brand{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-weight:700;letter-spacing:-.01em;font-size:19px}
+.brand img{width:30px;height:30px;border-radius:8px}
+
+.hero{padding:clamp(40px,8vw,88px) 0 clamp(28px,5vw,48px);display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,3vw,32px);align-items:center}
+.hero .appicon{width:clamp(84px,12vw,128px);height:auto;border-radius:24%;box-shadow:var(--shadow)}
+.hero h1{margin:0;font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-weight:700;font-size:clamp(40px,7vw,72px);line-height:1.02;letter-spacing:-.025em}
+.hero p{margin:12px 0 0;color:var(--mut);font-size:clamp(17px,2.2vw,21px);max-width:46ch}
+@media (max-width:560px){.hero{grid-template-columns:1fr}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0 0;padding:0;list-style:none}
+.chips li{font-size:13px;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:12px;font-weight:650;text-decoration:none;background:var(--acc);color:var(--accInk);border:1px solid var(--acc)}
+.btn:hover{filter:brightness(1.06)}
+
+.lead{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:clamp(22px,3vw,30px);line-height:1.3;max-width:30ch;margin:0 0 clamp(36px,6vw,64px)}
+.feature{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px);align-items:center;margin:0 0 clamp(56px,9vw,104px)}
+.feature.flip{grid-template-columns:minmax(0,7fr) minmax(0,5fr)}.feature.flip .copy{order:2}
+@media (max-width:820px){.feature,.feature.flip{grid-template-columns:1fr}.feature.flip .copy{order:0}}
+.feature h2{margin:0 0 10px;font-size:clamp(24px,3.2vw,32px);line-height:1.15;letter-spacing:-.015em}
+.feature p{margin:0 0 12px;color:var(--mut)}
+.feature ul{margin:0;padding-left:20px}.feature li{margin:4px 0}
+.kicker{font-size:13px;text-transform:uppercase;letter-spacing:.12em;color:var(--mut);font-weight:600;margin:0 0 8px}
+figure{margin:0}
+.shot{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line);box-shadow:var(--shadow);background:#f4f4f1}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+.phones{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(12px,2vw,22px);margin:22px 0 0}
+@media (max-width:820px){.phones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.phones .shot{border-radius:22px}
+.phones-sec{margin:0 0 clamp(56px,9vw,104px)}
+.phones-sec .copy{max-width:62ch}
+
+.private{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:clamp(22px,4vw,40px);box-shadow:var(--shadow);margin:0 0 clamp(56px,9vw,96px);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,48px)}
+@media (max-width:820px){.private{grid-template-columns:1fr}}
+.private h2{margin:0 0 10px;font-size:clamp(24px,3.2vw,32px);line-height:1.15}
+.private p{margin:0;color:var(--mut)}
+.private ul{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+.private li{padding-left:28px;position:relative}
+.private li::before{content:"";position:absolute;left:0;top:.45em;width:14px;height:14px;border-radius:4px;background:var(--teal)}
+.private b{display:block}
+
+.cta{text-align:center;margin:0 auto clamp(64px,10vw,112px);max-width:640px}
+.cta h2{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 12px}
+.cta p{color:var(--mut);margin:0 0 20px}
+footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px;color:var(--mut);font-size:14px}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <a class="brand" href="../"><img src="../favicon.svg" alt="">beekadrill</a>
+  <nav class="nav" aria-label="Site"><a href="../">Apps</a><a href="../articles/">Articles</a></nav>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <img class="appicon" src="icon-512.png" width="128" height="128" alt="Beekashift app icon">
+    <div>
+      <h1>Beekashift</h1>
+      <p>Staff scheduling for restaurants, built by someone who works the floor.</p>
+      <ul class="chips" aria-label="Works on">
+        <li>Computers</li><li>Tablets</li><li>Phones</li><li>Front &amp; back of house</li>
+      </ul>
+    </div>
+  </section>
+
+  <p class="lead">Build the week in minutes, staff each shift for the covers on the books, and put the schedule in everyone's pocket.</p>
+
+  <section class="feature" aria-labelledby="f1">
+    <div class="copy">
+      <p class="kicker">The weekly schedule</p>
+      <h2 id="f1">See the whole week, and what's missing</h2>
+      <p>Every person and every day on one screen, with each day's lunch and dinner coverage across the top.</p>
+      <ul>
+        <li>Click a cell to add or change a shift and its role.</li>
+        <li>Gaps show up under Needs attention, with a one-click way to post them as open shifts.</li>
+        <li>Shift limits, time off and can't-work days are flagged as you go.</li>
+        <li>Post it when it's ready, or print a clean copy for the wall.</li>
+      </ul>
+    </div>
+    <figure><a href="img/schedule.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/schedule.webp" width="1200" height="750" loading="lazy" alt="The Beekashift weekly schedule: a grid of staff and days with shift times and roles, coverage for each day across the top, and the shifts still to fill in a side panel."></a></figure>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f2">
+    <div class="copy">
+      <p class="kicker">Auto-fill</p>
+      <h2 id="f2">Fill open spots by your rules</h2>
+      <p>Auto-fill proposes who should work each open spot, and nothing changes until you add them.</p>
+      <ul>
+        <li>Must-work and preferred shifts come first.</li>
+        <li>Full-time before part-time and fill-ins; the pickup list goes last.</li>
+        <li>Skips time off, can't-work shifts and anyone at their weekly limit.</li>
+        <li>Uncheck anyone you don't want before adding.</li>
+      </ul>
+    </div>
+    <figure><a href="img/autofill.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/autofill.webp" width="1200" height="750" loading="lazy" alt="The auto-fill preview listing proposed lunch and dinner shifts for each day, each with a checkbox, and doubles labeled."></a></figure>
+  </section>
+
+  <section class="feature" aria-labelledby="f3">
+    <div class="copy">
+      <p class="kicker">Staffing needs</p>
+      <h2 id="f3">Set how many people each shift needs</h2>
+      <p>For every day of the week, set lunch and dinner needs by role, front and back of house.</p>
+      <ul>
+        <li>Let dinner servers follow your reservations and expected walk-ins.</li>
+        <li>Set up one day, then copy it to the rest of the week.</li>
+        <li>Close every Sunday, or just one holiday.</li>
+      </ul>
+    </div>
+    <figure><a href="img/staffing.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/staffing.webp" width="1200" height="717" loading="lazy" alt="The staffing needs page for Saturdays, with lunch and dinner counts for servers, bartenders, expo, dish and line cooks, and a note that dinner is short three servers and a bartender."></a></figure>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f4">
+    <div class="copy">
+      <p class="kicker">Reservations</p>
+      <h2 id="f4">Staff for the covers on the books</h2>
+      <p>Enter each reservation's time and party size. Beekashift works out how many servers dinner needs, and adds one for every large party.</p>
+      <ul>
+        <li>Short party notes like "birthday, high chair."</li>
+        <li>No guest names or phone numbers are stored.</li>
+      </ul>
+    </div>
+    <figure><a href="img/reservations.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/reservations.webp" width="1200" height="633" loading="lazy" alt="The reservations page for one day, showing reserved covers, estimated walk-ins and the servers needed, with a list of reservations and a party note."></a></figure>
+  </section>
+
+  <section class="phones-sec" aria-labelledby="f5">
+    <div class="copy">
+      <p class="kicker">For your staff</p>
+      <h2 id="f5" style="margin:0 0 10px;font-size:clamp(24px,3.2vw,32px);line-height:1.15;letter-spacing:-.015em">The schedule, on their phones</h2>
+      <p style="margin:0;color:var(--mut)">Staff sign in with their own 4-digit code. No app store, no passwords to forget.</p>
+    </div>
+    <div class="phones">
+      <figure><a href="img/today-phone.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/today-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: today's lunch and dinner crew, with your own shifts highlighted."></a><figcaption>See who's working any day.</figcaption></figure>
+      <figure><a href="img/me-phone.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/me-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: a week of your own shifts."></a><figcaption>Check your week and give a shift away.</figcaption></figure>
+      <figure><a href="img/open-phone.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/open-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: open shifts with an Ask for this shift button."></a><figcaption>Pick up open shifts.</figcaption></figure>
+      <figure><a href="img/off-phone.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/off-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: a time-off request form for lunch, dinner or both."></a><figcaption>Request time off.</figcaption></figure>
+    </div>
+  </section>
+
+  <section class="feature" aria-labelledby="f6">
+    <div class="copy">
+      <p class="kicker">Requests</p>
+      <h2 id="f6">Approve swaps and time off in one place</h2>
+      <p>Every request waits for a manager, with the details that matter right there.</p>
+      <ul>
+        <li>Warnings when a swap puts someone over their limit or outside their roles.</li>
+        <li>Approving a swap moves the shift on the schedule for you.</li>
+        <li>Staff can cancel a request, or keep a shift they offered, until it's decided.</li>
+      </ul>
+    </div>
+    <figure><a href="img/requests.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/requests.webp" width="1200" height="417" loading="lazy" alt="The requests page with a dinner time-off request and a shift swap, each with Approve and Deny buttons and a warning about a shift limit."></a></figure>
+  </section>
+
+  <section class="feature flip" aria-labelledby="f7">
+    <div class="copy">
+      <p class="kicker">Settings</p>
+      <h2 id="f7">Your jobs, your week</h2>
+      <p>Not every restaurant runs the same way, so the setup is yours.</p>
+      <ul>
+        <li>Add any job role, front or back of house: line cook, prep, barback.</li>
+        <li>Variations like closer or patio count toward the same role.</li>
+        <li>Pick the day your week starts and when dinner begins.</li>
+      </ul>
+    </div>
+    <figure><a href="img/settings.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/settings.webp" width="1200" height="633" loading="lazy" alt="The settings page listing job roles grouped by front and back of house, with fields to add a role and set the week's start day."></a></figure>
+  </section>
+
+  <section class="private" aria-labelledby="f8">
+    <div>
+      <h2 id="f8">Private by design</h2>
+      <p>Beekashift keeps as little as it can, and keeps it with you.</p>
+    </div>
+    <ul>
+      <li><b>First name and last initial only.</b>No full names, phone numbers, addresses or pay.</li>
+      <li><b>Your data stays in your Google Drive.</b>Your workplace's schedule is saved in your own account, with automatic backups.</li>
+      <li><b>Codes are checked securely.</b>Too many wrong tries pauses sign-in, and phones sign out when the app is closed.</li>
+      <li><b>Staff see only what they need.</b>Their own details, the posted schedule and open shifts.</li>
+    </ul>
+  </section>
+
+  <section class="cta" aria-labelledby="f9">
+    <h2 id="f9">Try it at your restaurant</h2>
+    <p>Beekashift is in early testing. A few founding partners get it free for as long as they want it, in exchange for honest feedback.</p>
+    <a class="btn" href="https://forms.gle/skejPPLmWFKyXCV69" target="_blank" rel="noopener">Ask about becoming a founding partner</a>
+  </section>
+</main>
+
+<footer class="wrap">
+  © <span id="y">2026</span> Beekadrill. All rights reserved. · <a href="../articles/">Articles</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms of Use</a>
+</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>
