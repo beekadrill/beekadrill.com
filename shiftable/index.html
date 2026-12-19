@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
+<meta name="apple-mobile-web-app-title" content="Beekashift">
 <title>Beekashift</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -264,7 +265,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=38;
+const APP_VER=40;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -316,7 +317,8 @@ let db=null,dl=null,cloud='checking',cloudReady=false,cloudT=null,backups=[],las
 /* ---------- workplace connection (website version, Google Apps Script) ---------- */
 const inClaude=!!window.claude,SKEY='beekashift-server',TKEY='beekashift-token';
 let srv=null,token=null,sver=0,saveT=null,saving=false,again=false;
-try{const h=location.hash.match(/[#&]s=([A-Za-z0-9_-]{20,})/);if(h&&!inClaude){localStorage.setItem(SKEY,h[1]);history.replaceState(null,'',location.pathname+location.search)}srv=inClaude?null:localStorage.getItem(SKEY);token=srv?localStorage.getItem(TKEY):null}catch(e){}
+function linkInUrl(id){try{history.replaceState(null,'',location.pathname+location.search+(id?'#s='+id:''))}catch(e){}}
+try{const h=location.hash.match(/[#&]s=([A-Za-z0-9_-]{20,})/);if(h&&!inClaude)localStorage.setItem(SKEY,h[1]);srv=inClaude?null:(h?h[1]:localStorage.getItem(SKEY));token=srv?localStorage.getItem(TKEY):null;if(srv)linkInUrl(srv)}catch(e){if(!inClaude){const h=location.hash.match(/[#&]s=([A-Za-z0-9_-]{20,})/);if(h)srv=h[1]}}
 let remote=!!srv;
 const srvUrl=id=>`https://script.google.com/macros/s/${id}/exec`;
 const srvId=v=>{v=String(v||'').trim();const m=v.match(/\/macros\/s\/([A-Za-z0-9_-]{20,})/)||v.match(/[#&]s=([A-Za-z0-9_-]{20,})/)||v.match(/^([A-Za-z0-9_-]{20,})$/);return m?m[1]:null};
@@ -379,7 +381,15 @@ const rolesOf=e=>(e.roles||[]).filter(k=>S.jobs.some(j=>j.k===k));
 const rolesTxt=e=>rolesOf(e).map(jobName).join(', ')||'No role';
 const canWork=(e,p)=>{const j=jobOfPos(p);return !!j&&rolesOf(e).includes(j.k)};
 const save=()=>{stash();S.savedAt=Date.now();S.appVer=APP_VER;if(remote){remoteSave();return}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}cloudSave()};
-function cloudSave(){if(!db||!cloudReady)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{try{await db.doc('app/state').set({data:JSON.parse(JSON.stringify(S)),savedAt:S.savedAt,ver:APP_VER});cloud='saved';lastCloudAt=Date.now()}catch(e){cloud='error'}if(tab==='backups')render()},1200)}
+let baseAt=0;
+async function newerCloud(){try{const snap=await db.doc('app/state').get();const r=snap.exists?snap.data():null;return r&&r.data&&r.data.emps&&+r.savedAt!==+baseAt?r:null}catch(e){return null}}
+function loadCloud(r){const keep={tab,floorDay,wk:S.wk};S=migrate(JSON.parse(JSON.stringify(r.data)));baseAt=+r.savedAt;if(who&&!emp(who)){who=null;modal=null}tab=keep.tab;floorDay=keep.floorDay;if(S.weeks[keep.wk]&&keep.wk!==S.wk){stash();const w=S.weeks[keep.wk];S.wk=keep.wk;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(keep.wk);syncDays(S)}try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function cloudSave(){if(!db||!cloudReady)return;clearTimeout(cloudT);cloudT=setTimeout(async()=>{cloudT=null;try{
+  const r=await newerCloud();
+  if(r){await makeBackup('Automatic: this device\'s version, before loading a newer one');loadCloud(r);cloud='saved';toast('The schedule was changed somewhere else, so the newest version is loaded. Check your last change.');render();return}
+  await db.doc('app/state').set({data:JSON.parse(JSON.stringify(S)),savedAt:S.savedAt,ver:APP_VER});baseAt=+S.savedAt;cloud='saved';lastCloudAt=Date.now()}catch(e){cloud='error'}if(tab==='backups')render()},1200)}
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||!db||!cloudReady||cloudT||modal)return;const r=await newerCloud();if(r&&!cloudT&&!modal){loadCloud(r);render()}});
+setInterval(async()=>{if(document.visibilityState!=='visible'||!db||!cloudReady||cloudT||modal)return;const r=await newerCloud();if(r&&!cloudT&&!modal){loadCloud(r);render()}},60000);
 const bkMeta=s=>{try{const W=s.weeks&&Object.keys(s.weeks).length?Object.entries(s.weeks).map(([k,w])=>k===s.wk?s.shifts:w.shifts):[s.shifts];return `${s.emps.length} staff · ${W.reduce((n,x)=>n+Object.values(x||{}).reduce((m,l)=>m+l.length,0),0)} shifts · ${(s.res||[]).length} reservations`}catch(e){return ''}};
 async function makeBackup(reason,dataStr){
   if(remote){if(!emp(who)?.mgr)return;try{await pushSaveNow();const r=await api('backupNow',{reason});if(r.ok)backups=r.backups;else toast(r.msg||ERR[r.err]||'Backup failed')}catch(e){toast('Couldn\'t reach your Google script, so no backup was made.')}return}
@@ -404,11 +414,12 @@ async function cloudStart(){
     if(r&&r.data&&r.data.emps&&(+r.savedAt||0)>(+S.savedAt||0)){
       if(hasUserData(S))await makeBackup('This device before loading the newer cloud copy');
       const pre=(r.ver||0)!==APP_VER?JSON.stringify(r.data):null;
-      S=migrate(JSON.parse(JSON.stringify(r.data)));
+      S=migrate(JSON.parse(JSON.stringify(r.data)));baseAt=+r.savedAt;
       if(pre)await makeBackup('Automatic: before app update',pre);
       try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
     }else{
       if(localPre)await makeBackup('Automatic: before app update',localPre);
+      baseAt=r?+r.savedAt:0;
       if(hasUserData(S))cloudSave();
     }
     await loadBackups();
@@ -724,7 +735,7 @@ function settingsView(){
    <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Auto-fill start times</h2>
    <div class="row"><label>Lunch shifts<input data-sf="start|lunch" value="${esc(stTime('lunch'))}" style="width:110px"></label><label>Dinner shifts<input data-sf="start|dinner" value="${esc(stTime('dinner'))}" style="width:110px"></label></div>
    <div class="muted" style="font-size:13px">Auto-fill uses these times. You can change any shift afterward.</div></div>
-   ${inClaude?'':`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Workplace connection</h2>${remote?`<div class="muted" style="font-size:13px">✓ Connected. Your schedule is saved in your Google Drive. Staff open this link once on their phone, then sign in with their code.</div><button class="pri" data-act="copylink">Copy staff link</button><button data-act="disconnect">Disconnect this device</button>`:`<div class="muted" style="font-size:13px">Demo mode: sample data saved only on this device. Connect a Google Apps Script to share the schedule with your team.</div><button class="pri" data-act="connect">Connect your workplace</button>`}</div>`}
+   ${inClaude?'':`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Workplace connection</h2>${remote?`<div class="muted" style="font-size:13px">✓ Connected. Your schedule is saved in your Google Drive. Staff open this link once on their phone, then sign in with their code. To add it to a phone's home screen, open the link first, then use Add to Home Screen.</div><button class="pri" data-act="copylink">Copy staff link</button><button data-act="disconnect">Disconnect this device</button>`:`<div class="muted" style="font-size:13px">Demo mode: sample data saved only on this device. Connect a Google Apps Script to share the schedule with your team.</div><button class="pri" data-act="connect">Connect your workplace</button>`}</div>`}
    <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Privacy and terms</h2>
    <div class="muted" style="font-size:13px">Beekashift only stores each employee's first name and last initial, plus their work schedule details. Everyone can read these from the sign-in screen and the bottom of each page.</div>
    <button data-act="legal" data-id="privacy">Privacy Policy</button><button data-act="legal" data-id="terms">Terms of Use</button></div>
@@ -897,8 +908,8 @@ app.addEventListener('click',ev=>{
     connect(){modal={type:'connect'};render();document.getElementById('connurl')?.focus()},
     async copylink(){try{await navigator.clipboard.writeText(staffLink());toast('Staff link copied. Send it to your team.')}catch(e){modal={type:'confirm',title:'Staff link',body:staffLink(),act:'close',btn:'Done'};render()}},
     disconnect(){modal={type:'confirm',title:'Disconnect this device?',body:'This device stops showing your workplace and goes back to the demo. Nothing is deleted from your Google Drive. You can reconnect with the staff link.',act:'dodisconnect',btn:'Disconnect'};render()},
-    dodisconnect(){signOutRemote();try{localStorage.removeItem(SKEY)}catch(e){}srv=null;remote=false;modal=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.emps)S=seed();S=migrate(S);toast('Disconnected');render()},
-    setupcancel(){modal=null;srv=null;remote=false;try{localStorage.removeItem(SKEY)}catch(e){}try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.emps)S=seed();S=migrate(S);render()},
+    dodisconnect(){signOutRemote();try{localStorage.removeItem(SKEY)}catch(e){}linkInUrl(null);srv=null;remote=false;modal=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.emps)S=seed();S=migrate(S);toast('Disconnected');render()},
+    setupcancel(){modal=null;srv=null;remote=false;linkInUrl(null);try{localStorage.removeItem(SKEY)}catch(e){}try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.emps)S=seed();S=migrate(S);render()},
     async setupdemo(){await initWith(scrub(JSON.parse(JSON.stringify(migrate(seed())))))},
     async printdl(){const f=document.getElementById('printf');const {css,body}=printDoc(f.querySelector('[name=pv]:checked')?.value!=='posted',f.pall.checked);const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Schedule ${esc(wkLabel())}</title><style>${css}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`;try{await saveFile(`beekashift-schedule-${S.wk}.html`,html,'text/html');toast('Saved. Open the file to print it.')}catch(e){toast(e?.code==='declined'?'Download canceled':"Couldn't save the file here.")}},
     legal(){modal={type:'legal',doc:id};render();document.querySelector('.modal')?.scrollTo(0,0)},
@@ -945,7 +956,7 @@ app.addEventListener('submit',async ev=>{
   if(f.id==='adds'){const tm=f.st.value.trim();if(!tm)return;modal.list.push({t:tm,p:f.sp.value});render()}
   if(f.id==='printf'){const {css,body}=printDoc(f.querySelector('[name=pv]:checked')?.value!=='posted',f.pall.checked);const pa=document.getElementById('printarea');pa.innerHTML=`<style>${css}</style>${body}`;modal=null;render();setTimeout(()=>{try{window.print()}catch(e){toast("Printing isn't available here. Use Download to print.")}},50);return}
   if(f.id==='connf'){const id=srvId(f.connurl.value);if(!id){modal.err="That doesn't look like a Google Apps Script web app URL. It should look like https://script.google.com/macros/s/…/exec";render();return}modal.busy=true;modal.err='';render();
-    try{const r=await api('hello',{},id);if(!r||!r.ok)throw 0;srv=id;remote=true;try{localStorage.setItem(SKEY,id)}catch(e){}token=null;who=null;S=remoteBlank();modal=r.hasData?null:{type:'setup'};if(r.hasData)toast('Connected. Sign in with your code.')}
+    try{const r=await api('hello',{},id);if(!r||!r.ok)throw 0;srv=id;remote=true;try{localStorage.setItem(SKEY,id)}catch(e){}linkInUrl(id);token=null;who=null;S=remoteBlank();modal=r.hasData?null:{type:'setup'};if(r.hasData)toast('Connected. Sign in with your code.')}
     catch(e){modal={type:'connect',err:"Couldn't reach that script. Check the URL, and that the deployment's access is set to Anyone."}}
     render();return}
   if(f.id==='addjob'){const name=f.jname.value.trim().replace(/\s+/g,' ');if(!name){toast('Type a name for the role');return}if(S.jobs.some(j=>j.name.toLowerCase()===name.toLowerCase())){toast(`There's already a ${name} role`);return}const used=new Set(S.jobs.map(j=>j.c));let c=0;while(used.has(c)&&c<10)c++;if(c>=10)c=S.jobs.length%10;S.jobs.push({k:'J'+uid(),name,area:f.jarea.value,c,alt:[]});refreshJobs();save();toast(`${name} added. Give it to people on the Staff tab.`);render();document.getElementById('jname')?.focus()}
