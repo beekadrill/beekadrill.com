@@ -265,7 +265,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=40;
+const APP_VER=41;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -599,14 +599,25 @@ function reqView(){
   ${!offs.length&&!cl.length?`<div class="card">You're all caught up.</div>`:''}
   </div><aside class="side card"><b>Recent time-off decisions</b><div class="list">${done.map(o=>`<div><span style="font-size:14px">${esc(emp(o.emp)?.name)} · ${dLabel(o.date)} · ${offWhen(o)}</span><span class="${o.status==='approved'?'ok':'muted'}" style="font-size:13px">${o.status==='approved'?'Off approved':'Denied'}</span></div>`).join('')||'<div class="muted">None yet</div>'}</div></aside></div>`;
 }
+let dayAt=null;
 function todayView(){
-  if(DATES.indexOf(todayIso())<0&&wkOf(todayIso())!==S.wk){setTimeout(()=>goWeek(wkOf(todayIso())));}
-  const d=Math.max(0,DATES.indexOf(todayIso()));
-  const on=staff().flatMap(e=>sh(S.posted,e.id,d).map(x=>({e,x}))).sort((a,b)=>tmin(a.x.t)-tmin(b.x.t));
-
-  return `<div><div class="sub">Today</div><h1 style="font-size:28px">${DLONG[d]}</h1></div>
-  <div class="card"><div style="display:flex;flex-direction:column;gap:4px;font-size:14px">${dayLines(d,S.posted)}</div><div class="list" style="margin-top:6px">${on.map(({e,x})=>`<div><span>${esc(e.name)}</span><span class="muted">${esc(x.t)} ${esc(pn(x.p))}</span></div>`).join('')||'<div class="muted">Nobody on the posted schedule today</div>'}</div></div>
-  <div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button class="pri" data-tab="req">Review requests</button></div></div>`;
+  const t=todayIso(),date=dayAt||t;
+  if(wkOf(date)!==S.wk)viewWeek(wkOf(date));
+  const d=DATES.indexOf(date),me=emp(who),mgr=!!me?.mgr,src=S.posted,posted=!!S.postedAt;
+  const rel=date===t?'Today':date===addD(t,1)?'Tomorrow':date===addD(t,-1)?'Yesterday':'Week of '+wkLabel();
+  const on=staff().flatMap(e=>sh(src,e.id,d).map(x=>({e,x}))).sort((a,b)=>tmin(a.x.t)-tmin(b.x.t)||a.e.name.localeCompare(b.e.name));
+  const mine=on.filter(o=>o.e.id===who),myOff=offOfDate(who,date);
+  const nav=`<div class="row" role="group" aria-label="Change day" style="gap:6px;flex-wrap:nowrap"><button data-dnav="-1" aria-label="Previous day" style="padding:0 16px">‹</button><button data-dnav="0" ${date===t?'disabled':''} style="flex:1;font-size:14px">${date===t?'Today':'Back to today'}</button><button data-dnav="1" aria-label="Next day" style="padding:0 16px">›</button></div>
+  <div class="days" style="grid-template-columns:repeat(7,minmax(0,1fr));gap:4px" role="group" aria-label="Days this week">${DATES.map((x,i)=>`<button data-dgo="${x}" ${x===date?'class="pri" aria-current="date"':''} style="padding:0;min-height:44px;font-size:12px;line-height:1.15;${x===t&&x!==date?'border-color:var(--acc);':''}">${WDN[dOf(x).getDay()]}<br><b>${dOf(x).getDate()}</b></button>`).join('')}</div>`;
+  const row=({e,x})=>`<div><span style="font-size:15px">${e.id===who?'<b>'+esc(e.name)+'</b> <span class="pendc">You</span>':esc(e.name)}</span><span class="row" style="gap:6px;flex-wrap:nowrap"><span class="chip ${pcls(x.p)}" style="margin:0">${esc(x.t)} <small>${esc(posName(x.p).toUpperCase())}</small></span></span></div>`;
+  let body;
+  if(isClosed(d))body=`<div class="card">Closed ${date===t?'today':'this day'}.</div>`;
+  else if(!posted)body=`<div class="notice">The schedule for the week of ${wkLabel()} isn't posted yet.</div>`;
+  else body=`${mgr?'':`<div class="card" style="font-size:15px">${mine.length?`You work <b>${mine.map(o=>esc(o.x.t)+' '+esc(pn(o.x.p))).join(' and ')}</b>.`:myOff&&myOff.status==='approved'?`You're off${offAll(myOff)?'':' for '+offWhen(myOff)}.`:"You're not on the schedule."}</div>`}
+  ${mgr?`<div class="card"><div style="display:flex;flex-direction:column;gap:4px;font-size:14px">${dayLines(d,src)}</div></div>`:''}
+  ${PER.map(([p,pl])=>{const l=on.filter(o=>perOf(o.x.t)===p);return l.length?`<div class="card" style="padding:12px 16px"><h2 style="font-size:17px">${pl} <span class="muted" style="font-weight:400;font-size:14px">· ${l.length} ${l.length===1?'person':'people'}</span></h2><div class="list" style="margin-top:4px">${l.map(row).join('')}</div></div>`:''}).join('')||'<div class="card muted">Nobody is on the posted schedule this day.</div>'}`;
+  return `<div><div class="sub">${rel}</div><h1 style="font-size:28px">${dLong(date)}</h1></div>${nav}${body}
+  ${mgr?`<div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button class="pri" data-tab="req">Review requests</button></div></div>`:''}`;
 }
 function floorView(){
   const d=floorDay,rs=S.res.filter(r=>r.day===d&&r.wk===S.wk).sort((a,b)=>tmin(a.time)-tmin(b.time));
@@ -755,10 +766,10 @@ function staffView(){
 /* ---------- employee ---------- */
 function empApp(){
   const me=emp(who);
-  if(!['me','open','off'].includes(tab))tab='me';
+  if(!['me','today','open','off'].includes(tab))tab='me';
   const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
-  const body=tab==='me'?myWeek(me):tab==='open'?openView(me,opens):offView(me);
-  return topBar([['me','My shifts'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off']])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
+  const body=tab==='me'?myWeek(me):tab==='today'?todayView():tab==='open'?openView(me,opens):offView(me);
+  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off']])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a></div></main>`;
 }
 function myWeek(me){
   const draft=me.mgr,src=draft?S.shifts:S.posted,unposted=!S.postedAt||S.dirty;
@@ -891,7 +902,9 @@ document.addEventListener('keydown',e=>{
   else if(e.key==='Enter'&&e.target.dataset?.cell)e.target.click();
 });
 app.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-k],[data-tab],[data-act],[data-cell],[data-fday],[data-sort],[data-ssort],[data-wk]');if(!t)return;
+  const t=ev.target.closest('[data-k],[data-tab],[data-act],[data-cell],[data-fday],[data-sort],[data-ssort],[data-wk],[data-dnav],[data-dgo]');if(!t)return;
+  if(t.dataset.dnav!==undefined){const v=+t.dataset.dnav;dayAt=v?addD(dayAt||todayIso(),v):null;render();document.querySelector(`[data-dnav="${v}"]`)?.focus();return}
+  if(t.dataset.dgo){dayAt=t.dataset.dgo===todayIso()?null:t.dataset.dgo;render();return}
   if(t.dataset.wk!==undefined){const v=+t.dataset.wk;goWeek(v?addD(S.wk,7*v):wkOf(todayIso()));return}
   if(t.dataset.ssort!==undefined){const k=t.dataset.ssort;schedSort=!k?{key:'',dir:1}:schedSort.key===k?{key:k,dir:-schedSort.dir}:{key:k,dir:1};try{localStorage.setItem('shiftable-ssort',JSON.stringify(schedSort))}catch(e){}render();document.querySelector(`[data-ssort="${k}"]`)?.focus();return}
   if(t.dataset.sort!==undefined){const k=t.dataset.sort;staffSort=!k?{key:'',dir:1}:staffSort.key===k?{key:k,dir:-staffSort.dir}:{key:k,dir:1};try{localStorage.setItem('shiftable-sort',JSON.stringify(staffSort))}catch(e){}render();document.querySelector(`[data-sort="${k}"]`)?.focus();return}
@@ -902,7 +915,7 @@ app.addEventListener('click',ev=>{
   if(t.dataset.fday){floorDay=+t.dataset.fday;render();return}
   if(t.dataset.cell){const [e,d]=t.dataset.cell.split('|');modal={type:'cell',e,d:+d,list:JSON.parse(JSON.stringify(sh(S.shifts,e,+d)))};render();document.getElementById('st')?.focus();return}
   const A={
-    lock(){document.querySelector('.toast')?.remove();if(remote){signOutRemote();return}who=null;code='';modal=null;errMsg='';render()},
+    lock(){dayAt=null;document.querySelector('.toast')?.remove();if(remote){signOutRemote();return}who=null;code='';modal=null;errMsg='';render()},
     close(){modal=null;render()},
     printopt(){modal={type:'print'};render()},
     connect(){modal={type:'connect'};render();document.getElementById('connurl')?.focus()},
