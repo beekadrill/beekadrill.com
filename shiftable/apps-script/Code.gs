@@ -12,7 +12,10 @@ var DATA_NAME = 'Beekashift data.json';
 var BK_FOLDER = 'Beekashift backups';
 var KEEP_BACKUPS = 30;
 var ARCH_FOLDER = 'Beekashift archive';
-var ARCH_DAYS = 364;                     // weeks older than about 12 months move to a yearly archive file
+var ARCH_DAYS = 364;
+var BOARD_FILE = 'Beekashift board.json';
+var BOARD_DAYS = 30;                     // team board posts are deleted after 30 days
+var BOARD_MAX = 400;                     // weeks older than about 12 months move to a yearly archive file
 var SESSION_SECONDS = 6 * 60 * 60;      // sign-ins last 6 hours
 var MAX_FAILS = 8, FAIL_WINDOW = 900, LOCK_SECONDS = 300;
 
@@ -76,6 +79,48 @@ function getBackup_(id) {
   if (!/^b\d+$/.test(String(id))) return null;
   var it = folder_().getFilesByName(id + '.json');
   return it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString()) : null;
+}
+
+/* ---------- team board: its own file, never in backups, posts kept 30 days ---------- */
+function boardRead_() {
+  var id = props_().getProperty('boardId');
+  if (id) { try { return JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString()).posts || []; } catch (x) {} }
+  return [];
+}
+function boardWrite_(posts) {
+  var txt = JSON.stringify({ posts: posts }), id = props_().getProperty('boardId');
+  if (id) { try { DriveApp.getFileById(id).setContent(txt); return; } catch (x) {} }
+  props_().setProperty('boardId', DriveApp.createFile(BOARD_FILE, txt, 'application/json').getId());
+}
+function boardPrune_(posts) {
+  var cut = Date.now() - BOARD_DAYS * 864e5;
+  return posts.filter(function (p) { return p && p.t >= cut; }).slice(-BOARD_MAX);
+}
+function cleanMsg_(v) {
+  return String(v || '').replace(/(\+?\(?\d[\d\s().-]{6,}\d)/g, '').replace(/\S+@\S+\.\S+/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 300);
+}
+function boardAct_(r, s) {
+  var posts = boardRead_(), before = posts.length, pr = boardPrune_(posts), changed = pr.length !== before;
+  posts = pr;
+  if (r.a === 'post') {
+    var txt = cleanMsg_(r.text);
+    if (!txt) return { ok: false, err: 'invalid', msg: 'Write something first' };
+    posts.push({ id: Utilities.getUuid().slice(0, 12), emp: s.id, t: Date.now(), text: txt });
+    posts = boardPrune_(posts); changed = true;
+  } else if (r.a === 'delpost' || r.a === 'pinpost') {
+    var p = posts.filter(function (x) { return x.id === r.id; })[0];
+    if (!p) return { ok: true, posts: posts };
+    if (r.a === 'delpost') {
+      if (!s.mgr && p.emp !== s.id) return { ok: false, err: 'not_allowed' };
+      posts = posts.filter(function (x) { return x !== p; });
+    } else {
+      if (!s.mgr) return { ok: false, err: 'not_allowed' };
+      if (r.pin) p.pin = true; else delete p.pin;
+    }
+    changed = true;
+  }
+  if (changed) boardWrite_(posts);
+  return { ok: true, posts: posts };
 }
 
 /* ---------- archive: old weeks move to one file per year, so the live file stays small ---------- */
@@ -253,6 +298,7 @@ function handle_(r) {
   if (!s) return { ok: false, err: 'signed_out' };
   if (r.a === 'logout') { cache_().remove('t_' + r.token); return { ok: true }; }
   if (r.a === 'get') return { ok: true, me: s.id, mgr: s.mgr, ver: env.ver, data: view_(d, s) };
+  if (r.a === 'board' || r.a === 'post' || r.a === 'delpost' || r.a === 'pinpost') return boardAct_(r, s);
 
   /* manager only */
   if (r.a === 'save' || r.a === 'backups' || r.a === 'backupNow' || r.a === 'restore' || r.a === 'archive') {

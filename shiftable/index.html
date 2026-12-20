@@ -43,6 +43,7 @@ label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;
 .tabs{display:flex;flex-wrap:wrap;gap:4px}
 .tabs button{background:transparent;border:0;color:#C9CDD1;font-size:14px;padding:0 14px}
 .tabs button[aria-current=page]{background:#33383E;color:#fff}
+@media (max-width:520px){.tabs{flex-wrap:nowrap;gap:2px;width:100%;justify-content:space-between}.tabs button{padding:0 7px;font-size:13px;white-space:nowrap}.tabs .badge{margin-left:3px}}
 .badge{display:inline-block;background:#E8833A;color:#1B1E22;border-radius:10px;padding:0 7px;font-size:12px;font-weight:700;margin-left:6px}
 .who{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:13px;color:#C9CDD1}
 .who button{background:transparent;color:#fff;border-color:#50565C;font-size:14px}
@@ -79,6 +80,16 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(340px,100%)}
 .pad button{height:72px;font-size:28px;font-weight:500;border-radius:16px}
 .pad .ghost{font-size:16px;color:var(--mut)}
+.team{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.bcomp{display:flex;flex-direction:column;gap:8px}.bcomp label{font-size:13px;color:var(--mut);font-weight:600}
+.bcomp textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical;min-height:80px}
+.posts{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+.post{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.post.pinned{border-color:var(--acc,#0F6E66);box-shadow:inset 3px 0 0 var(--acc,#0F6E66)}
+.post .ph{display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:14px}.post .ph .muted{font-size:12px;margin-left:auto}
+.ptag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}.ptag.pin{color:var(--acc,#0F6E66)}
+.post .pt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.post .pa{display:flex;gap:4px;justify-content:flex-end}.post .pa button{min-height:32px;padding:0 8px;font-size:13px}
 .demo{font-size:13px;color:var(--mut);text-align:center;max-width:420px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 14px}
 .err{color:var(--warn);font-weight:600;min-height:24px;font-size:15px}
 .login-week{display:block}.login-help{display:block}
@@ -166,7 +177,7 @@ const pn=p=>posName(p).toLowerCase();
 const jobName=k=>(S.jobs.find(j=>j.k===k)||{}).name||posName(k);
 const pcls=p=>{const j=jobOfPos(p);return `jc${j?(j.c%10):9}${j&&j.k!==p?' alt':''}`};
 const TIMES=['10:15','11:00','11:30','12:00','2:30','3:00','3:30','4:00','4:30','5:00','5:30'];
-const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 3';
+const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 4';
 const LEGAL={
 privacy:{title:'Privacy Policy',html:`
 <p class="sub">Effective ${LEGAL_DATE} (${LEGAL_REV})</p>
@@ -179,8 +190,11 @@ privacy:{title:'Privacy Policy',html:`
 <li>your job roles, employment type (full-time, part-time or fill-in) and weekly shift limits</li>
 <li>the days and shifts you can't work, must work or prefer</li>
 <li>your scheduled shifts, time-off requests (date and lunch or dinner only, no reasons) and open-shift requests</li>
+<li>posts you write on the Team board, for 30 days</li>
 <li>whether you're on the pickup list or have manager access</li>
 </ul>
+<h3>Team board</h3>
+<p>The Team board keeps each post's text, who posted it and when. Posts are deleted automatically after 30 days, and they aren't copied into backups. Anything that looks like a phone number or email address is removed when a post is made. Everyone at your workplace who can sign in can read the board. You can delete your own posts, and managers can delete any post. Please don't post personal details about yourself or anyone else, such as health information, contact details or private matters.</p>
 <h3>What we store about guests</h3>
 <p>Reservations keep a date, a time, a party size and an optional short note about the party, such as a birthday, a high chair or a seating request. Guest names and phone numbers are never stored. Notes are meant for party details only; anything that looks like a phone number or email address is removed automatically, and notes are deleted after the reservation date. Reservations and their notes are visible to managers only.</p>
 <h3>What we don't do</h3>
@@ -193,11 +207,11 @@ privacy:{title:'Privacy Policy',html:`
 <p>The website version shows one small banner ad, served by Google AdSense, at the bottom of some pages after you sign in. Ads are never shown on the sign-in screen, in popups or in the Claude version.</p>
 <p>Google and its partners may use cookies or similar technology to show ads based on your visits to this and other websites. Beekashift never gives Google or any advertiser your schedule, your name, your sign-in code or anything else you enter in the app. You can turn off personalized ads at <a href="https://myadcenter.google.com" target="_blank" rel="noopener">My Ad Center</a>, and read how Google uses information from sites that show its ads at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads are shown.</p><!--/ADS-->
 <h3>Who can see it</h3>
-<p>Managers at your workplace can see and change everything listed above, including sign-in codes. Employees see their own shifts and requests, the posted schedule and open shifts. They can't see other people's codes or availability.</p>
+<p>Managers at your workplace can see and change everything listed above, including sign-in codes. Employees see their own shifts and requests, the posted schedule, open shifts and the Team board. They can't see other people's codes or availability.</p>
 <h3>Where it's kept</h3>
 <p>On the website version, your workplace's data is saved in a file in the Google Drive of the manager who connected it, through a Google Apps Script they control. Sign-in codes are checked there, and nothing from the schedule is stored on your device. On phones, you sign in again each time you open the app. On the Claude version, data is saved with Anthropic's Claude, with a working copy in the browser. The demo keeps sample data only in your browser. Automatic backups are kept so mistakes can be undone, and older ones are deleted automatically.</p>
 <h3>How long it's kept, and removing it</h3>
-<p>Information stays until a manager changes or removes it. When a manager removes an employee, that person is taken off the staff list and the current schedule. Copies can stay in backups until those backups are replaced. Open shifts are removed automatically after their date passes. To have your information corrected or removed, ask a manager at your workplace.</p>
+<p>Information stays until a manager changes or removes it. When a manager removes an employee, that person is taken off the staff list and the current schedule. Copies can stay in backups until those backups are replaced. Open shifts are removed automatically after their date passes, and Team board posts after 30 days. To have your information corrected or removed, ask a manager at your workplace.</p>
 <h3>Security</h3>
 <p>Data travels over encrypted connections, and too many wrong sign-in codes pauses sign-in for a few minutes. Keep your sign-in code to yourself, and sign out on shared devices. No system is perfectly secure, so the app is designed to hold as little personal information as possible.</p>
 <h3>Children</h3>
@@ -218,10 +232,10 @@ terms:{title:'Terms of Use',html:`
 <h3>4. Acceptable use</h3>
 <p>You agree not to:</p>
 <ul>
-<li>enter personal information about anyone beyond an employee's first name and last initial, such as names, phone numbers, email or home addresses, or a specific person's health details. Reservation notes are for party details only (for example \"birthday, high chair\" or \"1 nut allergy\"), never who the guest is</li>
+<li>enter personal information about anyone beyond an employee's first name and last initial, such as names, phone numbers, email or home addresses, or a specific person's health details. Reservation notes are for party details only (for example \"birthday, high chair\" or \"1 nut allergy\"), never who the guest is. Team board posts follow the same rule: no contact details, health details or private matters about anyone</li>
 <li>access accounts, codes or data you aren't permitted to</li>
 <li>try to break, overload, copy or get around the app's security</li>
-<li>use the app for anything illegal, harmful, harassing or discriminatory</li>
+<li>use the app, including the Team board, for anything illegal, harmful, harassing or discriminatory</li>
 </ul>
 <h3>5. Managers' responsibilities</h3>
 <p>Managers are responsible for who gets access, for the accuracy of what they enter, for keeping sign-in codes private, and for following the employment, scheduling and privacy laws that apply to their workplace. Managers may remove a person's access at any time.</p>
@@ -288,7 +302,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=46;
+const APP_VER=47;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -341,6 +355,60 @@ async function openArch(k){
 }
 /* what gets saved: always the live week, never an archived week being viewed */
 function PS(){const c=JSON.parse(JSON.stringify(S));if(AV){const L=AV.live;c.wk=L.wk;c.shifts=JSON.parse(JSON.stringify(L.shifts));c.posted=JSON.parse(JSON.stringify(L.posted));c.postedAt=L.postedAt;c.dirty=L.dirty}return c}
+/* ---------- team board: posts kept 30 days, stored apart from the schedule and backups ---------- */
+const BOARD_DAYS=30,BOARD_MAX=400,BKEY='beekashift-board';
+let BOARD=[],boardFor=null,bDraft='';
+const EMAIL_RX=/\S+@\S+\.\S+/g;
+const cleanMsg=v=>String(v||'').replace(PHONE_RX,'').replace(EMAIL_RX,'').replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,300);
+const boardPrune=ps=>{const cut=Date.now()-BOARD_DAYS*864e5;return (ps||[]).filter(p=>p&&p.t>=cut).slice(-BOARD_MAX)};
+const seenKey=()=>'beekashift-seen-'+who;
+const boardSeen=()=>{try{return +localStorage.getItem(seenKey())||0}catch(e){return 0}};
+const boardUnread=()=>who&&tab!=='team'?BOARD.filter(p=>p.emp!==who&&p.t>boardSeen()).length:0;
+function markSeen(){const m=Math.max(0,...BOARD.map(p=>p.t));if(m>boardSeen())try{localStorage.setItem(seenKey(),String(m))}catch(e){}}
+function demoPosts(){const by=n=>(S.emps.find(e=>e.name===n)||{}).id,h=36e5,now=Date.now(),L=[
+  [by('Robin G.'),now-50*h,'Holiday menu starts Monday. Tasting at 3:00 on Sunday for anyone who can make it.',1],
+  [by('Chris D.'),now-26*h,'Dish machine is acting up again. Left a note for the morning crew.'],
+  [by('Maya L.'),now-5*h,'Anyone want my Saturday lunch? I put it in Open shifts.'],
+  [by('Jordan T.'),now-4*h,'I can take it if nobody else does.']];
+  return L.filter(x=>x[0]).map((x,i)=>Object.assign({id:'demo'+i,emp:x[0],t:x[1],text:x[2]},x[3]?{pin:true}:{}))}
+function boardApply(op,args,ps){
+  ps=boardPrune(ps);const me=emp(who);
+  if(op==='post'){const text=cleanMsg(args.text);if(!text)return {err:'Write something first'};ps.push({id:Math.random().toString(36).slice(2,14),emp:who,t:Date.now(),text})}
+  else if(op==='delpost'||op==='pinpost'){const p=ps.find(x=>x.id===args.id);if(p){
+    if(op==='delpost'){if(!me?.mgr&&p.emp!==who)return {err:'You can only delete your own posts'};ps=ps.filter(x=>x!==p)}
+    else{if(!me?.mgr)return {err:'Only managers can pin posts'};if(args.pin)p.pin=true;else delete p.pin}}}
+  return boardPrune(ps);
+}
+async function boardDo(op,args={}){
+  if(!who)return false;
+  try{
+    if(remote){const r=await api(op,args);if(r.ok){BOARD=r.posts||[];return true}if(r.err==='signed_out'){signOutRemote(ERR.signed_out);return false}if(op!=='board')toast(r.msg||'Couldn\'t reach the board. Try again.');return false}
+    if(inClaude){if(!db||!cloudReady)return false;const ref=db.doc('board/posts'),snap=await ref.get(),cur=snap.exists?(snap.data().posts||[]):[];
+      const res=op==='board'?boardPrune(cur):boardApply(op,args,cur);if(res.err){toast(res.err);return false}
+      if(op!=='board'||res.length!==cur.length)await ref.set({posts:res,at:Date.now()});BOARD=res;return true}
+    let cur=null;try{cur=JSON.parse(localStorage.getItem(BKEY)||'null')}catch(e){}
+    if(!Array.isArray(cur))cur=demoPosts();
+    const res=op==='board'?boardPrune(cur):boardApply(op,args,cur);if(res.err){toast(res.err);return false}
+    try{localStorage.setItem(BKEY,JSON.stringify(res))}catch(e){}BOARD=res;return true;
+  }catch(e){if(op!=='board')toast('Couldn\'t reach the board. Try again.');return false}
+}
+async function refreshBoard(){
+  if(!who||document.visibilityState!=='visible')return;
+  const before=JSON.stringify(BOARD);if(!await boardDo('board'))return;
+  if(JSON.stringify(BOARD)!==before&&!modal)render();
+}
+setInterval(refreshBoard,60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshBoard()});
+function boardTime(t){const d=Date.now()-t;if(d<6e4)return 'just now';if(d<36e5)return Math.floor(d/6e4)+' min ago';if(d<864e5)return Math.floor(d/36e5)+' hr ago';return new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+function teamView(){
+  const me=emp(who),ps=BOARD.slice().sort((a,b)=>(!!b.pin-!!a.pin)||b.t-a.t);
+  const item=p=>{const e=emp(p.emp),mine=p.emp===who;return `<li class="post${p.pin?' pinned':''}"><div class="ph"><b>${esc(e?e.name:'Former staff')}</b>${e?.mgr?'<span class="ptag">Manager</span>':''}${p.pin?'<span class="ptag pin">Pinned</span>':''}<span class="muted">${boardTime(p.t)}</span></div><div class="pt">${esc(p.text)}</div>${me.mgr||mine?`<div class="pa">${me.mgr?`<button class="ghost" data-act="bpin" data-id="${esc(p.id)}">${p.pin?'Unpin':'Pin to top'}</button>`:''}<button class="ghost" data-act="bdel" data-id="${esc(p.id)}">Delete</button></div>`:''}</li>`};
+  return `<div class="team"><h1>Team board</h1>
+  <div class="card bcomp"><label for="bmsg">Post to everyone</label><textarea id="bmsg" rows="3" maxlength="300" placeholder="Shift notes, questions, reminders. No phone numbers or personal details.">${esc(bDraft)}</textarea>
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="muted" id="bleft" style="font-size:12px">${300-bDraft.length} characters left</span><button class="pri" data-act="bpost">Post</button></div></div>
+  ${ps.length?`<ul class="posts">${ps.map(item).join('')}</ul>`:`<div class="card muted" style="font-size:15px">No posts yet. Anything posted here is seen by everyone on the team.</div>`}
+  <div class="muted" style="font-size:12px;text-align:center">Posts are deleted automatically after 30 days. Phone numbers and emails are removed. Managers can delete any post.</div></div>`;
+}
 function goWeek(k){if(isArchWk(k)){openArch(k);return}exitArch();stash();const w=S.weeks[k]||(S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false});S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S);save();render()}
 const wkShifts=k=>k===S.wk?S.shifts:((S.weeks[k]=S.weeks[k]||{shifts:{},posted:{},postedAt:'',dirty:false}).shifts);
 const wkPosted=k=>k===S.wk?S.posted:((S.weeks[k]=S.weeks[k]||{shifts:{},posted:{},postedAt:'',dirty:false}).posted);
@@ -597,12 +665,12 @@ function topBar(tabs){
 function mgrApp(){
   const p=pending();
   if(narrow.matches){
-    if(!['today','req','me','backups'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='backups'?backupView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+    if(!['today','req','team','me','backups'].includes(tab))tab='today';
+    return topBar([['today','Today'],['req','Requests',p],['team','Team',boardUnread()],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='backups'?backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
   }
   if(tab==='today')tab='sched';
-  const body={backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
-  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+  const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
+  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Team',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function coverage(){
   return `<section class="days" aria-label="Coverage by day">${DAYS.map((l,d)=>{
@@ -838,10 +906,10 @@ function staffView(){
 /* ---------- employee ---------- */
 function empApp(){
   const me=emp(who);
-  if(!['me','today','open','off'].includes(tab))tab='me';
+  if(!['me','today','open','off','team'].includes(tab))tab='me';
   const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
-  const body=tab==='me'?myWeek(me):tab==='today'?todayView():tab==='open'?openView(me,opens):offView(me);
-  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off']])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+  const body=tab==='me'?myWeek(me):tab==='today'?todayView():tab==='open'?openView(me,opens):tab==='team'?teamView():offView(me);
+  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off'],['team','Team',boardUnread()]])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function myWeek(me){
   const draft=me.mgr,src=draft?S.shifts:S.posted,unposted=!S.postedAt||S.dirty;
@@ -979,6 +1047,8 @@ function placeAd(){
 }
 function render(){
   if(S.open.some(o=>o.date&&o.date<todayIso())){S.open=S.open.filter(o=>!(o.date&&o.date<todayIso()));save()}
+  if(who!==boardFor){boardFor=who;bDraft='';BOARD=[];if(who)boardDo('board').then(ok=>{if(ok&&!modal)render()})}
+  if(who&&tab==='team')markSeen();
   const focusId=document.activeElement?.id;
   app.innerHTML=(who?(emp(who)?.mgr?mgrApp():empApp()):loginView())+modalView();
   if(focusId)document.getElementById(focusId)?.focus();
@@ -1031,6 +1101,12 @@ app.addEventListener('click',ev=>{
     async bknow(){await makeBackup('Made by you');toast('Backup saved');render()},
     restore(){const b=backups.find(x=>x.id===id);if(!b)return;modal={type:'confirm',title:'Restore this backup?',body:`Everything goes back to how it was on ${new Date(b.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${b.meta||''}). A backup of what you have now is made first.`,act:'dorestore',btn:'Restore',bid:id};render()},
     async dorestore(){if(remote){const id=modal.bid;modal=null;try{await pushSaveNow();const r=await api('restore',{id});if(r.ok){S=migrate(r.data);sver=r.ver;await loadBackups();toast('Backup restored')}else toast(r.msg||ERR[r.err]||'Restore failed')}catch(e){toast('Couldn\'t reach your Google script.')}render();return}const b=backups.find(x=>x.id===modal.bid);modal=null;if(!b)return;await makeBackup('Automatic: before restore');S=migrate(JSON.parse(JSON.stringify(b.data)));save();toast('Backup restored');render()},
+    bpost(){const v=bDraft.trim();if(!v){toast('Write something first');document.getElementById('bmsg')?.focus();return}
+      const cut=v.search(PHONE_RX)>=0||v.search(EMAIL_RX)>=0;
+      boardDo('post',{text:v}).then(ok=>{if(ok){bDraft='';markSeen();render();toast(cut?'Posted. Phone numbers and emails were removed.':'Posted to the team')}})},
+    bdel(){modal={type:'confirm',title:'Delete this post?',body:'It will be removed for everyone.',act:'bdodel',btn:'Delete',pid:id};render()},
+    bdodel(){const pid=modal?.pid;modal=null;render();boardDo('delpost',{id:pid}).then(ok=>{if(ok){render();toast('Post deleted')}})},
+    bpin(){const p=BOARD.find(x=>x.id===id);boardDo('pinpost',{id,pin:!p?.pin}).then(ok=>{if(ok){render();toast(p?.pin?'Unpinned':'Pinned to the top')}})},
     archgo(){const v=document.getElementById('archd')?.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Pick a date first');return}tab='sched';goWeek(wkOf(v))},
     async export(){const n=new Date(),f=`beekashift-backup-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;try{await saveFile(f,JSON.stringify({app:'Beekashift',at:Date.now(),data:PS()},null,1),'application/json');toast('Backup file saved')}catch(e){toast(e?.code==='declined'?'Download canceled':'Couldn\'t save the file here. Try Copy backup as text.')}},
     async copybk(){try{await navigator.clipboard.writeText(JSON.stringify({app:'Beekashift',at:Date.now(),data:PS()}));toast('Copied. Paste it somewhere safe.')}catch(e){toast('Copying isn\'t allowed here. Use Download backup file.')}},
@@ -1077,6 +1153,7 @@ app.addEventListener('submit',async ev=>{
   if(f.id==='offf'){const date=f.offdate.value;if(!date){toast('Pick a day');return}if(date<todayIso()){toast('Pick today or a later day');return}const d=posOf(date);if(closedOn(date)){toast("We're closed that day");return}const periods=[f.offlunch.checked&&'lunch',f.offdinner.checked&&'dinner'].filter(Boolean);if(!periods.length){toast('Check lunch, dinner or both');return}const prev=offOfDate(who,date);if(prev&&periods.some(x=>offPer(prev).includes(x))){toast('You already asked for that shift');return}S.off.push({id:uid(),emp:who,date,day:d,wk:wkOf(date),status:'pending',periods});save();toast('Request sent');render()}
   if(f.id==='empf'){keepEmpForm();const e=modal.e;if(!e.name.trim())return;if(!e.roles.length){toast('Pick at least one role');return}S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id);if(i<0)S.emps.push(e);else S.emps[i]=e;modal=null;save();toast('Saved');render()}
 });
+app.addEventListener('input',ev=>{if(ev.target.id==='bmsg'){bDraft=ev.target.value;const l=document.getElementById('bleft');if(l)l.textContent=(300-bDraft.length)+' characters left'}});
 app.addEventListener('change',async ev=>{
   const t=ev.target;
   if(modal?.type==='cell'&&(t.dataset.et!==undefined||t.dataset.ep!==undefined)){const i=+(t.dataset.et??t.dataset.ep);if(t.dataset.et!==undefined){const v=t.value.trim();if(/^\d{1,2}:\d{2}$/.test(v))modal.list[i].t=v;else{toast('Use a time like 4:30');t.value=modal.list[i].t;return}}else modal.list[i].p=t.value;render();return}

@@ -35,6 +35,7 @@ In **Settings → Workplace connection**, tap **Copy staff link** and send it to
 - `Beekashift data.json` in your Google Drive: the schedule, staff (first name and last initial only), roles, availability, time-off dates, and reservation times, party sizes and short party notes (phone numbers and emails are stripped from notes, and notes are deleted after the reservation date). No guest names or phone numbers.
 - `Beekashift backups` folder: one file per backup, made at setup, daily, before a restore and when a manager taps Back up now. The newest 30 are kept.
 - `Beekashift archive` folder: one file per year (`Beekashift archive 2025.json` and so on). Weeks more than about 12 months old, with their time off and reservations, move here when a manager saves, so the live file stays small and phones load fast. Managers can still open and print those weeks from Backups → Past schedules. Staff can't see the archive.
+- `Beekashift board.json` in your Google Drive: Team board posts (who posted, when, and the text). Posts are deleted after 30 days, phone numbers and emails are removed, and this file is never copied into backups.
 - Staff devices keep nothing from the schedule. On phones, people sign in again each time they open the app.
 
 ## Updating the script later
