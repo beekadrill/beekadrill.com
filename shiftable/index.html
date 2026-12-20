@@ -307,7 +307,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=49;
+const APP_VER=50;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -362,7 +362,7 @@ async function openArch(k){
 function PS(){const c=JSON.parse(JSON.stringify(S));if(AV){const L=AV.live;c.wk=L.wk;c.shifts=JSON.parse(JSON.stringify(L.shifts));c.posted=JSON.parse(JSON.stringify(L.posted));c.postedAt=L.postedAt;c.dirty=L.dirty}return c}
 /* ---------- push notifications (website version only; Firebase Cloud Messaging) ---------- */
 // Public Firebase web settings. Leave apiKey empty to hide notifications entirely.
-const PUSH_CFG={apiKey:'',authDomain:'',projectId:'',messagingSenderId:'',appId:'',vapidKey:''};
+const PUSH_CFG={apiKey:'AIzaSyCbBzULLzddL7aZUExYXEuhuVStTldvKLY',authDomain:'beekashift.firebaseapp.com',projectId:'beekashift',storageBucket:'beekashift.firebasestorage.app',messagingSenderId:'602491441529',appId:'1:602491441529:web:8af55fb4a66cfe168e5fa8',vapidKey:'BLAZQe0Ge0I_QkLBlEGTRZ-mmG83x6CcOVbX-8iFFh-g1irhvRHeECGLrkLbpd-cuxs0OXFeJA6M3S0z8wcLEUo'};
 const FB_JS='https://www.gstatic.com/firebasejs/10.12.2/',PKEY='beekashift-push';
 const PUSH_LABELS=[['open','Shifts up for grabs'],['posted','New schedule posted'],['changed','My shifts changed after posting'],['mine','My time off and pickups approved or not'],['took','Someone picked up my shift'],['req','New requests to review',1],['pin','Pinned Team board posts'],['board','Every Team board post']];
 let PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};
