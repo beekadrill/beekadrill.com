@@ -309,7 +309,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=51;
+const APP_VER=52;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -384,12 +384,23 @@ async function pushLoad(){
   if(!pushShow()||!who||PUSHST.loading)return;
   PUSHST.loading=true;PUSHST.for=who;
   try{const r=await api('pushprefs',{token2:devTok()});if(r.ok){PUSHST.prefs=r.prefs;PUSHST.on=r.on;PUSHST.ready=r.ready}}catch(e){}
-  PUSHST.loading=false;if(tab==='me'&&!modal)render();
+  PUSHST.loading=false;
+  if(pushAskDue()){snoozeAsk(1);modal={type:'pushask'};render()}else if(tab==='me'&&!modal)render();
 }
 // After signing in on a phone that already has notifications on: make sure they go to whoever signed in
 async function pushResync(){
   if(!pushShow()||!devTok()||!pushCan()||Notification.permission!=='granted')return;
   try{const t=await fcmToken();if(t){try{localStorage.setItem(PKEY,t)}catch(e){}await api('pushsub',{token2:t,link:staffLink()})}}catch(e){}
+}
+// Ask once after sign-in (a tap is required before the phone's own prompt can appear)
+const askKey=()=>'beekashift-pushask-'+who;
+const snoozeAsk=days=>{try{localStorage.setItem(askKey(),String(Date.now()+days*864e5))}catch(e){}};
+function pushAskDue(){
+  if(!pushShow()||!who||!PUSHST.prefs||!PUSHST.ready||PUSHST.on||modal)return false;
+  const ios=isIOS&&!standalone();
+  if(!ios&&(!pushCan()||Notification.permission==='denied'))return false;
+  let until=0;try{until=+localStorage.getItem(askKey())||0}catch(e){}
+  return Date.now()>until;
 }
 function notifCard(){
   if(!pushShow())return '';
@@ -686,7 +697,7 @@ let checking=false,backupsLoaded=false;
 async function remoteLogin(c){
   checking=true;render();
   try{const r=await api('login',{code:c});checking=false;
-    if(r.ok){signedIn(r);tab=r.mgr?(narrow.matches?'today':'sched'):'me';errMsg='';PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};pushResync()}
+    if(r.ok){signedIn(r);tab=r.mgr?(narrow.matches?'today':'sched'):'me';errMsg='';PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};pushResync().finally(pushLoad)}
     else if(r.err==='locked'||r.wait){lockUntil=Date.now()+(r.wait||300)*1000;const iv=setInterval(()=>{if(who){clearInterval(iv);return}render();if(Date.now()>=lockUntil)clearInterval(iv)},1000)}
     else if(r.err==='not_set_up')errMsg='This workplace isn\'t set up yet. A manager needs to finish setup.';
     else errMsg="That code didn't match.";
@@ -1056,6 +1067,11 @@ function modalView(){
     <div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Start with sample data</b><div class="muted" style="font-size:13px">Sample staff to replace with your own. Sign in with 1111 to start, then change that code on the Staff tab.</div><button data-act="setupdemo">Start with sample data</button></div>
     ${modal.err?`<div class="warnl">${esc(modal.err)}</div>`:''}
     <div class="row" style="justify-content:flex-end"><button data-act="setupcancel">Cancel</button></div></div></div>`}
+  if(modal.type==='pushask'){const ios=isIOS&&!standalone();
+    return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Notifications"><h2 style="font-size:22px">${ios?'Get notifications on your iPhone':'Turn on notifications?'}</h2>
+    <div style="font-size:15px">${ios?'Add Beekashift to your Home Screen: tap the Share button, then <b>Add to Home Screen</b>. Open it from there to turn on notifications for open shifts, new schedules and your requests.':'Find out right away when a shift is up for grabs, the schedule is posted, or your requests are answered. You can pick which ones under My shifts, and turn them off any time.'}</div>
+    <div class="row" style="justify-content:flex-end"><button data-act="pushlater">${ios?'Got it':'Not now'}</button>${ios?'':'<button class="pri" data-act="pushon">Turn on</button>'}</div></div></div>`;
+  }
   if(modal.type==='confirm'){
     return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="${esc(modal.title)}"><h2 style="font-size:22px">${esc(modal.title)}</h2><div style="font-size:15px">${esc(modal.body)}</div>
     <div class="row" style="justify-content:flex-end"><button data-act="close">${esc(modal.no||'Cancel')}</button><button class="warnb" data-act="${modal.act}">${esc(modal.btn)}</button></div></div></div>`;
@@ -1154,7 +1170,9 @@ app.addEventListener('click',ev=>{
     async bknow(){await makeBackup('Made by you');toast('Backup saved');render()},
     restore(){const b=backups.find(x=>x.id===id);if(!b)return;modal={type:'confirm',title:'Restore this backup?',body:`Everything goes back to how it was on ${new Date(b.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${b.meta||''}). A backup of what you have now is made first.`,act:'dorestore',btn:'Restore',bid:id};render()},
     async dorestore(){if(remote){const id=modal.bid;modal=null;try{await pushSaveNow();const r=await api('restore',{id});if(r.ok){S=migrate(r.data);sver=r.ver;await loadBackups();toast('Backup restored')}else toast(r.msg||ERR[r.err]||'Restore failed')}catch(e){toast('Couldn\'t reach your Google script.')}render();return}const b=backups.find(x=>x.id===modal.bid);modal=null;if(!b)return;await makeBackup('Automatic: before restore');S=migrate(JSON.parse(JSON.stringify(b.data)));save();toast('Backup restored');render()},
+    pushlater(){snoozeAsk(isIOS&&!standalone()?30:7);modal=null;render()},
     async pushon(){
+      if(modal?.type==='pushask')modal=null;
       if(!pushCan()){toast("This browser can't show notifications.");return}
       let perm='default';try{perm=await Notification.requestPermission()}catch(e){}
       if(perm!=='granted'){toast(perm==='denied'?'Notifications are blocked. You can allow them in your settings.':'Notifications not turned on');render();return}
@@ -1164,7 +1182,7 @@ app.addEventListener('click',ev=>{
       catch(e){toast("Couldn't turn on notifications. Try again in a moment.")}
       PUSHST.busy=false;render()},
     async pushoff(){const t=devTok();PUSHST.busy=true;render();
-      try{const r=await api('pushunsub',{token2:t});if(r.ok){PUSHST.on=false;PUSHST.prefs=r.prefs}try{localStorage.removeItem(PKEY)}catch(e){}try{await firebase.messaging().deleteToken()}catch(e){}toast('Notifications are off on this device')}catch(e){toast("Couldn't reach your workplace. Try again.")}
+      try{const r=await api('pushunsub',{token2:t});if(r.ok){PUSHST.on=false;PUSHST.prefs=r.prefs}try{localStorage.removeItem(PKEY)}catch(e){}try{await firebase.messaging().deleteToken()}catch(e){}snoozeAsk(365);toast('Notifications are off on this device')}catch(e){toast("Couldn't reach your workplace. Try again.")}
       PUSHST.busy=false;render()},
     bpost(){const v=bDraft.trim();if(!v){toast('Write something first');document.getElementById('bmsg')?.focus();return}
       const cut=v.search(PHONE_RX)>=0||v.search(EMAIL_RX)>=0;
