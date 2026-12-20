@@ -85,7 +85,7 @@ function getBackup_(id) {
   return it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString()) : null;
 }
 
-/* ---------- team board: its own file, never in backups, posts kept 30 days ---------- */
+/* ---------- Chat (team message board): its own file, never in backups, messages kept 30 days ---------- */
 function boardRead_() {
   var id = props_().getProperty('boardId');
   if (id) { try { return JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString()).posts || []; } catch (x) {} }
@@ -113,7 +113,7 @@ function boardAct_(r, s, d) {
     posts = boardPrune_(posts); changed = true;
     var pn = nameOf_(d || {}, s.id);
     boardWrite_(posts); changed = false;
-    pushSend_([{ to: everyone_(d || {}, s.id), type: 'board', title: pn + ' on the Team board', body: txt.slice(0, 120) }]);
+    pushSend_([{ to: everyone_(d || {}, s.id), type: 'board', title: pn + ' in Chat', body: txt.slice(0, 120) }]);
   } else if (r.a === 'delpost' || r.a === 'pinpost') {
     var p = posts.filter(function (x) { return x.id === r.id; })[0];
     if (!p) return { ok: true, posts: posts };
