@@ -18,6 +18,8 @@
 :root{color-scheme:light dark;--bg:light-dark(#F4F4F1,#121416);--card:light-dark(#FFFFFF,#1C1F22);--soft:light-dark(#FAFAF8,#24282C);--ink:light-dark(#1B1E22,#ECEEF0);--mut:light-dark(#5A6168,#A3AAB1);--line:light-dark(#E1E2DE,#32373C);--acc:light-dark(#0F6E66,#46BBAC);--accInk:light-dark(#FFFFFF,#0B1F1C);--accBg:light-dark(#E3F1EE,#173431);--warn:light-dark(#A8460B,#F2A26B);--warnBg:light-dark(#FDF0E4,#3A2516);--blue:light-dark(#1D3FA8,#9DB4F5);--blueBg:light-dark(#E8EEFC,#1D2744);--top:#1B1E22;--hatch:light-dark(#E6E7E3,#2A2E32)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
+html,body,a,button,input,select,textarea,label,td,[data-cell]{touch-action:manipulation}html{-webkit-text-size-adjust:100%}
+@media (pointer:coarse){input,select,textarea{font-size:16px!important}}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
 button,input,select{font:inherit;color:inherit}
@@ -307,7 +309,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=50;
+const APP_VER=51;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
