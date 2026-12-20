@@ -11,6 +11,7 @@
 <link rel="icon" href="/beekashift/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/beekashift/apple-touch-icon.png">
 <meta name="theme-color" content="#1B1E22">
+<link rel="manifest" href="manifest.webmanifest">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
@@ -80,6 +81,7 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(340px,100%)}
 .pad button{height:72px;font-size:28px;font-weight:500;border-radius:16px}
 .pad .ghost{font-size:16px;color:var(--mut)}
+.ncard{display:flex;flex-direction:column;gap:10px}.ncard h2{font-size:19px}.ncard summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.nlist{display:flex;flex-direction:column;gap:2px;margin:6px 0}.ncard label.nrow{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;align-items:center;font-size:15px;font-weight:400;color:var(--ink);min-height:44px;margin:0}.ncard label.nrow input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}
 .team{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .bcomp{display:flex;flex-direction:column;gap:8px}.bcomp label{font-size:13px;color:var(--mut);font-weight:600}
 .bcomp textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical;min-height:80px}
@@ -177,7 +179,7 @@ const pn=p=>posName(p).toLowerCase();
 const jobName=k=>(S.jobs.find(j=>j.k===k)||{}).name||posName(k);
 const pcls=p=>{const j=jobOfPos(p);return `jc${j?(j.c%10):9}${j&&j.k!==p?' alt':''}`};
 const TIMES=['10:15','11:00','11:30','12:00','2:30','3:00','3:30','4:00','4:30','5:00','5:30'];
-const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 4';
+const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 5';
 const LEGAL={
 privacy:{title:'Privacy Policy',html:`
 <p class="sub">Effective ${LEGAL_DATE} (${LEGAL_REV})</p>
@@ -191,6 +193,7 @@ privacy:{title:'Privacy Policy',html:`
 <li>the days and shifts you can't work, must work or prefer</li>
 <li>your scheduled shifts, time-off requests (date and lunch or dinner only, no reasons) and open-shift requests</li>
 <li>posts you write on the Team board, for 30 days</li>
+<li>if you turn on notifications: your device's notification address and what you chose to be notified about</li>
 <li>whether you're on the pickup list or have manager access</li>
 </ul>
 <h3>Team board</h3>
@@ -212,6 +215,8 @@ privacy:{title:'Privacy Policy',html:`
 <p>On the website version, your workplace's data is saved in a file in the Google Drive of the manager who connected it, through a Google Apps Script they control. Sign-in codes are checked there, and nothing from the schedule is stored on your device. On phones, you sign in again each time you open the app. On the Claude version, data is saved with Anthropic's Claude, with a working copy in the browser. The demo keeps sample data only in your browser. Automatic backups are kept so mistakes can be undone, and older ones are deleted automatically.</p>
 <h3>How long it's kept, and removing it</h3>
 <p>Information stays until a manager changes or removes it. When a manager removes an employee, that person is taken off the staff list and the current schedule. Copies can stay in backups until those backups are replaced. Open shifts are removed automatically after their date passes, and Team board posts after 30 days. To have your information corrected or removed, ask a manager at your workplace.</p>
+<h3>Notifications</h3>
+<p>On the website version, you can turn on notifications for a device. If you do, Beekashift keeps that device's notification address (a random ID from Google's Firebase Cloud Messaging, not your phone number) together with which employee it belongs to, plus your choices about what to be notified of. Notifications are delivered through Google and, on Apple devices, Apple. They're kept short, for example "Shift up for grabs: Sat 12/27 at 4:00 · Server", or a poster's name and the start of a Team board post. You can turn them off at any time under My shifts, or in your device's settings. Turning them off removes the device's address.</p>
 <h3>Security</h3>
 <p>Data travels over encrypted connections, and too many wrong sign-in codes pauses sign-in for a few minutes. Keep your sign-in code to yourself, and sign out on shared devices. No system is perfectly secure, so the app is designed to hold as little personal information as possible.</p>
 <h3>Children</h3>
@@ -302,7 +307,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=48;
+const APP_VER=49;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -355,6 +360,52 @@ async function openArch(k){
 }
 /* what gets saved: always the live week, never an archived week being viewed */
 function PS(){const c=JSON.parse(JSON.stringify(S));if(AV){const L=AV.live;c.wk=L.wk;c.shifts=JSON.parse(JSON.stringify(L.shifts));c.posted=JSON.parse(JSON.stringify(L.posted));c.postedAt=L.postedAt;c.dirty=L.dirty}return c}
+/* ---------- push notifications (website version only; Firebase Cloud Messaging) ---------- */
+// Public Firebase web settings. Leave apiKey empty to hide notifications entirely.
+const PUSH_CFG={apiKey:'',authDomain:'',projectId:'',messagingSenderId:'',appId:'',vapidKey:''};
+const FB_JS='https://www.gstatic.com/firebasejs/10.12.2/',PKEY='beekashift-push';
+const PUSH_LABELS=[['open','Shifts up for grabs'],['posted','New schedule posted'],['changed','My shifts changed after posting'],['mine','My time off and pickups approved or not'],['took','Someone picked up my shift'],['req','New requests to review',1],['pin','Pinned Team board posts'],['board','Every Team board post']];
+let PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};
+const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const pushCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+const pushShow=()=>remote&&!!PUSH_CFG.apiKey;
+const devTok=()=>{try{return localStorage.getItem(PKEY)||''}catch(e){return ''}};
+const loadJs=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.append(x)});
+async function fcmToken(){
+  if(!window.firebase?.messaging){await loadJs(FB_JS+'firebase-app-compat.js');await loadJs(FB_JS+'firebase-messaging-compat.js')}
+  if(!firebase.apps.length){firebase.initializeApp(PUSH_CFG);firebase.messaging().onMessage(m=>{const n=m.notification||{};toast(`${n.title||'Beekashift'}: ${n.body||''}`);refresh()})}
+  const reg=await navigator.serviceWorker.register('sw.js?cfg='+encodeURIComponent(JSON.stringify(PUSH_CFG)),{scope:'./'});
+  return await firebase.messaging().getToken({vapidKey:PUSH_CFG.vapidKey,serviceWorkerRegistration:reg});
+}
+async function pushLoad(){
+  if(!pushShow()||!who||PUSHST.loading)return;
+  PUSHST.loading=true;PUSHST.for=who;
+  try{const r=await api('pushprefs',{token2:devTok()});if(r.ok){PUSHST.prefs=r.prefs;PUSHST.on=r.on;PUSHST.ready=r.ready}}catch(e){}
+  PUSHST.loading=false;if(tab==='me'&&!modal)render();
+}
+// After signing in on a phone that already has notifications on: make sure they go to whoever signed in
+async function pushResync(){
+  if(!pushShow()||!devTok()||!pushCan()||Notification.permission!=='granted')return;
+  try{const t=await fcmToken();if(t){try{localStorage.setItem(PKEY,t)}catch(e){}await api('pushsub',{token2:t,link:staffLink()})}}catch(e){}
+}
+function notifCard(){
+  if(!pushShow())return '';
+  const me=emp(who);
+  if(PUSHST.for!==who&&!PUSHST.loading)setTimeout(pushLoad,0);
+  if(!PUSHST.prefs)return `<div class="card muted" style="font-size:14px">Loading notification settings…</div>`;
+  if(!PUSHST.ready)return me.mgr?`<div class="card ncard"><h2>Notifications</h2><div class="muted" style="font-size:14px">Notifications aren't set up for your workplace yet. Add the Firebase key to your Apps Script to turn them on (see the setup guide).</div></div>`:'';
+  let status,btn='';
+  if(isIOS&&!standalone())status='To get notifications on iPhone, add Beekashift to your Home Screen (Share → Add to Home Screen), then open it from there.';
+  else if(!pushCan())status="This browser can't show notifications.";
+  else if(Notification.permission==='denied')status="Notifications are blocked for Beekashift. Turn them on in your phone or browser settings, then come back here.";
+  else if(PUSHST.on&&Notification.permission==='granted'){status='<b>On for this device.</b> Choose what you hear about below.';btn=`<button data-act="pushoff" ${PUSHST.busy?'disabled':''}>Turn off on this device</button>`}
+  else{status='Get a notification when a shift is up for grabs, the schedule is posted and more, even when the app is closed.';btn=`<button class="pri" data-act="pushon" ${PUSHST.busy?'disabled':''}>${PUSHST.busy?'Turning on…':'Turn on notifications'}</button>`}
+  const rows=PUSH_LABELS.filter(x=>!x[2]||me.mgr).map(([k,l])=>`<label class="nrow"><input type="checkbox" data-pp="${k}" ${PUSHST.prefs[k]?'checked':''}> ${l}</label>`).join('');
+  return `<div class="card ncard"><h2>Notifications</h2><div style="font-size:14px">${status}</div>${btn?`<div class="row">${btn}</div>`:''}
+  <details ${PUSHST.on?'open':''}><summary>What to notify me about</summary><div class="nlist">${rows}</div><div class="muted" style="font-size:12px">These apply to every device where you've turned notifications on.</div></details></div>`;
+}
+
 /* ---------- team board: posts kept 30 days, stored apart from the schedule and backups ---------- */
 const BOARD_DAYS=30,BOARD_MAX=400,BKEY='beekashift-board';
 let BOARD=[],boardFor=null,bDraft='';
@@ -633,7 +684,7 @@ let checking=false,backupsLoaded=false;
 async function remoteLogin(c){
   checking=true;render();
   try{const r=await api('login',{code:c});checking=false;
-    if(r.ok){signedIn(r);tab=r.mgr?(narrow.matches?'today':'sched'):'me';errMsg=''}
+    if(r.ok){signedIn(r);tab=r.mgr?(narrow.matches?'today':'sched'):'me';errMsg='';PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};pushResync()}
     else if(r.err==='locked'||r.wait){lockUntil=Date.now()+(r.wait||300)*1000;const iv=setInterval(()=>{if(who){clearInterval(iv);return}render();if(Date.now()>=lockUntil)clearInterval(iv)},1000)}
     else if(r.err==='not_set_up')errMsg='This workplace isn\'t set up yet. A manager needs to finish setup.';
     else errMsg="That code didn't match.";
@@ -666,10 +717,10 @@ function mgrApp(){
   const p=pending();
   if(narrow.matches){
     if(!['today','req','team','me','backups'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['team','Team',boardUnread()],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='backups'?backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+    return topBar([['today','Today'],['req','Requests',p],['team','Team',boardUnread()],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who))+notifCard():tab==='backups'?backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
   }
   if(tab==='today')tab='sched';
-  const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
+  const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}${notifCard()}</div>`}[tab]();
   return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Team',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function coverage(){
@@ -908,7 +959,7 @@ function empApp(){
   const me=emp(who);
   if(!['me','today','open','off','team'].includes(tab))tab='me';
   const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
-  const body=tab==='me'?myWeek(me):tab==='today'?todayView():tab==='open'?openView(me,opens):tab==='team'?teamView():offView(me);
+  const body=tab==='me'?myWeek(me)+notifCard():tab==='today'?todayView():tab==='open'?openView(me,opens):tab==='team'?teamView():offView(me);
   return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off'],['team','Team',boardUnread()]])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function myWeek(me){
@@ -1101,6 +1152,18 @@ app.addEventListener('click',ev=>{
     async bknow(){await makeBackup('Made by you');toast('Backup saved');render()},
     restore(){const b=backups.find(x=>x.id===id);if(!b)return;modal={type:'confirm',title:'Restore this backup?',body:`Everything goes back to how it was on ${new Date(b.at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})} (${b.meta||''}). A backup of what you have now is made first.`,act:'dorestore',btn:'Restore',bid:id};render()},
     async dorestore(){if(remote){const id=modal.bid;modal=null;try{await pushSaveNow();const r=await api('restore',{id});if(r.ok){S=migrate(r.data);sver=r.ver;await loadBackups();toast('Backup restored')}else toast(r.msg||ERR[r.err]||'Restore failed')}catch(e){toast('Couldn\'t reach your Google script.')}render();return}const b=backups.find(x=>x.id===modal.bid);modal=null;if(!b)return;await makeBackup('Automatic: before restore');S=migrate(JSON.parse(JSON.stringify(b.data)));save();toast('Backup restored');render()},
+    async pushon(){
+      if(!pushCan()){toast("This browser can't show notifications.");return}
+      let perm='default';try{perm=await Notification.requestPermission()}catch(e){}
+      if(perm!=='granted'){toast(perm==='denied'?'Notifications are blocked. You can allow them in your settings.':'Notifications not turned on');render();return}
+      PUSHST.busy=true;render();
+      try{const t=await fcmToken();if(!t)throw 0;try{localStorage.setItem(PKEY,t)}catch(e){}
+        const r=await api('pushsub',{token2:t,link:staffLink()});if(!r.ok)throw 0;PUSHST.prefs=r.prefs;PUSHST.on=r.on;PUSHST.ready=r.ready;toast('Notifications are on')}
+      catch(e){toast("Couldn't turn on notifications. Try again in a moment.")}
+      PUSHST.busy=false;render()},
+    async pushoff(){const t=devTok();PUSHST.busy=true;render();
+      try{const r=await api('pushunsub',{token2:t});if(r.ok){PUSHST.on=false;PUSHST.prefs=r.prefs}try{localStorage.removeItem(PKEY)}catch(e){}try{await firebase.messaging().deleteToken()}catch(e){}toast('Notifications are off on this device')}catch(e){toast("Couldn't reach your workplace. Try again.")}
+      PUSHST.busy=false;render()},
     bpost(){const v=bDraft.trim();if(!v){toast('Write something first');document.getElementById('bmsg')?.focus();return}
       const cut=v.search(PHONE_RX)>=0||v.search(EMAIL_RX)>=0;
       boardDo('post',{text:v}).then(ok=>{if(ok){bDraft='';markSeen();render();toast(cut?'Posted. Phone numbers and emails were removed.':'Posted to the team')}})},
@@ -1155,6 +1218,7 @@ app.addEventListener('submit',async ev=>{
 });
 app.addEventListener('input',ev=>{if(ev.target.id==='bmsg'){bDraft=ev.target.value;const l=document.getElementById('bleft');if(l)l.textContent=(300-bDraft.length)+' characters left'}});
 app.addEventListener('change',async ev=>{
+  if(ev.target.dataset?.pp){const k=ev.target.dataset.pp,v=ev.target.checked;PUSHST.prefs[k]=v;try{const r=await api('pushprefs',{token2:devTok(),prefs:{[k]:v}});if(r.ok)PUSHST.prefs=r.prefs;else throw 0}catch(e){PUSHST.prefs[k]=!v;toast("Couldn't save that. Try again.");render()}return}
   const t=ev.target;
   if(modal?.type==='cell'&&(t.dataset.et!==undefined||t.dataset.ep!==undefined)){const i=+(t.dataset.et??t.dataset.ep);if(t.dataset.et!==undefined){const v=t.value.trim();if(/^\d{1,2}:\d{2}$/.test(v))modal.list[i].t=v;else{toast('Use a time like 4:30');t.value=modal.list[i].t;return}}else modal.list[i].p=t.value;render();return}
   if(t.dataset.ap!==undefined&&modal?.type==='auto'){modal.plan[+t.dataset.ap].on=t.checked;const b=document.querySelector('[data-act=applyauto]');const n=modal.plan.filter(x=>x.on).length;if(b){b.textContent=`Add ${n} shift${n===1?'':'s'}`;b.disabled=!n}return}

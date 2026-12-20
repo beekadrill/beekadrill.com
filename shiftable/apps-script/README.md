@@ -42,6 +42,22 @@ In **Settings → Workplace connection**, tap **Copy staff link** and send it to
 
 Paste the new `Code.gs`, save, then **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The Web app URL and staff link stay the same.
 
+## Push notifications (optional, about 15 minutes)
+
+Notifications are sent through Google's free Firebase Cloud Messaging. Until this is set up, the app works as before and the notification settings stay hidden.
+
+1. Go to https://console.firebase.google.com and **Create a project** named Beekashift. Google Analytics isn't needed.
+2. Click the gear → **Project settings** → **General**. Under **Your apps**, click the web icon `</>`, name it Beekashift and register it. Hosting isn't needed. Note the values it shows: `apiKey`, `authDomain`, `projectId`, `messagingSenderId` and `appId`.
+3. In **Project settings** → **Cloud Messaging**, under **Web Push certificates**, click **Generate key pair** and note the key.
+4. Those six values are public (they end up in the web page anyway). They go into `PUSH_CFG` near the top of the app's script. Send them to whoever maintains the app, or fill them in yourself.
+5. In **Project settings** → **Service accounts**, click **Generate new private key**. This downloads a JSON file. **It's a secret: don't send it to anyone or paste it into a chat.**
+6. In Apps Script, click the gear (**Project Settings**) → **Script properties** → **Add script property**. Name it `FCM_SA` and paste the whole contents of that JSON file as the value. Save.
+7. Paste the newest `Code.gs`, save, then click **Run** once (any function, such as `doGet`) and allow the new permission ("Connect to an external service"). Then **Deploy → Manage deployments → Edit → New version → Deploy**.
+
+Each person then turns notifications on under **My shifts**. On iPhone they first add Beekashift to the Home Screen and open it from there (iOS 16.4 or later).
+
+`Beekashift devices.json` in your Drive holds each device's notification address and each person's choices. It's never copied into backups.
+
 ## Turning it off
 
 Delete the deployment (Deploy → Manage deployments → Archive) and, if you like, the data file and backups folder in your Drive.
