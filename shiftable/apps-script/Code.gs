@@ -14,6 +14,9 @@ var KEEP_BACKUPS = 30;
 var ARCH_FOLDER = 'Beekashift archive';
 var ARCH_DAYS = 364;
 var BOARD_FILE = 'Beekashift board.json';
+// Locked out as the only manager? Type their name here (for example 'Robin G.'), then choose
+// resetCode in the toolbar and click Run. The temporary code shows in the Execution log.
+var RESET_NAME = '';
 var BOARD_DAYS = 30;                     // team board posts are deleted after 30 days
 var BOARD_MAX = 400;
 var DEVICES_FILE = 'Beekashift devices.json';
@@ -83,6 +86,93 @@ function getBackup_(id) {
   if (!/^b\d+$/.test(String(id))) return null;
   var it = folder_().getFilesByName(id + '.json');
   return it.hasNext() ? JSON.parse(it.next().getBlob().getDataAsString()) : null;
+}
+
+/* ---------- sign-in codes: never stored as-is, only as a scrambled fingerprint ---------- */
+// h2: HMAC-SHA256 with a secret kept only in this script's properties.
+// h1: salted SHA-256 made by the app itself (Claude version and demo); upgraded to h2 at first sign-in.
+function pepper_() {
+  var p = props_().getProperty('CODE_PEPPER');
+  if (!p) { p = Utilities.getUuid() + Utilities.getUuid(); props_().setProperty('CODE_PEPPER', p); }
+  return p;
+}
+function h2_(code) { return 'h2:' + Utilities.base64Encode(Utilities.computeHmacSha256Signature(String(code), pepper_())); }
+function h1_(code, salt) {
+  var b = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, String(salt) + ':' + String(code), Utilities.Charset.UTF_8);
+  return 'h1:' + b.map(function (x) { return ('0' + ((x + 256) % 256).toString(16)).slice(-2); }).join('');
+}
+function weak_(c) {
+  if (/^(\d)\1{3}$/.test(c)) return true;
+  return '0123456789'.indexOf(c) >= 0 || '9876543210'.indexOf(c) >= 0;
+}
+// Who does this typed code belong to? Upgrades an app-made fingerprint the first time it matches.
+function whoseCode_(d, code) {
+  if (!/^\d{4}$/.test(code)) return null;
+  var h = h2_(code), es = d.emps || [];
+  for (var i = 0; i < es.length; i++) if (es[i].ch === h) return { e: es[i], up: false };
+  for (var j = 0; j < es.length; j++) {
+    var e = es[j];
+    if (e.ch && e.ch.indexOf('h1:') === 0 && d.codeSalt && h1_(code, d.codeSalt) === e.ch) { e.ch = h; return { e: e, up: true }; }
+  }
+  return null;
+}
+// Sign-in fingerprints belong to the script. trust=false (a manager's save): keep what's on file.
+// trust=true (setup, restoring a backup): take the incoming ones. Plain codes from older versions are
+// scrambled and marked temporary, so that person picks their own at next sign-in.
+function codesFix_(nd, prev, trust) {
+  var old = {}; ((prev && prev.emps) || []).forEach(function (e) { old[e.id] = e; });
+  (nd.emps || []).forEach(function (e) {
+    var o = old[e.id];
+    var plain = /^\d{4}$/.test(String(e.code || ''));
+    if (!trust && o) { e.ch = o.ch || ''; if (o.tmp) e.tmp = true; else delete e.tmp; }   // already on file: keep it
+    else if (plain) { e.ch = h2_(e.code); e.tmp = true; }
+    else if (!trust) { e.ch = ''; delete e.tmp; }
+    else { e.ch = /^h[12]:/.test(String(e.ch || '')) ? e.ch : ''; if (e.tmp) e.tmp = true; else delete e.tmp; }
+    delete e.code; delete e.codeSet;
+  });
+  if (!trust && prev && prev.codeSalt) nd.codeSalt = prev.codeSalt;
+  return nd;
+}
+// What leaves the script: never fingerprints or the salt
+function pub_(d) {
+  var c = JSON.parse(JSON.stringify(d));
+  (c.emps || []).forEach(function (e) { e.codeSet = !!e.ch; delete e.ch; delete e.code; });
+  delete c.codeSalt;
+  return c;
+}
+function randomCode_(d, not) {
+  for (var n = 0; n < 200; n++) {
+    var c = String(1000 + Math.floor(Math.random() * 9000));
+    if (weak_(c) || c === not || whoseCode_(d, c)) continue;
+    return c;
+  }
+  throw new Error('No free code');
+}
+// One time, after updating: scramble the codes in the live file and in old backups
+function migrateCodes_(env) {
+  if (!(env.data.emps || []).some(function (e) { return e.code !== undefined && e.code !== ''; })) return env;
+  codesFix_(env.data, null, true);
+  writeEnv_(env);
+  try {
+    var it = folder_().getFiles();
+    while (it.hasNext()) {
+      var f = it.next();
+      try { var b = JSON.parse(f.getBlob().getDataAsString()); if (b.data && b.data.emps) { codesFix_(b.data, null, true); f.setContent(JSON.stringify(b)); } } catch (x) {}
+    }
+  } catch (x) {}
+  return env;
+}
+function resetCode() {
+  var lock = LockService.getScriptLock(); if (!lock.tryLock(20000)) { Logger.log('Busy. Try again in a moment.'); return; }
+  try {
+    var env = readEnv_(); if (!env) { Logger.log('Not set up yet'); return; }
+    migrateCodes_(env);
+    var d = env.data, e = (d.emps || []).filter(function (x) { return RESET_NAME ? x.name === RESET_NAME : x.mgr; })[0];
+    if (!e) { Logger.log('No one named ' + RESET_NAME); return; }
+    var c = randomCode_(d); e.ch = h2_(c); e.tmp = true;
+    env.ver += 1; env.savedAt = Date.now(); writeEnv_(env);
+    Logger.log('Temporary code for ' + e.name + ': ' + c + '. They will pick their own when they sign in.');
+  } finally { lock.releaseLock(); }
 }
 
 /* ---------- Chat (team message board): its own file, never in backups, messages kept 30 days ---------- */
@@ -329,11 +419,11 @@ function scrub_(d) {
 }
 function valid_(d) {
   if (!d || typeof d !== 'object' || !Array.isArray(d.emps) || !d.emps.length) return 'Missing staff list';
-  if (!d.emps.some(function (e) { return e && e.mgr && /^\d{4}$/.test(String(e.code)); })) return 'Needs at least one manager with a 4-digit code';
+  if (!d.emps.some(function (e) { return e && e.mgr && e.ch; })) return 'Needs at least one manager with a sign-in code';
   var seen = {};
   for (var i = 0; i < d.emps.length; i++) {
-    var c = String(d.emps[i].code || '');
-    if (!/^\d{4}$/.test(c)) return 'Every code must be 4 digits';
+    var c = String(d.emps[i].ch || '');
+    if (!c) continue;
     if (seen[c]) return 'Two people have the same code';
     seen[c] = 1;
   }
@@ -363,13 +453,13 @@ function session_(token, d) {
   var raw = cache_().get('t_' + token);
   if (!raw) return null;
   var s = JSON.parse(raw), e = (d.emps || []).filter(function (x) { return x.id === s.id; })[0];
-  if (!e || String(e.code) !== s.code) { cache_().remove('t_' + token); return null; } // removed, or code changed
-  return { id: e.id, mgr: !!e.mgr, emp: e };
+  if (!e || String(e.ch || '') !== s.ch) { cache_().remove('t_' + token); return null; } // removed, or code changed
+  return { id: e.id, mgr: !!e.mgr, emp: e, tmp: !!e.tmp };
 }
 
 /* ---------- what each person may see ---------- */
 function view_(d, s) {
-  if (s.mgr) return d;
+  if (s.mgr) return pub_(d);
   var me = s.emp, weeks = {};
   Object.keys(d.weeks || {}).forEach(function (k) { var w = d.weeks[k]; weeks[k] = { shifts: {}, posted: w.posted || {}, postedAt: w.postedAt || '', dirty: false }; });
   var cur = weeks[d.wk] || { posted: {}, postedAt: '' };
@@ -379,8 +469,8 @@ function view_(d, s) {
     staffing: {}, migRoles: true, migNoRatio: true, weeks: weeks, shifts: {}, posted: cur.posted, postedAt: cur.postedAt, dirty: false,
     emps: d.emps.map(function (e) {
       return e.id === me.id
-        ? { id: e.id, name: e.name, roles: e.roles || [], status: e.status, max: e.max, min: e.min || 0, na: e.na || [], naP: e.naP || {}, must: {}, pref: {}, mgr: false, code: '' }
-        : { id: e.id, name: e.name, roles: e.roles || [], status: '', max: 0, na: [], naP: {}, mgr: false, code: '' };
+        ? { id: e.id, name: e.name, roles: e.roles || [], status: e.status, max: e.max, min: e.min || 0, na: e.na || [], naP: e.naP || {}, must: {}, pref: {}, mgr: false }
+        : { id: e.id, name: e.name, roles: e.roles || [], status: '', max: 0, na: [], naP: {}, mgr: false };
     }),
     open: (d.open || []).map(function (o) { return { id: o.id, date: o.date, t: o.t, p: o.p, from: o.from, status: o.status, claim: o.claim === me.id ? o.claim : (o.claim ? 'x' : null), denied: (o.denied || []).indexOf(me.id) >= 0 ? [me.id] : [] }; }),
     off: (d.off || []).filter(function (o) { return o.emp === me.id; }),
@@ -395,7 +485,7 @@ function handle_(r) {
 
   if (r.a === 'init') {
     if (env) return { ok: false, err: 'already_set_up' };
-    var d0 = scrub_(r.data || {}), bad0 = valid_(d0);
+    var d0 = codesFix_(scrub_(r.data || {}), null, true), bad0 = valid_(d0);
     if (bad0) return { ok: false, err: 'invalid', msg: bad0 };
     writeEnv_({ ver: 1, mgrVer: 1, savedAt: Date.now(), data: d0 });
     backup_(d0, 'First setup');
@@ -403,16 +493,18 @@ function handle_(r) {
   }
 
   if (!env) return { ok: false, err: 'not_set_up' };
+  migrateCodes_(env);
   var d = env.data;
 
   if (r.a === 'login') {
     var wait = locked_();
     if (wait) return { ok: false, err: 'locked', wait: wait };
-    var code = String(r.code || '');
-    var e = /^\d{4}$/.test(code) ? d.emps.filter(function (x) { return String(x.code) === code; })[0] : null;
+    var hit = whoseCode_(d, String(r.code || '')), e = hit && hit.e;
     if (!e) { fail_(); return { ok: false, err: 'no_match', wait: locked_() }; }
+    if (hit.up) writeEnv_(env);
     var token = Utilities.getUuid();
-    cache_().put('t_' + token, JSON.stringify({ id: e.id, code: String(e.code) }), SESSION_SECONDS);
+    cache_().put('t_' + token, JSON.stringify({ id: e.id, ch: e.ch }), SESSION_SECONDS);
+    if (e.tmp) return { ok: true, token: token, me: e.id, mgr: !!e.mgr, mustSet: true, name: e.name };
     var s0 = { id: e.id, mgr: !!e.mgr, emp: e };
     return { ok: true, token: token, me: e.id, mgr: !!e.mgr, ver: env.ver, data: view_(d, s0) };
   }
@@ -420,7 +512,32 @@ function handle_(r) {
   var s = session_(r.token, d);
   if (!s) return { ok: false, err: 'signed_out' };
   if (r.a === 'logout') { cache_().remove('t_' + r.token); return { ok: true }; }
+  if (r.a === 'newcode') {
+    var wait2 = locked_();
+    if (wait2) return { ok: false, err: 'locked', wait: wait2 };
+    var nc = String(r.code || '');
+    if (!/^\d{4}$/.test(nc)) return { ok: false, err: 'invalid', msg: 'Use 4 digits' };
+    if (weak_(nc)) return { ok: false, err: 'weak', msg: 'That one is too easy to guess. Try another.' };
+    var mine = s.emp;
+    if (mine.ch === h2_(nc) || (mine.ch && mine.ch.indexOf('h1:') === 0 && d.codeSalt && h1_(nc, d.codeSalt) === mine.ch))
+      return { ok: false, err: 'same', msg: mine.tmp ? 'Pick a different code than the one you were given.' : 'That is already your code.' };
+    var other = whoseCode_(d, nc);
+    if (other) { fail_(); return { ok: false, err: 'taken', msg: "That code isn't available. Try another.", wait: locked_() }; }
+    mine.ch = h2_(nc); delete mine.tmp;
+    env.ver += 1; env.savedAt = Date.now(); writeEnv_(env);
+    cache_().put('t_' + r.token, JSON.stringify({ id: mine.id, ch: mine.ch }), SESSION_SECONDS);
+    return { ok: true, token: r.token, me: mine.id, mgr: !!mine.mgr, ver: env.ver, data: view_(d, { id: mine.id, mgr: !!mine.mgr, emp: mine }) };
+  }
+  if (s.tmp) return { ok: false, err: 'must_set' };
   if (r.a === 'get') return { ok: true, me: s.id, mgr: s.mgr, ver: env.ver, data: view_(d, s) };
+  if (r.a === 'setcode') {
+    if (!s.mgr) return { ok: false, err: 'not_allowed' };
+    var te = (d.emps || []).filter(function (x) { return x.id === r.id; })[0];
+    if (!te) return { ok: false, err: 'not_found', msg: 'Save this person first, then try again.' };
+    var tc = randomCode_(d); te.ch = h2_(tc); te.tmp = true;
+    env.ver += 1; env.savedAt = Date.now(); writeEnv_(env);
+    return { ok: true, code: tc, ver: env.ver };
+  }
   if (r.a === 'board' || r.a === 'post' || r.a === 'delpost' || r.a === 'pinpost') return boardAct_(r, s, d);
   if (r.a === 'pushsub' || r.a === 'pushunsub' || r.a === 'pushprefs') return pushAct_(r, s, d);
 
@@ -438,15 +555,15 @@ function handle_(r) {
       var b = getBackup_(r.id);
       if (!b) return { ok: false, err: 'not_found' };
       backup_(d, 'Automatic: before restoring a backup');
-      var rd = scrub_(b.data); archiveOld_(rd);
+      var rd = codesFix_(scrub_(b.data), d, true); archiveOld_(rd);
       env = { ver: env.ver + 1, mgrVer: env.ver + 1, savedAt: Date.now(), data: rd };
       writeEnv_(env);
-      return { ok: true, ver: env.ver, data: env.data };
+      return { ok: true, ver: env.ver, data: pub_(env.data) };
     }
-    var nd = scrub_(r.data || {}), bad = valid_(nd), base = +r.base;
+    var nd = codesFix_(scrub_(r.data || {}), d, false), bad = valid_(nd), base = +r.base;
     if (base !== env.ver) {
       // Another manager saved since this copy was loaded: don't overwrite their work.
-      if (base < +(env.mgrVer || 0) || base > env.ver) return { ok: false, err: 'conflict', ver: env.ver, data: d };
+      if (base < +(env.mgrVer || 0) || base > env.ver) return { ok: false, err: 'conflict', ver: env.ver, data: pub_(d) };
       // Only staff requests arrived since then: keep them.
       nd.off = nd.off || []; nd.open = nd.open || [];
       var gone = {}; (d.gone || []).forEach(function (g) { if (g.v > base) gone[g.id] = 1; });

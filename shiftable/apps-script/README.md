@@ -42,6 +42,15 @@ In **Settings → Workplace connection**, tap **Copy staff link** and send it to
 
 Paste the new `Code.gs`, save, then **Deploy → Manage deployments → Edit (pencil) → Version: New version → Deploy**. The Web app URL and staff link stay the same.
 
+## Sign-in codes
+
+Codes are never stored as-is. The script keeps only a scrambled fingerprint, made with a secret saved in its Script properties (`CODE_PEPPER`, created automatically). No one can read the codes back, not even managers or the Drive owner.
+
+- **New employee, or someone forgot their code:** a manager opens their row in **Staff** and taps **New temporary code**. The code shows once. The person signs in with it, then picks their own.
+- **Changing your own code:** **My shifts → Change my code**.
+- **The only manager is locked out:** in Apps Script, set `RESET_NAME` near the top of Code.gs to their name (for example `'Robin G.'`) and save. Then pick **resetCode** in the toolbar's function menu and click **Run**. The temporary code appears in the **Execution log**. Set `RESET_NAME` back to `''` afterwards.
+- **Don't delete `CODE_PEPPER`.** Without it, every code stops working and each person needs a new temporary code.
+
 ## Push notifications (optional, about 15 minutes)
 
 Notifications are sent through Google's free Firebase Cloud Messaging. Until this is set up, the app works as before and the notification settings stay hidden.

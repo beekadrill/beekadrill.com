@@ -83,7 +83,7 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(340px,100%)}
 .pad button{height:72px;font-size:28px;font-weight:500;border-radius:16px}
 .pad .ghost{font-size:16px;color:var(--mut)}
-.ncard{display:flex;flex-direction:column;gap:10px}.ncard h2{font-size:19px}.ncard summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.nlist{display:flex;flex-direction:column;gap:2px;margin:6px 0}.ncard label.nrow{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;align-items:center;font-size:15px;font-weight:400;color:var(--ink);min-height:44px;margin:0}.ncard label.nrow input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}
+.ncard,.ccard{display:flex;flex-direction:column;gap:10px}.ncard h2,.ccard h2{font-size:19px}.ncard summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.nlist{display:flex;flex-direction:column;gap:2px;margin:6px 0}.ncard label.nrow{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;align-items:center;font-size:15px;font-weight:400;color:var(--ink);min-height:44px;margin:0}.ncard label.nrow input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}
 .team{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .bcomp{display:flex;flex-direction:column;gap:8px}.bcomp label{font-size:13px;color:var(--mut);font-weight:600}
 .bcomp textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical;min-height:80px}
@@ -181,7 +181,7 @@ const pn=p=>posName(p).toLowerCase();
 const jobName=k=>(S.jobs.find(j=>j.k===k)||{}).name||posName(k);
 const pcls=p=>{const j=jobOfPos(p);return `jc${j?(j.c%10):9}${j&&j.k!==p?' alt':''}`};
 const TIMES=['10:15','11:00','11:30','12:00','2:30','3:00','3:30','4:00','4:30','5:00','5:30'];
-const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 6';
+const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 7';
 const LEGAL={
 privacy:{title:'Privacy Policy',html:`
 <p class="sub">Effective ${LEGAL_DATE} (${LEGAL_REV})</p>
@@ -190,7 +190,7 @@ privacy:{title:'Privacy Policy',html:`
 <p>The only personal detail Beekashift keeps about anyone is an employee's <b>first name and last initial</b> (for example, "Sam R."). It does not ask for or store full names, phone numbers, email addresses, home addresses, birth dates, photos, pay, or any government or financial ID.</p>
 <p>To make the schedule work, it also keeps work information that goes with that name:</p>
 <ul>
-<li>your 4-digit sign-in code</li>
+<li>a scrambled fingerprint of your 4-digit sign-in code (the code itself is never stored, so no one can look it up, not even managers)</li>
 <li>your job roles, employment type (full-time, part-time or fill-in) and weekly shift limits</li>
 <li>the days and shifts you can't work, must work or prefer</li>
 <li>your scheduled shifts, time-off requests (date and lunch or dinner only, no reasons) and open-shift requests</li>
@@ -212,7 +212,7 @@ privacy:{title:'Privacy Policy',html:`
 <p>The website version shows one small banner ad, served by Google AdSense, at the bottom of some pages after you sign in. Ads are never shown on the sign-in screen, in popups or in the Claude version.</p>
 <p>Google and its partners may use cookies or similar technology to show ads based on your visits to this and other websites. Beekashift never gives Google or any advertiser your schedule, your name, your sign-in code or anything else you enter in the app. You can turn off personalized ads at <a href="https://myadcenter.google.com" target="_blank" rel="noopener">My Ad Center</a>, and read how Google uses information from sites that show its ads at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads are shown.</p><!--/ADS-->
 <h3>Who can see it</h3>
-<p>Managers at your workplace can see and change everything listed above, including sign-in codes. Employees see their own shifts and requests, the posted schedule, open shifts and Chat. They can't see other people's codes or availability.</p>
+<p>Managers at your workplace can see and change everything listed above, except sign-in codes: they can give someone a new temporary code, which that person replaces with their own the first time they sign in. Employees see their own shifts and requests, the posted schedule, open shifts and Chat. They can't see other people's codes or availability.</p>
 <h3>Where it's kept</h3>
 <p>On the website version, your workplace's data is saved in a file in the Google Drive of the manager who connected it, through a Google Apps Script they control. Sign-in codes are checked there, and nothing from the schedule is stored on your device. On phones, you sign in again each time you open the app. On the Claude version, data is saved with Anthropic's Claude, with a working copy in the browser. The demo keeps sample data only in your browser. Automatic backups are kept so mistakes can be undone, and older ones are deleted automatically.</p>
 <h3>How long it's kept, and removing it</h3>
@@ -235,7 +235,7 @@ terms:{title:'Terms of Use',html:`
 <h3>2. Check your schedule with your workplace</h3>
 <p>The app may show out-of-date or wrong information, for example if a schedule hasn't been posted, a device is offline, or someone makes a mistake. Your workplace's official schedule and your manager's instructions always take priority. Beekadrill is not responsible for missed shifts, late arrivals, scheduling conflicts, lost pay or employment decisions.</p>
 <h3>3. Your sign-in code</h3>
-<p>Keep your code private and don't use anyone else's. You're responsible for what happens under your code. Tell a manager right away if you think someone else knows it.</p>
+<p>When a manager gives you a temporary code, you'll pick your own the first time you sign in. Keep your code private and don't use anyone else's. You're responsible for what happens under your code. Tell a manager right away if you think someone else knows it.</p>
 <h3>4. Acceptable use</h3>
 <p>You agree not to:</p>
 <ul>
@@ -308,8 +308,8 @@ function seed(){
 
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
-let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=53;
+let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,pickMode=null;
+const APP_VER=54;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -402,6 +402,7 @@ function pushAskDue(){
   let until=0;try{until=+localStorage.getItem(askKey())||0}catch(e){}
   return Date.now()>until;
 }
+function codeCard(){return `<div class="card ccard"><h2>Sign-in code</h2><div class="muted" style="font-size:14px">Pick a new 4-digit code any time. Only you will know it.</div><div class="row"><button data-act="chcode">Change my code</button></div></div>`}
 function notifCard(){
   if(!pushShow())return '';
   const me=emp(who);
@@ -527,7 +528,73 @@ const ERR={signed_out:'You were signed out. Sign in again.',not_allowed:'Only ma
 function viewWeek(k){AV=null;if(k<archCut()&&wkEmpty(S.weeks[k]))k=S.wk&&S.weeks[S.wk]?S.wk:wkOf(todayIso());if(!S.weeks[k])S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false};const w=S.weeks[k];S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S)}
 function remoteBlank(){const s=seed();s.emps=[];s.res=[];s.open=[];s.off=[];s.pickup=[];return migrate(s)}
 function signedIn(r){token=r.token||token;S=migrate(JSON.parse(JSON.stringify(r.data)));sver=r.ver;who=r.me;viewWeek(wkOf(todayIso()));cloud='saved';lastCloudAt=Date.now()}
-function signOutRemote(msg){if(token){try{navigator.sendBeacon?navigator.sendBeacon(srvUrl(srv),new Blob([JSON.stringify({a:'logout',token})],{type:'text/plain'})):api('logout').catch(()=>{})}catch(e){}}token=null;who=null;modal=null;code='';S=remoteBlank();if(msg)toast(msg);render()}
+/* ---------- sign-in codes: stored only as a scrambled fingerprint ---------- */
+const hexOf=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function h1(c){return 'h1:'+hexOf(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(S.codeSalt+':'+c)))}
+const WEAK=c=>/^(\d)\1{3}$/.test(c)||'0123456789'.includes(c)||'9876543210'.includes(c);
+const codeState=e=>e.tmp?'tmp':(e.codeSet??!!(e.ch||e.code))?'set':'none';
+const CODE_TXT={tmp:'Picks own at next sign-in',set:'Set',none:'No code yet'};
+let hashing=false;
+// Claude version and demo: scramble plain codes kept on this device. In Claude, everyone then picks their own.
+async function hashLocalCodes(){
+  if(remote||hashing||!S.emps.some(e=>/^\d{4}$/.test(String(e.code||''))))return;
+  hashing=true;const s0=S;let ok=false;
+  try{if(!s0.codeSalt)s0.codeSalt=hexOf(crypto.getRandomValues(new Uint8Array(16)));
+    for(const e of s0.emps){if(/^\d{4}$/.test(String(e.code||''))){e.ch='h1:'+hexOf(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s0.codeSalt+':'+e.code)));if(inClaude)e.tmp=true}delete e.code}
+    ok=true}catch(e){}
+  hashing=false;
+  if(S!==s0){setTimeout(hashLocalCodes,0);return}   // newer data loaded meanwhile: do that one
+  if(ok)save();
+}
+async function randomFreeCode(){for(let n=0;n<200;n++){const c=String(1000+Math.floor(Math.random()*9000));if(WEAK(c))continue;const h=await h1(c);if(!S.emps.some(x=>x.ch===h))return c}return ''}
+// Give someone a temporary code (shown once)
+async function issueTmp(id){
+  const e=emp(id);if(!e)return;
+  if(remote){clearTimeout(saveT);await pushSave();
+    let r;try{r=await api('setcode',{id})}catch(x){toast("Couldn't reach your workplace. Try again.");return}
+    if(!r.ok){toast(r.msg||"Couldn't set a code. Try again.");return}
+    e.tmp=true;e.codeSet=true;modal={type:'showcode',name:e.name,code:r.code};render();return}
+  if(!S.codeSalt)S.codeSalt=hexOf(crypto.getRandomValues(new Uint8Array(16)));
+  const c=await randomFreeCode();if(!c){toast("Couldn't make a code. Try again.");return}
+  e.ch=await h1(c);e.tmp=true;delete e.code;save();modal={type:'showcode',name:e.name,code:c};render();
+}
+async function submitPick(c){
+  const P=pickMode;checking=true;render();
+  if(remote){
+    let r;try{r=await api('newcode',{code:c})}catch(x){checking=false;errMsg="Couldn't reach your workplace. Check your connection.";P.step=1;P.first='';render();return}
+    checking=false;
+    if(r.ok){const back=P.why==='change';pickMode=null;signedIn(r);
+      if(back){tab='me';toast('Your new code is set')}else{tab=r.mgr?(narrow.matches?'today':'sched'):'me';PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};pushResync().finally(pushLoad);toast('All set. Use your new code next time.')}
+      render();return}
+    if(r.err==='signed_out'){pickMode=null;signOutRemote(ERR.signed_out);return}
+    if(r.err==='locked'||r.wait)lockUntil=Date.now()+(r.wait||300)*1000;
+    P.step=1;P.first='';errMsg=r.msg||"Couldn't set that code. Try another.";render();return}
+  const e=emp(who),h=await h1(c);checking=false;
+  if(e.ch===h){P.step=1;P.first='';errMsg=e.tmp?'Pick a different code than the one you were given.':'That is already your code.';render();return}
+  if(S.emps.some(x=>x.id!==e.id&&x.ch===h)){P.step=1;P.first='';errMsg="That code isn't available. Try another.";render();return}
+  e.ch=h;delete e.tmp;delete e.code;save();const back=P.why==='change';pickMode=null;
+  tab=back?'me':e.mgr?(narrow.matches?'today':'sched'):'me';toast(back?'Your new code is set':'All set. Use your new code next time.');render();
+}
+function pickKey(k){
+  if(Date.now()<lockUntil||checking)return;
+  errMsg='';const P=pickMode;
+  if(k==='c')code='';else if(k==='b')code=code.slice(0,-1);else if(code.length<4)code+=k;
+  if(code.length===4){const c=code;code='';
+    if(P.step===1){if(WEAK(c)){errMsg='That one is too easy to guess. Try another.';render();return}P.first=c;P.step=2;render();return}
+    if(c!==P.first){P.step=1;P.first='';errMsg="Those didn't match. Start again.";render();return}
+    submitPick(c);return}
+  render();
+}
+async function localLogin(c){
+  checking=true;render();let h='';try{h=await h1(c)}catch(x){}checking=false;
+  const e=S.emps.find(x=>(x.ch&&x.ch===h)||(x.code&&String(x.code)===c));
+  if(e){who=e.id;tries=0;if(e.tmp){pickMode={step:1,first:'',why:'tmp'};errMsg='';render();return}tab=e.mgr?(narrow.matches?'today':'sched'):'me';render();return}
+  tries++;
+  if(tries>=5){tries=0;lockUntil=Date.now()+30000;const iv=setInterval(()=>{if(who){clearInterval(iv);return}render();if(Date.now()>=lockUntil)clearInterval(iv)},1000)}
+  else errMsg=`That code didn't match. ${5-tries} tries left.`;
+  render();
+}
+function signOutRemote(msg){pickMode=null;if(token){try{navigator.sendBeacon?navigator.sendBeacon(srvUrl(srv),new Blob([JSON.stringify({a:'logout',token})],{type:'text/plain'})):api('logout').catch(()=>{})}catch(e){}}token=null;who=null;modal=null;code='';S=remoteBlank();if(msg)toast(msg);render()}
 async function remoteStart(){
   S=remoteBlank();cloud='checking';render();
   if(!token){cloud='saved';render();return}
@@ -568,7 +635,7 @@ async function saveFile(name,text,type){
   const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
 }
 const phone=matchMedia('(pointer:coarse)');
-function autoLock(){if(!who)return;if(remote){signOutRemote();return}who=null;code='';modal=null;errMsg='';dayAt=null;render()}
+function autoLock(){if(!who)return;if(remote){signOutRemote();return}pickMode=null;who=null;code='';modal=null;errMsg='';dayAt=null;render()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'){if(phone.matches||narrow.matches)autoLock()}else refresh()});
 window.addEventListener('pagehide',()=>{if(who&&remote)signOutRemote()});
 setInterval(()=>{if(document.visibilityState==='visible')refresh()},120000);
@@ -678,18 +745,19 @@ function loginView(){
   const locked=Date.now()<lockUntil;
   const left=Math.ceil((lockUntil-Date.now())/1000);
   return `<div class="login">
-  <div class="lpanel"><div><div class="brand big" role="img" aria-label="Beekashift"><span class="bk" aria-hidden="true">beeka</span><span class="sh" aria-hidden="true">shift</span></div><p class="tagline" style="margin-top:10px">Staff schedule</p></div><p class="mini">Forgot your code?<br>Ask a manager.</p>
+  <div class="lpanel"><div><div class="brand big" role="img" aria-label="Beekashift"><span class="bk" aria-hidden="true">beeka</span><span class="sh" aria-hidden="true">shift</span></div><p class="tagline" style="margin-top:10px">Staff schedule</p></div>${pickMode?'':'<p class="mini">Forgot your code?<br>Ask a manager for a temporary one.</p>'}
   <div class="login-week">${remote?`<div><p class="wk" style="font-size:28px">Sign in to see your schedule.</p><p style="margin-top:12px">Connected to your workplace.</p></div>`:`<div><p style="font-weight:600;color:#9FD3CC;margin-bottom:10px">${S.wk===wkOf(todayIso())?'This week':'Schedule week'}</p><div class="wk">${(()=>{const open=DATES.filter((_,i)=>!isClosed(i));return open.length?`${dLabel(open[0])} –<br>${dLabel(open[open.length-1])}`:wkLabel()})()}</div>
   <p style="margin-top:12px">${S.postedAt?`Schedule posted ${esc(S.postedAt)}.`:'Schedule not posted yet.'} ${(()=>{const n=S.open.filter(o=>o.status==='open').length;return n?`${n} open shift${n===1?'':'s'} to pick up.`:''})()}</p></div>`}</div>
-  <p class="login-help" style="font-size:13px">Forgot your code? Ask a manager to reset it.<br>${remote?'Too many wrong tries pauses sign-in for a few minutes.':'5 wrong tries locks this device for 30 seconds.'}</p></div>
-  <div class="lmain"><div style="text-align:center"><h1 style="font-size:32px">Enter your code</h1><div class="sub kbd" style="margin-top:6px">Your manager gives you a 4-digit code.</div></div>
+  <p class="login-help" style="font-size:13px">Forgot your code? Ask a manager for a temporary code.<br>${remote?'Too many wrong tries pauses sign-in for a few minutes.':'5 wrong tries locks this device for 30 seconds.'}</p></div>
+  <div class="lmain"><div style="text-align:center"><h1 style="font-size:32px">${pickMode?(pickMode.step===1?(pickMode.why==='change'?'Pick a new code':'Pick your own code'):'Enter it again'):'Enter your code'}</h1><div class="sub" style="margin-top:6px">${pickMode?(pickMode.step===1?(pickMode.why==='change'?'Choose 4 digits you\'ll remember.':'Your manager gave you a temporary code. Choose 4 digits only you will know.')+' Nothing easy like 1234 or 1111.':'Type the same 4 digits to confirm.'):'Your manager gives you a 4-digit code.'}</div></div>
   <div class="dots ${errMsg&&!locked?'shake':''}" role="img" aria-label="${code.length} of 4 digits entered">${[0,1,2,3].map(i=>`<span class="${i<code.length?'on':''}"></span>`).join('')}</div>
   <div class="err" id="err">${checking?'<span class="muted">Checking…</span>':locked?`Too many tries. Try again in ${left}s.`:esc(errMsg)}</div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}" ${locked?'disabled':''}>${n}</button>`).join('')}
   <button class="ghost" data-k="c" ${locked?'disabled':''}>Clear</button><button data-k="0" ${locked?'disabled':''}>0</button>
   <button class="ghost" data-k="b" aria-label="Delete last digit" ${locked?'disabled':''}>⌫</button></div>
   <div class="sub kbd">On a computer, you can type your code on the keyboard.</div>
-  ${inClaude?'':remote?'':`<div class="demo">This is a demo with sample data, saved only on this device. Try code <b>1111</b> (manager) or <b>2001</b>.<br><button class="ghost" data-act="connect" style="min-height:36px;color:var(--acc);text-decoration:underline;font-size:13px">Connect your workplace</button></div>`}
+  ${pickMode?`<div style="text-align:center"><button class="ghost" data-act="pickcancel" style="min-height:40px;text-decoration:underline">${pickMode.why==='change'?'Cancel':'Sign out'}</button></div>`:''}
+  ${pickMode?'':inClaude?'':remote?'':`<div class="demo">This is a demo with sample data, saved only on this device. Try code <b>1111</b> (manager) or <b>2001</b>.<br><button class="ghost" data-act="connect" style="min-height:36px;color:var(--acc);text-decoration:underline;font-size:13px">Connect your workplace</button></div>`}
   <div class="foot" style="font-size:12px">By signing in, you agree to the <button data-act="legal" data-id="terms" style="font-size:12px">Terms of Use</button> and <button data-act="legal" data-id="privacy" style="font-size:12px">Privacy Policy</button>. Questions? <a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-size:12px">Send feedback</a><div class="copy">${COPY}</div></div>
   </div></div>`;
 }
@@ -697,6 +765,7 @@ let checking=false,backupsLoaded=false;
 async function remoteLogin(c){
   checking=true;render();
   try{const r=await api('login',{code:c});checking=false;
+    if(r.ok&&r.mustSet){token=r.token;who=r.me;pickMode={step:1,first:'',why:'tmp'};errMsg='';render();return}
     if(r.ok){signedIn(r);tab=r.mgr?(narrow.matches?'today':'sched'):'me';errMsg='';PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};pushResync().finally(pushLoad)}
     else if(r.err==='locked'||r.wait){lockUntil=Date.now()+(r.wait||300)*1000;const iv=setInterval(()=>{if(who){clearInterval(iv);return}render();if(Date.now()>=lockUntil)clearInterval(iv)},1000)}
     else if(r.err==='not_set_up')errMsg='This workplace isn\'t set up yet. A manager needs to finish setup.';
@@ -705,17 +774,12 @@ async function remoteLogin(c){
   render();
 }
 function key(k){
+  if(pickMode){pickKey(k);return}
   if(Date.now()<lockUntil||checking)return;
   errMsg='';
   if(k==='c')code='';else if(k==='b')code=code.slice(0,-1);else if(code.length<4)code+=k;
   if(code.length===4&&remote){const c=code;code='';remoteLogin(c);return}
-  if(code.length===4){
-    const e=S.emps.find(x=>x.code===code);code='';
-    if(e){who=e.id;tries=0;tab=e.mgr?(narrow.matches?'today':'sched'):'me';render();return}
-    tries++;
-    if(tries>=5){tries=0;lockUntil=Date.now()+30000;const iv=setInterval(()=>{if(who){clearInterval(iv);return}render();if(Date.now()>=lockUntil)clearInterval(iv)},1000)}
-    else errMsg=`That code didn't match. ${5-tries} tries left.`;
-  }
+  if(code.length===4){const c=code;code='';localLogin(c);return}
   render();
 }
 
@@ -730,10 +794,10 @@ function mgrApp(){
   const p=pending();
   if(narrow.matches){
     if(!['today','req','team','me','backups'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who))+notifCard():tab==='backups'?backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who))+notifCard()+codeCard():tab==='backups'?backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
   }
   if(tab==='today')tab='sched';
-  const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}${notifCard()}</div>`}[tab]();
+  const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}${notifCard()}${codeCard()}</div>`}[tab]();
   return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Chat',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function coverage(){
@@ -958,13 +1022,13 @@ function settingsView(){
 }
 function staffView(){
   const ST={'Full-time':0,'Part-time':1,'Fill-in':2},k=staffSort.key;
-  const val=e=>k==='max'?e.max+(+e.min||0)/100:k==='status'?(ST[e.status]??9):k==='na'?DAYS.reduce((n,_,d)=>n+naOf(e,d).length,0)*10+(DAYS.findIndex((_,d)=>naOf(e,d).length)):k==='code'?+e.code:(k==='role'?rolesTxt(e):String(e[k]||'')).toLowerCase();
+  const val=e=>k==='max'?e.max+(+e.min||0)/100:k==='status'?(ST[e.status]??9):k==='na'?DAYS.reduce((n,_,d)=>n+naOf(e,d).length,0)*10+(DAYS.findIndex((_,d)=>naOf(e,d).length)):k==='code'?({tmp:1,none:0,set:2}[codeState(e)]):(k==='role'?rolesTxt(e):String(e[k]||'')).toLowerCase();
   const st=k?[...S.emps].sort((a,b)=>{const x=val(a),y=val(b);return (x<y?-1:x>y?1:a.name.localeCompare(b.name))*(x===y?1:staffSort.dir)}):S.emps;
   return `<div class="head"><div><div class="sub">${st.length} people · click a column to sort${k?` · <button class="ghost" data-sort="" style="min-height:32px;padding:0 6px;font-size:14px;color:var(--acc)">Back to schedule order</button>`:''}</div><h1>Staff</h1></div>
-  <div class="row"><button data-tab="settings">Job roles</button><button data-act="codes">${showCodes?'Hide codes':'Show codes'}</button><button class="pri" data-act="newemp">+ Add employee</button></div></div>
+  <div class="row"><button data-tab="settings">Job roles</button><button class="pri" data-act="newemp">+ Add employee</button></div></div>
   <div class="card scroll" style="padding:0"><table class="stack" style="min-width:0">
-  <thead><tr>${[['name','Name',22],['role','Roles',13],['status','Status',13],['max','Shifts / week',12],['na',"Availability",18],['code','Code',10]].map(([k,l,w])=>{const on=staffSort.key===k,sortable=k!=='code'||showCodes;return `<th scope="col" style="width:${w}%" ${on?`aria-sort="${staffSort.dir>0?'ascending':'descending'}"`:''}>${sortable?`<button class="sorth${on?' on':''}" data-sort="${k}">${l}<span aria-hidden="true">${on?(staffSort.dir>0?' ▲':' ▼'):' ↕'}</span></button>`:l}</th>`}).join('')}<th scope="col" style="width:12%"><span class="muted">Edit</span></th></tr></thead>
-  <tbody>${st.map(e=>`<tr><th scope="row" style="font-size:14px">${esc(e.name)}${S.pickup.includes(e.id)?` <span class="pendc">Pickup list</span>`:''}</th><td>${esc(rolesTxt(e))}</td><td>${esc(e.status)}</td><td>${+e.min?`${e.min}–${e.max}`:`Up to ${e.max}`}</td><td>${(()=>{const s=DAYS.map((l,d)=>naOf(e,d).length?l.split(' ')[0]+(naOf(e,d).length===1?' '+naOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px">Can't work ${s}</div>`:''})()}${(()=>{const s=DAYS.map((l,d)=>prefOf(e,d).length?l.split(' ')[0]+(prefOf(e,d).length===1?' '+prefOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px;color:var(--acc)">Prefers ${s}</div>`:''})()}${(()=>{const s=DAYS.map((l,d)=>mustOf(e,d).length?l.split(' ')[0]+(mustOf(e,d).length===1?' '+mustOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px;color:var(--warn);font-weight:600">Must work ${s}</div>`:''})()}${!DAYS.some((_,d)=>naOf(e,d).length||prefOf(e,d).length||mustOf(e,d).length)?'<span class="muted" style="font-size:12px">Any time</span>':''}</td><td style="font-variant-numeric:tabular-nums">${showCodes?esc(e.code):'••••'}</td><td><button data-act="editemp" data-id="${e.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`;
+  <thead><tr>${[['name','Name',22],['role','Roles',13],['status','Status',13],['max','Shifts / week',12],['na',"Availability",18],['code','Sign-in',10]].map(([k,l,w])=>{const on=staffSort.key===k,sortable=true;return `<th scope="col" style="width:${w}%" ${on?`aria-sort="${staffSort.dir>0?'ascending':'descending'}"`:''}>${sortable?`<button class="sorth${on?' on':''}" data-sort="${k}">${l}<span aria-hidden="true">${on?(staffSort.dir>0?' ▲':' ▼'):' ↕'}</span></button>`:l}</th>`}).join('')}<th scope="col" style="width:12%"><span class="muted">Edit</span></th></tr></thead>
+  <tbody>${st.map(e=>`<tr><th scope="row" style="font-size:14px">${esc(e.name)}${S.pickup.includes(e.id)?` <span class="pendc">Pickup list</span>`:''}</th><td>${esc(rolesTxt(e))}</td><td>${esc(e.status)}</td><td>${+e.min?`${e.min}–${e.max}`:`Up to ${e.max}`}</td><td>${(()=>{const s=DAYS.map((l,d)=>naOf(e,d).length?l.split(' ')[0]+(naOf(e,d).length===1?' '+naOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px">Can't work ${s}</div>`:''})()}${(()=>{const s=DAYS.map((l,d)=>prefOf(e,d).length?l.split(' ')[0]+(prefOf(e,d).length===1?' '+prefOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px;color:var(--acc)">Prefers ${s}</div>`:''})()}${(()=>{const s=DAYS.map((l,d)=>mustOf(e,d).length?l.split(' ')[0]+(mustOf(e,d).length===1?' '+mustOf(e,d)[0]:''):'').filter(Boolean).join(', ');return s?`<div style="font-size:12px;color:var(--warn);font-weight:600">Must work ${s}</div>`:''})()}${!DAYS.some((_,d)=>naOf(e,d).length||prefOf(e,d).length||mustOf(e,d).length)?'<span class="muted" style="font-size:12px">Any time</span>':''}</td><td style="font-size:13px" class="${codeState(e)==='none'?'warn':''}">${CODE_TXT[codeState(e)]}</td><td><button data-act="editemp" data-id="${e.id}">Edit</button></td></tr>`).join('')}</tbody></table></div>`;
 }
 
 /* ---------- employee ---------- */
@@ -972,7 +1036,7 @@ function empApp(){
   const me=emp(who);
   if(!['me','today','open','off','team'].includes(tab))tab='me';
   const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
-  const body=tab==='me'?myWeek(me)+notifCard():tab==='today'?todayView():tab==='open'?openView(me,opens):tab==='team'?teamView():offView(me);
+  const body=tab==='me'?myWeek(me)+notifCard()+codeCard():tab==='today'?todayView():tab==='open'?openView(me,opens):tab==='team'?teamView():offView(me);
   return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off'],['team','Chat',boardUnread()]])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function myWeek(me){
@@ -1032,7 +1096,7 @@ function modalView(){
     <div class="row"><label style="flex:1">Min shifts per week<input id="emin" type="number" min="0" max="14" value="${+e.min||0}"></label><label style="flex:1">Max shifts per week<input id="em" type="number" min="0" max="14" value="${e.max}"></label></div>
     <fieldset style="border:0;padding:0;margin:0"><legend style="font-size:13px;font-weight:600;color:var(--mut);margin-bottom:2px">Availability</legend><div class="muted" style="font-size:12px;margin-bottom:6px">Auto-fill schedules must-work shifts first, then preferred ones, and never on shifts they can't work.</div>
     <div class="scroll"><table class="avt"><thead><tr><th scope="col">Day</th><th scope="col">Can't work</th><th scope="col">Must work</th><th scope="col">Prefers</th></tr></thead><tbody>${DAYS.map((l,d)=>{const v=naTxt(e,d),dn=l.split(' ')[0];return `<tr><th scope="row">${dn}</th><td><select name="na" data-d="${d}" aria-label="${dn}: can't work">${[['','Available'],['lunch','No lunch'],['dinner','No dinner'],['all day','All day']].map(([k,t])=>`<option value="${k}" ${v===k?'selected':''}>${t}</option>`).join('')}</select></td>${[['must',musts],['pref',prefers]].map(([nm,f])=>`<td><div class="row" style="gap:4px 10px">${PER.map(([p,pl])=>`<label class="chk" style="font-size:13px"><input type="checkbox" name="${nm}" data-d="${d}" value="${p}" ${f(e,d,p)?'checked':''} aria-label="${dn} ${pl}: ${nm==='must'?'must work':'prefers'}">${pl}</label>`).join('')}</div></td>`).join('')}</tr>`}).join('')}</tbody></table></div></fieldset>
-    <div class="row" style="justify-content:space-between;background:var(--soft);border-radius:10px;padding:10px 12px"><span>Sign-in code <b style="font-variant-numeric:tabular-nums;font-size:18px;margin-left:6px">${esc(e.code)}</b></span><button type="button" data-act="newcode">New code</button></div>
+    <div class="row" style="justify-content:space-between;background:var(--soft);border-radius:10px;padding:10px 12px;font-size:14px">${modal.isNew?`<span>After you save, you'll get a temporary code to give them. They'll pick their own the first time they sign in.</span>`:e.id===who?`<span>Your sign-in code: change it under My shifts.</span>`:`<span>Sign-in code: <b>${CODE_TXT[codeState(e)]}</b></span><button type="button" data-act="tmpcode">New temporary code</button>`}</div>
     <label class="chk"><input type="checkbox" id="epick" ${(modal.pick??S.pickup.includes(e.id))?'checked':''}> On the pickup list (wants extra shifts; auto-fill uses them last)</label>
     <label class="chk"><input type="checkbox" id="emgr" ${e.mgr?'checked':''}> Manager access (builds the schedule and approves requests)</label>
     <div class="row" style="justify-content:space-between">${modal.isNew||e.id===who?'<span></span>':`<button type="button" data-act="delemp" style="color:var(--warn)">Remove</button>`}<span class="row"><button type="button" data-act="close">Cancel</button><button class="pri">Save</button></span></div></form></div>`;
@@ -1067,6 +1131,12 @@ function modalView(){
     <div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Start with sample data</b><div class="muted" style="font-size:13px">Sample staff to replace with your own. Sign in with 1111 to start, then change that code on the Staff tab.</div><button data-act="setupdemo">Start with sample data</button></div>
     ${modal.err?`<div class="warnl">${esc(modal.err)}</div>`:''}
     <div class="row" style="justify-content:flex-end"><button data-act="setupcancel">Cancel</button></div></div></div>`}
+  if(modal.type==='showcode'){
+    return `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Temporary code"><h2 style="font-size:22px">Temporary code for ${esc(modal.name)}</h2>
+    <div style="font-size:44px;font-weight:700;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:12px;padding:10px 0">${esc(modal.code)}</div>
+    <div style="font-size:15px">Give this code to ${esc(modal.name)}${/\.$/.test(modal.name)?'':'.'} The first time they sign in with it, they'll pick their own code. <b>Once you close this, it can't be shown again.</b></div>
+    <div class="row" style="justify-content:flex-end"><button class="pri" data-act="close">Done</button></div></div></div>`;
+  }
   if(modal.type==='pushask'){const ios=isIOS&&!standalone();
     return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Notifications"><h2 style="font-size:22px">${ios?'Get notifications on your iPhone':'Turn on notifications?'}</h2>
     <div style="font-size:15px">${ios?'Add Beekashift to your Home Screen: tap the Share button, then <b>Add to Home Screen</b>. Open it from there to turn on notifications for open shifts, new schedules and your requests.':'Find out right away when a shift is up for grabs, the schedule is posted, or your requests are answered. You can pick which ones under My shifts, and turn them off any time.'}</div>
@@ -1097,7 +1167,6 @@ function printDoc(useDraft,everyone){
 }
 let noteMsg='';
 function noteOf(v){const raw=String(v||'').trim();if(!raw)return {};const c=cleanNote(raw);if(c!==raw.slice(0,200).replace(/\s{2,}/g,' ').trim())noteMsg='Saved. A phone number or email was removed from the note.';return c?{note:c}:{}}
-function newCode(){let c;do{c=String(Math.floor(1000+Math.random()*9000))}while(S.emps.some(e=>e.code===c));return c}
 
 /* ---------- render + events ---------- */
 const app=document.getElementById('app');
@@ -1116,17 +1185,18 @@ function placeAd(){
 }
 function render(){
   if(S.open.some(o=>o.date&&o.date<todayIso())){S.open=S.open.filter(o=>!(o.date&&o.date<todayIso()));save()}
-  if(who!==boardFor){boardFor=who;bDraft='';BOARD=[];if(who)boardDo('board').then(ok=>{if(ok&&!modal)render()})}
+  if(!S.emps.every(e=>!e.code))hashLocalCodes();
+  if(!pickMode&&who!==boardFor){boardFor=who;bDraft='';BOARD=[];if(who)boardDo('board').then(ok=>{if(ok&&!modal)render()})}
   if(who&&tab==='team')markSeen();
   const focusId=document.activeElement?.id;
-  app.innerHTML=(who?(emp(who)?.mgr?mgrApp():empApp()):loginView())+modalView();
+  app.innerHTML=(who&&!pickMode?(emp(who)?.mgr?mgrApp():empApp()):loginView())+modalView();
   if(focusId)document.getElementById(focusId)?.focus();
   placeAd();
 }
 narrow.addEventListener('change',render);
 document.addEventListener('keydown',e=>{
-  if(!who&&!modal&&/^[0-9]$/.test(e.key))key(e.key);
-  else if(!who&&!modal&&e.key==='Backspace')key('b');
+  if((!who||pickMode)&&!modal&&/^[0-9]$/.test(e.key))key(e.key);
+  else if((!who||pickMode)&&!modal&&e.key==='Backspace')key('b');
   else if(modal&&e.key==='Escape'){modal=null;render()}
   else if(e.key==='Enter'&&e.target.dataset?.cell)e.target.click();
 });
@@ -1145,7 +1215,7 @@ app.addEventListener('click',ev=>{
   if(t.dataset.fday){floorDay=+t.dataset.fday;render();return}
   if(t.dataset.cell){const [e,d]=t.dataset.cell.split('|');modal={type:'cell',e,d:+d,list:JSON.parse(JSON.stringify(sh(S.shifts,e,+d)))};render();document.getElementById('st')?.focus();return}
   const A={
-    lock(){dayAt=null;document.querySelector('.toast')?.remove();if(remote){signOutRemote();return}who=null;code='';modal=null;errMsg='';render()},
+    lock(){dayAt=null;document.querySelector('.toast')?.remove();if(remote){signOutRemote();return}pickMode=null;who=null;code='';modal=null;errMsg='';render()},
     close(){modal=null;render()},
     printopt(){modal={type:'print'};render()},
     connect(){modal={type:'connect'};render();document.getElementById('connurl')?.focus()},
@@ -1209,10 +1279,12 @@ app.addEventListener('click',ev=>{
     async dodeljob(){const k=modal.jk;modal=null;await makeBackup('Automatic: before removing a job role');const j=S.jobs.find(x=>x.k===k);if(!j)return;S.posNames[j.k]=j.name;(j.alt||[]).forEach(a=>S.posNames[a.k]=a.name);S.jobs=S.jobs.filter(x=>x.k!==k);S.emps.forEach(e=>{e.roles=(e.roles||[]).filter(r=>r!==k)});if(S.rules.resJob===k)S.rules.resJob=(S.jobs.find(x=>x.k==='SERVER')||S.jobs[0]).k;refreshJobs();save();toast(`${j.name} removed`);render()},
     delres(){S.res=S.res.filter(x=>x.id!==id);modal=null;save();toast('Reservation removed');render()},
     editres(){modal={type:'res',id};render()},
-    codes(){showCodes=!showCodes;render()},
-    newemp(){modal={type:'emp',isNew:true,e:{id:uid(),name:'',roles:[],status:'Part-time',max:3,code:newCode(),na:[],mgr:false}};render();document.getElementById('en')?.focus()},
+    newemp(){modal={type:'emp',isNew:true,e:{id:uid(),name:'',roles:[],status:'Part-time',max:3,na:[],mgr:false}};render();document.getElementById('en')?.focus()},
     editemp(){modal={type:'emp',e:JSON.parse(JSON.stringify(emp(id)))};render()},
-    newcode(){modal.e.code=newCode();keepEmpForm();render()},
+    tmpcode(){keepEmpForm();const e=modal.e;if(!e.name.trim()){toast('Add a name first');return}if(!e.roles.length){toast('Pick at least one role');return}
+      S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id);if(i<0)S.emps.push(e);else S.emps[i]=e;modal=null;save();render();issueTmp(e.id)},
+    chcode(){pickMode={step:1,first:'',why:'change'};code='';errMsg='';modal=null;render()},
+    pickcancel(){const ch=pickMode?.why==='change';pickMode=null;code='';errMsg='';if(ch){render();return}if(remote){signOutRemote();return}who=null;render()},
     delemp(){const eid=modal.e.id;S.emps=S.emps.filter(x=>x.id!==eid);for(const k of Object.keys(S.shifts))if(k.startsWith(eid+'|'))delete S.shifts[k];S.pickup=S.pickup.filter(x=>x!==eid);modal=null;touch();toast('Employee removed');render()},
     give(){if(remote&&!emp(who)?.mgr){staffAct('give',{date:DATES[+t.dataset.day],t:t.dataset.t,p:t.dataset.p},'Posted. Coworkers can now pick it up.');return}const d=+t.dataset.day,x={t:t.dataset.t,p:t.dataset.p};S.open.push({id:uid(),date:DATES[d],wk:S.wk,day:d,t:x.t,p:x.p,from:who,claim:null,status:'open'});save();toast('Posted. Coworkers can now pick it up.');render()},
     take(){if(remote&&!emp(who)?.mgr){staffAct('take',{id},'Sent to your manager for approval');return}const o=S.open.find(x=>x.id===id);if(!o||o.status!=='open'){toast('Someone else asked for that shift first');render();return}if((o.denied||[]).includes(who)){toast('Your manager already said no to this one');return}o.claim=who;o.status='claimed';save();toast('Sent to your manager for approval');render()},
@@ -1234,7 +1306,7 @@ app.addEventListener('submit',async ev=>{
   if(f.id==='resf'){const r=S.res.find(x=>x.id===modal.id);const size=+f.rfsize.value;if(!r||!size)return;const nd=f.rfdate.value||r.date;Object.assign(r,{date:nd,day:posOf(nd),wk:wkOf(nd),time:f.rftime.value.trim()||r.time,size});{const n=noteOf(f.rfnote.value);if(n.note)r.note=n.note;else delete r.note}if(noteMsg){toast(noteMsg);noteMsg=''}modal=null;save();toast('Reservation saved');render()}
   if(f.id==='offf'&&remote&&!emp(who)?.mgr){const periods=[f.offlunch.checked&&'lunch',f.offdinner.checked&&'dinner'].filter(Boolean);if(!f.offdate.value){toast('Pick a day');return}if(!periods.length){toast('Check lunch, dinner or both');return}staffAct('off',{date:f.offdate.value,periods},'Request sent');return}
   if(f.id==='offf'){const date=f.offdate.value;if(!date){toast('Pick a day');return}if(date<todayIso()){toast('Pick today or a later day');return}const d=posOf(date);if(closedOn(date)){toast("We're closed that day");return}const periods=[f.offlunch.checked&&'lunch',f.offdinner.checked&&'dinner'].filter(Boolean);if(!periods.length){toast('Check lunch, dinner or both');return}const prev=offOfDate(who,date);if(prev&&periods.some(x=>offPer(prev).includes(x))){toast('You already asked for that shift');return}S.off.push({id:uid(),emp:who,date,day:d,wk:wkOf(date),status:'pending',periods});save();toast('Request sent');render()}
-  if(f.id==='empf'){keepEmpForm();const e=modal.e;if(!e.name.trim())return;if(!e.roles.length){toast('Pick at least one role');return}S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id);if(i<0)S.emps.push(e);else S.emps[i]=e;modal=null;save();toast('Saved');render()}
+  if(f.id==='empf'){keepEmpForm();const e=modal.e;if(!e.name.trim())return;if(!e.roles.length){toast('Pick at least one role');return}S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id),isNew=i<0;if(isNew)S.emps.push(e);else S.emps[i]=e;modal=null;save();toast('Saved');render();if(isNew&&codeState(e)==='none')issueTmp(e.id)}
 });
 app.addEventListener('input',ev=>{if(ev.target.id==='bmsg'){bDraft=ev.target.value;const l=document.getElementById('bleft');if(l)l.textContent=(300-bDraft.length)+' characters left'}});
 app.addEventListener('change',async ev=>{
