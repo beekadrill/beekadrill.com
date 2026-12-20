@@ -12,4 +12,4 @@ window.LASTCALL_ADS = {
 };
 
 /* Feedback: paste your Google Form's link between the quotes to show a "Send feedback" button. */
-window.LASTCALL_FEEDBACK_URL = 'https://forms.gle/fmRRhGbTi4nhXRuF8';
+window.LASTCALL_FEEDBACK_URL = 'https://forms.gle/DkipyvbNfPFGFJW27';

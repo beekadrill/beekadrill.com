@@ -244,7 +244,7 @@ terms:{title:'Terms of Use',html:`
 <h3>12. Contact</h3>
 <p>Questions about these terms can be sent to the app's maker through beekadrill.com.</p>`}
 };
-const FEEDBACK='https://forms.gle/skejPPLmWFKyXCV69';
+const FEEDBACK='https://forms.gle/7gmksLh3h1X3CMcJ9';
 const COPY='© 2026 Beekadrill. All rights reserved.';
 /* Google AdSense: paste your publisher ID (ca-pub-…) and one display ad unit's slot ID to turn ads on.
    While either is empty, no ads load and the Privacy Policy says there are none. Ads never run in the Claude version. */
@@ -288,7 +288,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=45;
+const APP_VER=46;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
