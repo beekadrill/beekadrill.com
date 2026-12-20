@@ -94,6 +94,15 @@ figcaption{font-size:14px;color:var(--mut);margin-top:8px}
 .private b{display:block}
 
 footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px;color:var(--mut);font-size:14px}
+.lb{position:fixed;inset:0;z-index:100;background:rgba(12,10,8,.55);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);opacity:0;transition:opacity .32s ease}
+.lb.on{opacity:1}
+.lb-img{position:fixed;left:0;top:0;transform-origin:0 0;z-index:101;border-radius:14px;box-shadow:0 24px 70px rgba(0,0,0,.45);transition:transform .38s cubic-bezier(.2,.8,.2,1),border-radius .38s ease;cursor:zoom-out;will-change:transform}
+.lb-x{position:fixed;top:max(16px,env(safe-area-inset-top));right:max(16px,env(safe-area-inset-right));z-index:102;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(20,17,14,.6);color:#fff;font-family:inherit;font-size:16px;font-weight:600;line-height:1;cursor:pointer;opacity:0;transform:translateY(-6px);transition:opacity .25s ease .1s,transform .25s ease .1s}
+.lb.on~.lb-x{opacity:1;transform:none}
+.lb-x:hover{background:rgba(20,17,14,.85)}
+.lb-x:focus-visible{outline:3px solid var(--honey);outline-offset:2px}
+.shot{cursor:zoom-in}
+@media (prefers-reduced-motion:reduce){.lb,.lb-img,.lb-x{transition:none}}
 </style>
 </head>
 <body>
@@ -128,7 +137,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
         <li>Post it when it's ready, or print a clean copy for the wall.</li>
       </ul>
     </div>
-    <figure><a href="img/schedule.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/schedule.webp" width="1200" height="750" loading="lazy" alt="The Beekashift weekly schedule: a grid of staff and days with shift times and roles, coverage for each day across the top, and the shifts still to fill in a side panel."></a></figure>
+    <figure><a href="img/schedule.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/schedule.webp" width="1200" height="750" loading="lazy" alt="The Beekashift weekly schedule: a grid of staff and days with shift times and roles, coverage for each day across the top, and the shifts still to fill in a side panel."></a></figure>
   </section>
 
   <section class="feature flip" aria-labelledby="f2">
@@ -143,7 +152,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
         <li>Uncheck anyone you don't want before adding.</li>
       </ul>
     </div>
-    <figure><a href="img/autofill.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/autofill.webp" width="1200" height="750" loading="lazy" alt="The auto-fill preview listing proposed lunch and dinner shifts for each day, each with a checkbox, and doubles labeled."></a></figure>
+    <figure><a href="img/autofill.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/autofill.webp" width="1200" height="750" loading="lazy" alt="The auto-fill preview listing proposed lunch and dinner shifts for each day, each with a checkbox, and doubles labeled."></a></figure>
   </section>
 
   <section class="feature" aria-labelledby="f3">
@@ -157,7 +166,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
         <li>Close every Sunday, or just one holiday.</li>
       </ul>
     </div>
-    <figure><a href="img/staffing.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/staffing.webp" width="1200" height="717" loading="lazy" alt="The staffing needs page for Saturdays, with lunch and dinner counts for servers, bartenders, expo, dish and line cooks, and a note that dinner is short three servers and a bartender."></a></figure>
+    <figure><a href="img/staffing.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/staffing.webp" width="1200" height="717" loading="lazy" alt="The staffing needs page for Saturdays, with lunch and dinner counts for servers, bartenders, expo, dish and line cooks, and a note that dinner is short three servers and a bartender."></a></figure>
   </section>
 
   <section class="feature flip" aria-labelledby="f4">
@@ -170,7 +179,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
         <li>No guest names or phone numbers are stored.</li>
       </ul>
     </div>
-    <figure><a href="img/reservations.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/reservations.webp" width="1200" height="633" loading="lazy" alt="The reservations page for one day, showing reserved covers, estimated walk-ins and the servers needed, with a list of reservations and a party note."></a></figure>
+    <figure><a href="img/reservations.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/reservations.webp" width="1200" height="633" loading="lazy" alt="The reservations page for one day, showing reserved covers, estimated walk-ins and the servers needed, with a list of reservations and a party note."></a></figure>
   </section>
 
   <section class="phones-sec" aria-labelledby="f5">
@@ -180,10 +189,10 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
       <p style="margin:0;color:var(--mut)">Staff sign in with their own 4-digit code. No app store, no passwords to forget.</p>
     </div>
     <div class="phones">
-      <figure><a href="img/today-phone.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/today-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: today's lunch and dinner crew, with your own shifts highlighted."></a><figcaption>See who's working any day.</figcaption></figure>
-      <figure><a href="img/me-phone.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/me-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: a week of your own shifts."></a><figcaption>Check your week and give a shift away.</figcaption></figure>
-      <figure><a href="img/open-phone.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/open-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: open shifts with an Ask for this shift button."></a><figcaption>Pick up open shifts.</figcaption></figure>
-      <figure><a href="img/off-phone.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/off-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: a time-off request form for lunch, dinner or both."></a><figcaption>Request time off.</figcaption></figure>
+      <figure><a href="img/today-phone.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/today-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: today's lunch and dinner crew, with your own shifts highlighted."></a><figcaption>See who's working any day.</figcaption></figure>
+      <figure><a href="img/me-phone.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/me-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: a week of your own shifts."></a><figcaption>Check your week and give a shift away.</figcaption></figure>
+      <figure><a href="img/open-phone.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/open-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: open shifts with an Ask for this shift button."></a><figcaption>Pick up open shifts.</figcaption></figure>
+      <figure><a href="img/off-phone.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/off-phone.webp" width="390" height="780" loading="lazy" alt="Phone screen: a time-off request form for lunch, dinner or both."></a><figcaption>Request time off.</figcaption></figure>
     </div>
   </section>
 
@@ -198,7 +207,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
         <li>Staff can cancel a request, or keep a shift they offered, until it's decided.</li>
       </ul>
     </div>
-    <figure><a href="img/requests.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/requests.webp" width="1200" height="417" loading="lazy" alt="The requests page with a dinner time-off request and a shift swap, each with Approve and Deny buttons and a warning about a shift limit."></a></figure>
+    <figure><a href="img/requests.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/requests.webp" width="1200" height="417" loading="lazy" alt="The requests page with a dinner time-off request and a shift swap, each with Approve and Deny buttons and a warning about a shift limit."></a></figure>
   </section>
 
   <section class="feature flip" aria-labelledby="f7">
@@ -212,7 +221,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
         <li>Pick the day your week starts and when dinner begins.</li>
       </ul>
     </div>
-    <figure><a href="img/settings.webp" target="_blank" rel="noopener" aria-label="Open full-size screenshot"><img class="shot" src="img/settings.webp" width="1200" height="633" loading="lazy" alt="The settings page listing job roles grouped by front and back of house, with fields to add a role and set the week's start day."></a></figure>
+    <figure><a href="img/settings.webp" target="_blank" rel="noopener" aria-label="View full screen"><img class="shot" src="img/settings.webp" width="1200" height="633" loading="lazy" alt="The settings page listing job roles grouped by front and back of house, with fields to add a role and set the week's start day."></a></figure>
   </section>
 
   <section class="private" aria-labelledby="f8">
@@ -234,5 +243,51 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
   © <span id="y">2026</span> Beekadrill. All rights reserved. · <a href="../articles/">Articles</a> · <a href="../privacy/">Privacy</a> · <a href="../terms/">Terms of Use</a>
 </footer>
 <script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+<script>
+(function(){
+  var open=null;
+  function fit(w,h){var pad=innerWidth<640?12:48,top=innerWidth<640?72:84;var mw=innerWidth-pad*2,mh=innerHeight-top-pad;var k=Math.min(mw/w,mh/h,1.6);var W=w*k,H=h*k;return{x:(innerWidth-W)/2,y:top+(mh-H)/2,w:W,h:H}}
+  function place(el,r,base){el.style.transform='translate('+r.x+'px,'+r.y+'px) scale('+(r.w/base.w)+','+(r.h/base.h)+')'}
+  function rectOf(img){var b=img.getBoundingClientRect();return{x:b.left,y:b.top,w:b.width,h:b.height}}
+  function show(a,img){
+    if(open)return;
+    var nw=img.naturalWidth||+img.getAttribute('width'),nh=img.naturalHeight||+img.getAttribute('height');
+    var end=fit(nw,nh),start=rectOf(img);
+    var bg=document.createElement('div');bg.className='lb';
+    var big=document.createElement('img');big.className='lb-img';big.src=a.getAttribute('href');big.alt=img.alt;
+    big.style.width=end.w+'px';big.style.height=end.h+'px';
+    if(img.closest('.phones'))big.style.borderRadius='22px';
+    var x=document.createElement('button');x.type='button';x.className='lb-x';x.innerHTML='<span aria-hidden="true">&#x2715;</span> Close';x.setAttribute('aria-label','Close image');
+    var dlg=document.createElement('div');dlg.setAttribute('role','dialog');dlg.setAttribute('aria-modal','true');dlg.setAttribute('aria-label',img.alt||'Screenshot');
+    dlg.append(bg,x,big);document.body.appendChild(dlg);
+    place(big,start,end);img.style.visibility='hidden';
+    document.documentElement.style.overflow='hidden';
+    big.getBoundingClientRect();
+    requestAnimationFrame(function(){bg.classList.add('on');place(big,end,end)});
+    open={dlg:dlg,big:big,bg:bg,img:img,a:a,end:end};
+    bg.onclick=big.onclick=x.onclick=close;
+    x.focus({preventScroll:true});
+  }
+  function close(){
+    if(!open||open.closing)return;var o=open;o.closing=true;
+    o.bg.classList.remove('on');o.dlg.querySelector('.lb-x').style.opacity='0';
+    place(o.big,rectOf(o.img),o.end);
+    var done=false;function fin(){if(done)return;done=true;o.img.style.visibility='';o.dlg.remove();document.documentElement.style.overflow='';open=null;o.a.focus({preventScroll:true})}
+    o.big.addEventListener('transitionend',function(e){if(e.propertyName==='transform')fin()});
+    setTimeout(fin,matchMedia('(prefers-reduced-motion:reduce)').matches?0:500);
+  }
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('figure a');if(!a||e.metaKey||e.ctrlKey||e.shiftKey||e.button!==0)return;
+    var img=a.querySelector('img.shot');if(!img)return;
+    e.preventDefault();show(a,img);
+  });
+  document.addEventListener('keydown',function(e){
+    if(!open)return;
+    if(e.key==='Escape'){e.preventDefault();close()}
+    else if(e.key==='Tab'){e.preventDefault();open.dlg.querySelector('.lb-x').focus()}
+  });
+  addEventListener('resize',function(){if(open&&!open.closing){var e=fit(open.img.naturalWidth,open.img.naturalHeight);open.end=e;open.big.style.width=e.w+'px';open.big.style.height=e.h+'px';place(open.big,e,e)}});
+})();
+</script>
 </body>
 </html>
