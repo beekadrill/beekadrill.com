@@ -83,7 +83,8 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(340px,100%)}
 .pad button{height:72px;font-size:28px;font-weight:500;border-radius:16px}
 .pad .ghost{font-size:16px;color:var(--mut)}
-.ncard,.ccard{display:flex;flex-direction:column;gap:10px}.ncard h2,.ccard h2{font-size:19px}.ncard summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.nlist{display:flex;flex-direction:column;gap:2px;margin:6px 0}.ncard label.nrow{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;align-items:center;font-size:15px;font-weight:400;color:var(--ink);min-height:44px;margin:0}.ncard label.nrow input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}
+.ncard,.ccard{display:flex;flex-direction:column;gap:10px}
+.clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.clist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.clist li:first-child{border-top:0}.clist button{min-height:40px;white-space:nowrap}.ncard h2,.ccard h2{font-size:19px}.ncard summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.nlist{display:flex;flex-direction:column;gap:2px;margin:6px 0}.ncard label.nrow{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;align-items:center;font-size:15px;font-weight:400;color:var(--ink);min-height:44px;margin:0}.ncard label.nrow input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}
 .team{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
 .bcomp{display:flex;flex-direction:column;gap:8px}.bcomp label{font-size:13px;color:var(--mut);font-weight:600}
 .bcomp textarea{width:100%;font:inherit;font-size:16px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);resize:vertical;min-height:80px}
@@ -309,7 +310,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,pickMode=null;
-const APP_VER=54;
+const APP_VER=55;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -385,7 +386,7 @@ async function pushLoad(){
   PUSHST.loading=true;PUSHST.for=who;
   try{const r=await api('pushprefs',{token2:devTok()});if(r.ok){PUSHST.prefs=r.prefs;PUSHST.on=r.on;PUSHST.ready=r.ready}}catch(e){}
   PUSHST.loading=false;
-  if(pushAskDue()){snoozeAsk(1);modal={type:'pushask'};render()}else if(tab==='me'&&!modal)render();
+  if(pushAskDue()){snoozeAsk(1);modal={type:'pushask'};render()}else if(['me','mset','settings'].includes(tab)&&!modal)render();
 }
 // After signing in on a phone that already has notifications on: make sure they go to whoever signed in
 async function pushResync(){
@@ -401,6 +402,14 @@ function pushAskDue(){
   if(!ios&&(!pushCan()||Notification.permission==='denied'))return false;
   let until=0;try{until=+localStorage.getItem(askKey())||0}catch(e){}
   return Date.now()>until;
+}
+function phoneSettings(){
+  const L=S.emps.slice().sort((a,b)=>(b.id===who)-(a.id===who)||(!!b.mgr-!!a.mgr)||a.name.localeCompare(b.name));
+  return `<div style="display:flex;flex-direction:column;gap:14px;max-width:720px;width:100%;margin:0 auto"><h1>Settings</h1>
+  ${notifCard()}
+  <div class="card ccard"><h2>Sign-in codes</h2><div class="muted" style="font-size:13px">Give someone a new temporary code if they forget theirs. They'll pick their own the next time they sign in. Codes can't be looked up, not even by managers.</div>
+  <ul class="clist">${L.map(e=>{const me=e.id===who,st=codeState(e);return `<li><div><b>${esc(e.name)}</b>${me?' <span class="ptag">You</span>':e.mgr?' <span class="ptag">Manager</span>':''}<div class="muted ${st==='none'?'warn':''}" style="font-size:12px">${me?'Only you know your code':CODE_TXT[st]}</div></div>${me?`<button data-act="chcode">Change my code</button>`:`<button data-act="asktmp" data-id="${esc(e.id)}">${st==='none'?'Give a code':'New code'}</button>`}</li>`}).join('')}</ul></div>
+  <div class="card ccard"><h2>Backups</h2><div class="muted" style="font-size:13px">Saved copies of the schedule you can go back to.</div><div class="row"><button data-tab="backups">Open backups</button></div></div></div>`;
 }
 function codeCard(){return `<div class="card ccard"><h2>Sign-in code</h2><div class="muted" style="font-size:14px">Pick a new 4-digit code any time. Only you will know it.</div><div class="row"><button data-act="chcode">Change my code</button></div></div>`}
 function notifCard(){
@@ -564,7 +573,7 @@ async function submitPick(c){
     let r;try{r=await api('newcode',{code:c})}catch(x){checking=false;errMsg="Couldn't reach your workplace. Check your connection.";P.step=1;P.first='';render();return}
     checking=false;
     if(r.ok){const back=P.why==='change';pickMode=null;signedIn(r);
-      if(back){tab='me';toast('Your new code is set')}else{tab=r.mgr?(narrow.matches?'today':'sched'):'me';PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};pushResync().finally(pushLoad);toast('All set. Use your new code next time.')}
+      if(back){tab=P.back||'me';toast('Your new code is set')}else{tab=r.mgr?(narrow.matches?'today':'sched'):'me';PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};pushResync().finally(pushLoad);toast('All set. Use your new code next time.')}
       render();return}
     if(r.err==='signed_out'){pickMode=null;signOutRemote(ERR.signed_out);return}
     if(r.err==='locked'||r.wait)lockUntil=Date.now()+(r.wait||300)*1000;
@@ -573,7 +582,7 @@ async function submitPick(c){
   if(e.ch===h){P.step=1;P.first='';errMsg=e.tmp?'Pick a different code than the one you were given.':'That is already your code.';render();return}
   if(S.emps.some(x=>x.id!==e.id&&x.ch===h)){P.step=1;P.first='';errMsg="That code isn't available. Try another.";render();return}
   e.ch=h;delete e.tmp;delete e.code;save();const back=P.why==='change';pickMode=null;
-  tab=back?'me':e.mgr?(narrow.matches?'today':'sched'):'me';toast(back?'Your new code is set':'All set. Use your new code next time.');render();
+  tab=back?(P.back||'me'):e.mgr?(narrow.matches?'today':'sched'):'me';toast(back?'Your new code is set':'All set. Use your new code next time.');render();
 }
 function pickKey(k){
   if(Date.now()<lockUntil||checking)return;
@@ -793,11 +802,11 @@ function topBar(tabs){
 function mgrApp(){
   const p=pending();
   if(narrow.matches){
-    if(!['today','req','team','me','backups'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who))+notifCard()+codeCard():tab==='backups'?backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+    if(!['today','req','team','me','mset','backups'].includes(tab))tab='today';
+    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['mset','Settings']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='mset'?phoneSettings():tab==='backups'?`<div><button class="ghost" data-tab="mset" style="min-height:40px;padding:0 4px">‹ Settings</button></div>`+backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
   }
   if(tab==='today')tab='sched';
-  const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}${notifCard()}${codeCard()}</div>`}[tab]();
+  const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
   return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Chat',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function coverage(){
@@ -1018,7 +1027,8 @@ function settingsView(){
    <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Privacy and terms</h2>
    <div class="muted" style="font-size:13px">Beekashift only stores each employee's first name and last initial, plus their work schedule details. Everyone can read these from the sign-in screen and the bottom of each page.</div>
    <button data-act="legal" data-id="privacy">Privacy Policy</button><button data-act="legal" data-id="terms">Terms of Use</button></div>
-   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Feedback</h2><div class="muted" style="font-size:13px">Found a bug or have an idea? Everyone can reach this form from the bottom of each page.</div><a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-weight:600;padding:10px 0">Open the feedback form ↗</a></div></aside></div>`;
+   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Feedback</h2><div class="muted" style="font-size:13px">Found a bug or have an idea? Everyone can reach this form from the bottom of each page.</div><a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-weight:600;padding:10px 0">Open the feedback form ↗</a></div>
+   ${notifCard()}${codeCard()}</aside></div>`;
 }
 function staffView(){
   const ST={'Full-time':0,'Part-time':1,'Fill-in':2},k=staffSort.key;
@@ -1283,7 +1293,9 @@ app.addEventListener('click',ev=>{
     editemp(){modal={type:'emp',e:JSON.parse(JSON.stringify(emp(id)))};render()},
     tmpcode(){keepEmpForm();const e=modal.e;if(!e.name.trim()){toast('Add a name first');return}if(!e.roles.length){toast('Pick at least one role');return}
       S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id);if(i<0)S.emps.push(e);else S.emps[i]=e;modal=null;save();render();issueTmp(e.id)},
-    chcode(){pickMode={step:1,first:'',why:'change'};code='';errMsg='';modal=null;render()},
+    asktmp(){const e=emp(id);if(!e)return;modal={type:'confirm',title:`New code for ${e.name}?`,body:codeState(e)==='none'?`You'll get a temporary code to give ${e.name}.`:`Their current code stops working right away. You'll get a temporary code to give them, and they'll pick their own when they sign in.`,act:'dotmp',btn:'Get code',pid:e.id};render()},
+    dotmp(){const pid=modal?.pid;modal=null;render();issueTmp(pid)},
+    chcode(){pickMode={step:1,first:'',why:'change',back:tab};code='';errMsg='';modal=null;render()},
     pickcancel(){const ch=pickMode?.why==='change';pickMode=null;code='';errMsg='';if(ch){render();return}if(remote){signOutRemote();return}who=null;render()},
     delemp(){const eid=modal.e.id;S.emps=S.emps.filter(x=>x.id!==eid);for(const k of Object.keys(S.shifts))if(k.startsWith(eid+'|'))delete S.shifts[k];S.pickup=S.pickup.filter(x=>x!==eid);modal=null;touch();toast('Employee removed');render()},
     give(){if(remote&&!emp(who)?.mgr){staffAct('give',{date:DATES[+t.dataset.day],t:t.dataset.t,p:t.dataset.p},'Posted. Coworkers can now pick it up.');return}const d=+t.dataset.day,x={t:t.dataset.t,p:t.dataset.p};S.open.push({id:uid(),date:DATES[d],wk:S.wk,day:d,t:x.t,p:x.p,from:who,claim:null,status:'open'});save();toast('Posted. Coworkers can now pick it up.');render()},
