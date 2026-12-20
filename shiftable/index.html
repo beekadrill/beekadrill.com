@@ -181,7 +181,7 @@ const pn=p=>posName(p).toLowerCase();
 const jobName=k=>(S.jobs.find(j=>j.k===k)||{}).name||posName(k);
 const pcls=p=>{const j=jobOfPos(p);return `jc${j?(j.c%10):9}${j&&j.k!==p?' alt':''}`};
 const TIMES=['10:15','11:00','11:30','12:00','2:30','3:00','3:30','4:00','4:30','5:00','5:30'];
-const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 5';
+const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 6';
 const LEGAL={
 privacy:{title:'Privacy Policy',html:`
 <p class="sub">Effective ${LEGAL_DATE} (${LEGAL_REV})</p>
@@ -194,12 +194,12 @@ privacy:{title:'Privacy Policy',html:`
 <li>your job roles, employment type (full-time, part-time or fill-in) and weekly shift limits</li>
 <li>the days and shifts you can't work, must work or prefer</li>
 <li>your scheduled shifts, time-off requests (date and lunch or dinner only, no reasons) and open-shift requests</li>
-<li>posts you write on the Team board, for 30 days</li>
+<li>messages you write in Chat, for 30 days</li>
 <li>if you turn on notifications: your device's notification address and what you chose to be notified about</li>
 <li>whether you're on the pickup list or have manager access</li>
 </ul>
-<h3>Team board</h3>
-<p>The Team board keeps each post's text, who posted it and when. Posts are deleted automatically after 30 days, and they aren't copied into backups. Anything that looks like a phone number or email address is removed when a post is made. Everyone at your workplace who can sign in can read the board. You can delete your own posts, and managers can delete any post. Please don't post personal details about yourself or anyone else, such as health information, contact details or private matters.</p>
+<h3>Chat</h3>
+<p>Chat keeps each message's text, who sent it and when. Messages are deleted automatically after 30 days, and they aren't copied into backups. Anything that looks like a phone number or email address is removed when a message is sent. Everyone at your workplace who can sign in can read Chat. You can delete your own messages, and managers can delete any message. Please don't share personal details about yourself or anyone else, such as health information, contact details or private matters.</p>
 <h3>What we store about guests</h3>
 <p>Reservations keep a date, a time, a party size and an optional short note about the party, such as a birthday, a high chair or a seating request. Guest names and phone numbers are never stored. Notes are meant for party details only; anything that looks like a phone number or email address is removed automatically, and notes are deleted after the reservation date. Reservations and their notes are visible to managers only.</p>
 <h3>What we don't do</h3>
@@ -212,13 +212,13 @@ privacy:{title:'Privacy Policy',html:`
 <p>The website version shows one small banner ad, served by Google AdSense, at the bottom of some pages after you sign in. Ads are never shown on the sign-in screen, in popups or in the Claude version.</p>
 <p>Google and its partners may use cookies or similar technology to show ads based on your visits to this and other websites. Beekashift never gives Google or any advertiser your schedule, your name, your sign-in code or anything else you enter in the app. You can turn off personalized ads at <a href="https://myadcenter.google.com" target="_blank" rel="noopener">My Ad Center</a>, and read how Google uses information from sites that show its ads at <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">policies.google.com/technologies/partner-sites</a>. Visitors in the European Economic Area, the UK and Switzerland are asked for consent before personalized ads are shown.</p><!--/ADS-->
 <h3>Who can see it</h3>
-<p>Managers at your workplace can see and change everything listed above, including sign-in codes. Employees see their own shifts and requests, the posted schedule, open shifts and the Team board. They can't see other people's codes or availability.</p>
+<p>Managers at your workplace can see and change everything listed above, including sign-in codes. Employees see their own shifts and requests, the posted schedule, open shifts and Chat. They can't see other people's codes or availability.</p>
 <h3>Where it's kept</h3>
 <p>On the website version, your workplace's data is saved in a file in the Google Drive of the manager who connected it, through a Google Apps Script they control. Sign-in codes are checked there, and nothing from the schedule is stored on your device. On phones, you sign in again each time you open the app. On the Claude version, data is saved with Anthropic's Claude, with a working copy in the browser. The demo keeps sample data only in your browser. Automatic backups are kept so mistakes can be undone, and older ones are deleted automatically.</p>
 <h3>How long it's kept, and removing it</h3>
-<p>Information stays until a manager changes or removes it. When a manager removes an employee, that person is taken off the staff list and the current schedule. Copies can stay in backups until those backups are replaced. Open shifts are removed automatically after their date passes, and Team board posts after 30 days. To have your information corrected or removed, ask a manager at your workplace.</p>
+<p>Information stays until a manager changes or removes it. When a manager removes an employee, that person is taken off the staff list and the current schedule. Copies can stay in backups until those backups are replaced. Open shifts are removed automatically after their date passes, and Chat messages after 30 days. To have your information corrected or removed, ask a manager at your workplace.</p>
 <h3>Notifications</h3>
-<p>On the website version, you can turn on notifications for a device. If you do, Beekashift keeps that device's notification address (a random ID from Google's Firebase Cloud Messaging, not your phone number) together with which employee it belongs to, plus your choices about what to be notified of. Notifications are delivered through Google and, on Apple devices, Apple. They're kept short, for example "Shift up for grabs: Sat 12/27 at 4:00 · Server", or a poster's name and the start of a Team board post. You can turn them off at any time under My shifts, or in your device's settings. Turning them off removes the device's address.</p>
+<p>On the website version, you can turn on notifications for a device. If you do, Beekashift keeps that device's notification address (a random ID from Google's Firebase Cloud Messaging, not your phone number) together with which employee it belongs to, plus your choices about what to be notified of. Notifications are delivered through Google and, on Apple devices, Apple. They're kept short, for example "Shift up for grabs: Sat 12/27 at 4:00 · Server", or a sender's name and the start of a Chat message. You can turn them off at any time under My shifts, or in your device's settings. Turning them off removes the device's address.</p>
 <h3>Security</h3>
 <p>Data travels over encrypted connections, and too many wrong sign-in codes pauses sign-in for a few minutes. Keep your sign-in code to yourself, and sign out on shared devices. No system is perfectly secure, so the app is designed to hold as little personal information as possible.</p>
 <h3>Children</h3>
@@ -239,10 +239,10 @@ terms:{title:'Terms of Use',html:`
 <h3>4. Acceptable use</h3>
 <p>You agree not to:</p>
 <ul>
-<li>enter personal information about anyone beyond an employee's first name and last initial, such as names, phone numbers, email or home addresses, or a specific person's health details. Reservation notes are for party details only (for example \"birthday, high chair\" or \"1 nut allergy\"), never who the guest is. Team board posts follow the same rule: no contact details, health details or private matters about anyone</li>
+<li>enter personal information about anyone beyond an employee's first name and last initial, such as names, phone numbers, email or home addresses, or a specific person's health details. Reservation notes are for party details only (for example \"birthday, high chair\" or \"1 nut allergy\"), never who the guest is. Chat messages follow the same rule: no contact details, health details or private matters about anyone</li>
 <li>access accounts, codes or data you aren't permitted to</li>
 <li>try to break, overload, copy or get around the app's security</li>
-<li>use the app, including the Team board, for anything illegal, harmful, harassing or discriminatory</li>
+<li>use the app, including Chat, for anything illegal, harmful, harassing or discriminatory</li>
 </ul>
 <h3>5. Managers' responsibilities</h3>
 <p>Managers are responsible for who gets access, for the accuracy of what they enter, for keeping sign-in codes private, and for following the employment, scheduling and privacy laws that apply to their workplace. Managers may remove a person's access at any time.</p>
@@ -309,7 +309,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=52;
+const APP_VER=53;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -366,7 +366,7 @@ function PS(){const c=JSON.parse(JSON.stringify(S));if(AV){const L=AV.live;c.wk=
 // Public Firebase web settings. Leave apiKey empty to hide notifications entirely.
 const PUSH_CFG={apiKey:'AIzaSyCbBzULLzddL7aZUExYXEuhuVStTldvKLY',authDomain:'beekashift.firebaseapp.com',projectId:'beekashift',storageBucket:'beekashift.firebasestorage.app',messagingSenderId:'602491441529',appId:'1:602491441529:web:8af55fb4a66cfe168e5fa8',vapidKey:'BLAZQe0Ge0I_QkLBlEGTRZ-mmG83x6CcOVbX-8iFFh-g1irhvRHeECGLrkLbpd-cuxs0OXFeJA6M3S0z8wcLEUo'};
 const FB_JS='https://www.gstatic.com/firebasejs/10.12.2/',PKEY='beekashift-push';
-const PUSH_LABELS=[['open','Shifts up for grabs'],['posted','New schedule posted'],['changed','My shifts changed after posting'],['mine','My time off and pickups approved or not'],['took','Someone picked up my shift'],['req','New requests to review',1],['pin','Pinned Team board posts'],['board','Every Team board post']];
+const PUSH_LABELS=[['open','Shifts up for grabs'],['posted','New schedule posted'],['changed','My shifts changed after posting'],['mine','My time off and pickups approved or not'],['took','Someone picked up my shift'],['req','New requests to review',1],['pin','Pinned Chat messages'],['board','Every Chat message']];
 let PUSHST={for:null,loading:false,prefs:null,on:false,ready:false,busy:false};
 const isIOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
@@ -467,11 +467,11 @@ function boardTime(t){const d=Date.now()-t;if(d<6e4)return 'just now';if(d<36e5)
 function teamView(){
   const me=emp(who),ps=BOARD.slice().sort((a,b)=>(!!b.pin-!!a.pin)||b.t-a.t);
   const item=p=>{const e=emp(p.emp),mine=p.emp===who;return `<li class="post${p.pin?' pinned':''}"><div class="ph"><b>${esc(e?e.name:'Former staff')}</b>${e?.mgr?'<span class="ptag">Manager</span>':''}${p.pin?'<span class="ptag pin">Pinned</span>':''}<span class="muted">${boardTime(p.t)}</span></div><div class="pt">${esc(p.text)}</div>${me.mgr||mine?`<div class="pa">${me.mgr?`<button class="ghost" data-act="bpin" data-id="${esc(p.id)}">${p.pin?'Unpin':'Pin to top'}</button>`:''}<button class="ghost" data-act="bdel" data-id="${esc(p.id)}">Delete</button></div>`:''}</li>`};
-  return `<div class="team"><h1>Team board</h1>
-  <div class="card bcomp"><label for="bmsg">Post to everyone</label><textarea id="bmsg" rows="3" maxlength="300" placeholder="Shift notes, questions, reminders. No phone numbers or personal details.">${esc(bDraft)}</textarea>
-  <div class="row" style="justify-content:space-between;align-items:center"><span class="muted" id="bleft" style="font-size:12px">${300-bDraft.length} characters left</span><button class="pri" data-act="bpost">Post</button></div></div>
-  ${ps.length?`<ul class="posts">${ps.map(item).join('')}</ul>`:`<div class="card muted" style="font-size:15px">No posts yet. Anything posted here is seen by everyone on the team.</div>`}
-  <div class="muted" style="font-size:12px;text-align:center">Posts are deleted automatically after 30 days. Phone numbers and emails are removed. Managers can delete any post.</div></div>`;
+  return `<div class="team"><h1>Chat</h1>
+  <div class="card bcomp"><label for="bmsg">Message everyone</label><textarea id="bmsg" rows="3" maxlength="300" placeholder="Shift notes, questions, reminders. No phone numbers or personal details.">${esc(bDraft)}</textarea>
+  <div class="row" style="justify-content:space-between;align-items:center"><span class="muted" id="bleft" style="font-size:12px">${300-bDraft.length} characters left</span><button class="pri" data-act="bpost">Send</button></div></div>
+  ${ps.length?`<ul class="posts">${ps.map(item).join('')}</ul>`:`<div class="card muted" style="font-size:15px">No messages yet. Everything here is seen by everyone on the team.</div>`}
+  <div class="muted" style="font-size:12px;text-align:center">Messages are deleted automatically after 30 days. Phone numbers and emails are removed. Managers can delete any message.</div></div>`;
 }
 function goWeek(k){if(isArchWk(k)){openArch(k);return}exitArch();stash();const w=S.weeks[k]||(S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false});S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S);save();render()}
 const wkShifts=k=>k===S.wk?S.shifts:((S.weeks[k]=S.weeks[k]||{shifts:{},posted:{},postedAt:'',dirty:false}).shifts);
@@ -730,11 +730,11 @@ function mgrApp(){
   const p=pending();
   if(narrow.matches){
     if(!['today','req','team','me','backups'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['team','Team',boardUnread()],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who))+notifCard():tab==='backups'?backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['backups','Backups']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who))+notifCard():tab==='backups'?backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
   }
   if(tab==='today')tab='sched';
   const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}${notifCard()}</div>`}[tab]();
-  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Team',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Chat',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function coverage(){
   return `<section class="days" aria-label="Coverage by day">${DAYS.map((l,d)=>{
@@ -973,7 +973,7 @@ function empApp(){
   if(!['me','today','open','off','team'].includes(tab))tab='me';
   const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
   const body=tab==='me'?myWeek(me)+notifCard():tab==='today'?todayView():tab==='open'?openView(me,opens):tab==='team'?teamView():offView(me);
-  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off'],['team','Team',boardUnread()]])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off'],['team','Chat',boardUnread()]])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
 }
 function myWeek(me){
   const draft=me.mgr,src=draft?S.shifts:S.posted,unposted=!S.postedAt||S.dirty;
@@ -1186,9 +1186,9 @@ app.addEventListener('click',ev=>{
       PUSHST.busy=false;render()},
     bpost(){const v=bDraft.trim();if(!v){toast('Write something first');document.getElementById('bmsg')?.focus();return}
       const cut=v.search(PHONE_RX)>=0||v.search(EMAIL_RX)>=0;
-      boardDo('post',{text:v}).then(ok=>{if(ok){bDraft='';markSeen();render();toast(cut?'Posted. Phone numbers and emails were removed.':'Posted to the team')}})},
-    bdel(){modal={type:'confirm',title:'Delete this post?',body:'It will be removed for everyone.',act:'bdodel',btn:'Delete',pid:id};render()},
-    bdodel(){const pid=modal?.pid;modal=null;render();boardDo('delpost',{id:pid}).then(ok=>{if(ok){render();toast('Post deleted')}})},
+      boardDo('post',{text:v}).then(ok=>{if(ok){bDraft='';markSeen();render();toast(cut?'Sent. Phone numbers and emails were removed.':'Sent to the team')}})},
+    bdel(){modal={type:'confirm',title:'Delete this message?',body:'It will be removed for everyone.',act:'bdodel',btn:'Delete',pid:id};render()},
+    bdodel(){const pid=modal?.pid;modal=null;render();boardDo('delpost',{id:pid}).then(ok=>{if(ok){render();toast('Message deleted')}})},
     bpin(){const p=BOARD.find(x=>x.id===id);boardDo('pinpost',{id,pin:!p?.pin}).then(ok=>{if(ok){render();toast(p?.pin?'Unpinned':'Pinned to the top')}})},
     archgo(){const v=document.getElementById('archd')?.value;if(!/^\d{4}-\d{2}-\d{2}$/.test(v||'')){toast('Pick a date first');return}tab='sched';goWeek(wkOf(v))},
     async export(){const n=new Date(),f=`beekashift-backup-${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}.json`;try{await saveFile(f,JSON.stringify({app:'Beekashift',at:Date.now(),data:PS()},null,1),'application/json');toast('Backup file saved')}catch(e){toast(e?.code==='declined'?'Download canceled':'Couldn\'t save the file here. Try Copy backup as text.')}},
