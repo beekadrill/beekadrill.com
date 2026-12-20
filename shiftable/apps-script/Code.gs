@@ -15,7 +15,11 @@ var ARCH_FOLDER = 'Beekashift archive';
 var ARCH_DAYS = 364;
 var BOARD_FILE = 'Beekashift board.json';
 var BOARD_DAYS = 30;                     // team board posts are deleted after 30 days
-var BOARD_MAX = 400;                     // weeks older than about 12 months move to a yearly archive file
+var BOARD_MAX = 400;
+var DEVICES_FILE = 'Beekashift devices.json';
+// Push notifications: paste your Firebase service-account key (the whole JSON) into
+// Project Settings > Script properties as FCM_SA. Without it, nothing is sent and the app works as before.
+var PUSH_TYPES = { open: 1, posted: 1, mine: 1, took: 1, req: 1, pin: 1, board: 0, changed: 1 };                     // weeks older than about 12 months move to a yearly archive file
 var SESSION_SECONDS = 6 * 60 * 60;      // sign-ins last 6 hours
 var MAX_FAILS = 8, FAIL_WINDOW = 900, LOCK_SECONDS = 300;
 
@@ -99,7 +103,7 @@ function boardPrune_(posts) {
 function cleanMsg_(v) {
   return String(v || '').replace(/(\+?\(?\d[\d\s().-]{6,}\d)/g, '').replace(/\S+@\S+\.\S+/g, '').replace(/[ \t]{2,}/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 300);
 }
-function boardAct_(r, s) {
+function boardAct_(r, s, d) {
   var posts = boardRead_(), before = posts.length, pr = boardPrune_(posts), changed = pr.length !== before;
   posts = pr;
   if (r.a === 'post') {
@@ -107,6 +111,9 @@ function boardAct_(r, s) {
     if (!txt) return { ok: false, err: 'invalid', msg: 'Write something first' };
     posts.push({ id: Utilities.getUuid().slice(0, 12), emp: s.id, t: Date.now(), text: txt });
     posts = boardPrune_(posts); changed = true;
+    var pn = nameOf_(d || {}, s.id);
+    boardWrite_(posts); changed = false;
+    pushSend_([{ to: everyone_(d || {}, s.id), type: 'board', title: pn + ' on the Team board', body: txt.slice(0, 120) }]);
   } else if (r.a === 'delpost' || r.a === 'pinpost') {
     var p = posts.filter(function (x) { return x.id === r.id; })[0];
     if (!p) return { ok: true, posts: posts };
@@ -115,12 +122,128 @@ function boardAct_(r, s) {
       posts = posts.filter(function (x) { return x !== p; });
     } else {
       if (!s.mgr) return { ok: false, err: 'not_allowed' };
-      if (r.pin) p.pin = true; else delete p.pin;
+      if (r.pin && !p.pin) { p.pin = true; boardWrite_(posts); changed = false; pushSend_([{ to: everyone_(d || {}, s.id), type: 'pin', title: 'Pinned by ' + nameOf_(d || {}, s.id), body: String(p.text).slice(0, 120) }]); }
+      else if (!r.pin) delete p.pin;
     }
     changed = true;
   }
   if (changed) boardWrite_(posts);
   return { ok: true, posts: posts };
+}
+
+/* ---------- push notifications (Firebase Cloud Messaging) ---------- */
+function devRead_() {
+  var id = props_().getProperty('devicesId');
+  if (id) { try { var j = JSON.parse(DriveApp.getFileById(id).getBlob().getDataAsString()); j.devices = j.devices || []; j.prefs = j.prefs || {}; return j; } catch (x) {} }
+  return { devices: [], prefs: {} };
+}
+function devWrite_(j) {
+  var txt = JSON.stringify({ devices: j.devices, prefs: j.prefs }), id = props_().getProperty('devicesId');
+  if (id) { try { DriveApp.getFileById(id).setContent(txt); return; } catch (x) {} }
+  props_().setProperty('devicesId', DriveApp.createFile(DEVICES_FILE, txt, 'application/json').getId());
+}
+function prefsOf_(j, emp) {
+  var p = j.prefs[emp] || {}, out = {};
+  Object.keys(PUSH_TYPES).forEach(function (k) { out[k] = p[k] === undefined ? !!PUSH_TYPES[k] : !!p[k]; });
+  return out;
+}
+function pushAct_(r, s, d) {
+  var j = devRead_(), tok = String(r.token2 || '').slice(0, 400);
+  if (r.a === 'pushsub') {
+    if (!tok) return { ok: false, err: 'invalid', msg: 'No device' };
+    j.devices = j.devices.filter(function (x) { return x.tok !== tok; });
+    j.devices.push({ tok: tok, emp: s.id, link: String(r.link || '').slice(0, 300), at: Date.now() });
+    devWrite_(j);
+  } else if (r.a === 'pushunsub') {
+    j.devices = j.devices.filter(function (x) { return x.tok !== tok; }); devWrite_(j);
+  } else if (r.a === 'pushprefs' && r.prefs) {
+    var np = Object.assign({}, j.prefs[s.id] || {}); Object.keys(PUSH_TYPES).forEach(function (k) { if (r.prefs[k] !== undefined) np[k] = !!r.prefs[k]; });
+    if (!s.mgr) delete np.req;
+    j.prefs[s.id] = np; devWrite_(j);
+  }
+  return { ok: true, prefs: prefsOf_(j, s.id), on: !!(tok && j.devices.some(function (x) { return x.tok === tok && x.emp === s.id; })), ready: !!props_().getProperty('FCM_SA') };
+}
+function fcmToken_() {
+  var c = cache_().get('fcm_at'); if (c) return JSON.parse(c);
+  var sa = JSON.parse(props_().getProperty('FCM_SA')), now = Math.floor(Date.now() / 1000);
+  var enc = function (o) { return Utilities.base64EncodeWebSafe(JSON.stringify(o)).replace(/=+$/, ''); };
+  var head = enc({ alg: 'RS256', typ: 'JWT' }), body = enc({ iss: sa.client_email, scope: 'https://www.googleapis.com/auth/firebase.messaging', aud: 'https://oauth2.googleapis.com/token', iat: now, exp: now + 3600 });
+  var sig = Utilities.base64EncodeWebSafe(Utilities.computeRsaSha256Signature(head + '.' + body, sa.private_key)).replace(/=+$/, '');
+  var res = JSON.parse(UrlFetchApp.fetch('https://oauth2.googleapis.com/token', { method: 'post', payload: { grant_type: 'urn:ietf:params:oauth:grant-type:jwt-bearer', assertion: head + '.' + body + '.' + sig } }).getContentText());
+  var out = { at: res.access_token, project: sa.project_id };
+  cache_().put('fcm_at', JSON.stringify(out), 3000);
+  return out;
+}
+// notes: [{to:[empIds], type, title, body}]
+function pushSend_(notes) {
+  notes = (notes || []).filter(function (n) { return n && n.to && n.to.length; });
+  if (!notes.length || !props_().getProperty('FCM_SA')) return 0;
+  try {
+    var j = devRead_(), reqs = [], devs = [];
+    notes.forEach(function (n) {
+      j.devices.forEach(function (dv) {
+        if (n.to.indexOf(dv.emp) < 0 || !prefsOf_(j, dv.emp)[n.type]) return;
+        devs.push(dv);
+        reqs.push({ tok: dv.tok, msg: { token: dv.tok, webpush: { notification: { title: n.title, body: n.body, icon: '/beekashift/icon-192.png', badge: '/beekashift/icon-192.png', tag: n.type }, fcm_options: dv.link ? { link: dv.link } : undefined } } });
+      });
+    });
+    if (!reqs.length) return 0;
+    var t = fcmToken_(), url = 'https://fcm.googleapis.com/v1/projects/' + t.project + '/messages:send';
+    var res = UrlFetchApp.fetchAll(reqs.map(function (q) { return { url: url, method: 'post', contentType: 'application/json', headers: { Authorization: 'Bearer ' + t.at }, payload: JSON.stringify({ message: q.msg }), muteHttpExceptions: true }; }));
+    var dead = {};
+    res.forEach(function (x, i) { var c = x.getResponseCode(); if (c === 404 || (c === 400 && /UNREGISTERED|INVALID_ARGUMENT/.test(x.getContentText()))) dead[reqs[i].tok] = 1; });
+    if (Object.keys(dead).length) { j.devices = j.devices.filter(function (x) { return !dead[x.tok]; }); devWrite_(j); }
+    return reqs.length;
+  } catch (x) { return 0; }
+}
+var WDS_ = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function dLabel_(iso) { var x = dOf_(iso); return WDS_[x.getDay()] + ' ' + (x.getMonth() + 1) + '/' + x.getDate(); }
+function jobOf_(d, p) { return (d.jobs || []).filter(function (j) { return j.k === p || (j.alt || []).some(function (a) { return a.k === p; }); })[0]; }
+function posName_(d, p) {
+  var j = jobOf_(d, p); if (!j) return p;
+  if (j.k === p) return j.name;
+  return ((j.alt || []).filter(function (a) { return a.k === p; })[0] || {}).name || j.name;
+}
+function staffFor_(d, p, not) {
+  var j = jobOf_(d, p);
+  return (d.emps || []).filter(function (e) { return e.id !== not && (e.roles || []).some(function (k) { return k === p || (j && k === j.k); }); }).map(function (e) { return e.id; });
+}
+function nameOf_(d, id) { var e = (d.emps || []).filter(function (x) { return x.id === id; })[0]; return e ? e.name : 'Someone'; }
+function mgrs_(d) { return (d.emps || []).filter(function (e) { return e.mgr; }).map(function (e) { return e.id; }); }
+function everyone_(d, not) { return (d.emps || []).filter(function (e) { return e.id !== not; }).map(function (e) { return e.id; }); }
+function wkName_(wk) { var x = dOf_(wk); return (x.getMonth() + 1) + '/' + x.getDate(); }
+// What changed in a manager's save that people should hear about
+function saveNotes_(od, nd, by) {
+  var out = [], t = today_(), cur = wkOf_(t, nd);
+  var oOff = {}; (od.off || []).forEach(function (o) { oOff[o.id] = o; });
+  (nd.off || []).forEach(function (o) {
+    var was = oOff[o.id]; if (!was || was.status !== 'pending' || o.status === 'pending') return;
+    out.push({ to: [o.emp], type: 'mine', title: 'Time off ' + (o.status === 'approved' ? 'approved' : 'not approved'), body: dLabel_(o.date) + ' · ' + (o.periods || ['lunch', 'dinner']).join(' and ') });
+  });
+  var oOpen = {}; (od.open || []).forEach(function (o) { oOpen[o.id] = o; });
+  (nd.open || []).forEach(function (o) {
+    var was = oOpen[o.id], lbl = dLabel_(o.date) + ' at ' + o.t + ' · ' + posName_(nd, o.p);
+    if (o.date < t) return;
+    if (!was) { if (o.status === 'open') out.push({ to: staffFor_(nd, o.p, o.from).filter(function (x) { return x !== by; }), type: 'open', title: 'Shift up for grabs', body: lbl }); return; }
+    if (was.status === 'claimed' && o.status === 'filled' && was.claim) {
+      out.push({ to: [was.claim], type: 'mine', title: 'Pickup approved', body: lbl + ' is yours' });
+      if (o.from) out.push({ to: [o.from], type: 'took', title: 'Your shift was picked up', body: nameOf_(nd, was.claim) + ' is taking ' + lbl });
+    } else if (was.status === 'claimed' && o.status === 'open' && was.claim && (o.denied || []).indexOf(was.claim) >= 0) {
+      out.push({ to: [was.claim], type: 'mine', title: 'Pickup not approved', body: lbl });
+    }
+  });
+  Object.keys(nd.weeks || {}).forEach(function (wk) {
+    if (wk < cur) return;
+    var nw = nd.weeks[wk] || {}, ow = (od.weeks || {})[wk] || {};
+    if (!nw.postedAt || nw.postedAt === ow.postedAt) return;
+    var op = ow.posted || {}, np = nw.posted || {};
+    if (!Object.keys(op).length) { out.push({ to: everyone_(nd, by), type: 'posted', title: 'New schedule posted', body: 'Week of ' + wkName_(wk) + ' is up' }); return; }
+    var who = {};
+    Object.keys(op).concat(Object.keys(np)).forEach(function (k) { if (JSON.stringify(op[k] || []) !== JSON.stringify(np[k] || [])) who[k.split('|')[0]] = 1; });
+    var ids = Object.keys(who).filter(function (id) { return id !== by; });
+    if (ids.length) out.push({ to: ids, type: 'changed', title: 'Your schedule changed', body: 'Week of ' + wkName_(wk) + '. Open Beekashift to see your shifts' });
+  });
+  return out;
 }
 
 /* ---------- archive: old weeks move to one file per year, so the live file stays small ---------- */
@@ -298,7 +421,8 @@ function handle_(r) {
   if (!s) return { ok: false, err: 'signed_out' };
   if (r.a === 'logout') { cache_().remove('t_' + r.token); return { ok: true }; }
   if (r.a === 'get') return { ok: true, me: s.id, mgr: s.mgr, ver: env.ver, data: view_(d, s) };
-  if (r.a === 'board' || r.a === 'post' || r.a === 'delpost' || r.a === 'pinpost') return boardAct_(r, s);
+  if (r.a === 'board' || r.a === 'post' || r.a === 'delpost' || r.a === 'pinpost') return boardAct_(r, s, d);
+  if (r.a === 'pushsub' || r.a === 'pushunsub' || r.a === 'pushprefs') return pushAct_(r, s, d);
 
   /* manager only */
   if (r.a === 'save' || r.a === 'backups' || r.a === 'backupNow' || r.a === 'restore' || r.a === 'archive') {
@@ -338,15 +462,16 @@ function handle_(r) {
     if (bad) return { ok: false, err: 'invalid', msg: bad };
     if (!nd.emps.some(function (x) { return x.id === s.id && x.mgr; })) return { ok: false, err: 'invalid', msg: "You can't remove your own manager access" };
     nd.gone = (d.gone || []).slice(-200);
-    var moved = archiveOld_(nd);
+    var moved = archiveOld_(nd), notes = saveNotes_(d, nd, s.id);
     env = { ver: env.ver + 1, mgrVer: env.ver + 1, savedAt: Date.now(), data: nd };
     writeEnv_(env);
+    pushSend_(notes);
     if (Date.now() - +(props_().getProperty('lastBackup') || 0) > 20 * 3600 * 1000) backup_(nd, 'Automatic: daily');
     return { ok: true, ver: env.ver, archived: moved > 0 };
   }
 
   /* staff requests: the server makes the change, so nobody can edit the schedule directly */
-  var me = s.id, changed = false, msg = '', nv = env.ver + 1;
+  var me = s.id, changed = false, msg = '', nv = env.ver + 1, notes = [], mn = nameOf_(d, me);
   d.off = d.off || []; d.open = d.open || [];
   if (r.a === 'off') {
     var date = String(r.date || ''), per = (r.periods || []).filter(function (p) { return p === 'lunch' || p === 'dinner'; });
@@ -357,18 +482,21 @@ function handle_(r) {
     if (prev && per.some(function (p) { return (prev.periods || ['lunch', 'dinner']).indexOf(p) >= 0; })) return { ok: false, err: 'invalid', msg: 'You already asked for that shift' };
     d.off.push({ id: Utilities.getUuid().slice(0, 8), emp: me, date: date, day: pos_(date, d), wk: wkOf_(date, d), status: 'pending', periods: per, v: nv });
     changed = true;
+    notes.push({ to: mgrs_(d).filter(function (x) { return x !== me; }), type: 'req', title: 'Time off request', body: mn + ' · ' + dLabel_(date) + ' · ' + per.join(' and ') });
   } else if (r.a === 'take') {
     var o = d.open.filter(function (x) { return x.id === r.id; })[0];
     if (!o || o.status !== 'open' || o.date < today_()) return { ok: false, err: 'invalid', msg: 'Someone else asked for that shift first' };
     if ((o.denied || []).indexOf(me) >= 0) return { ok: false, err: 'invalid', msg: 'Your manager already said no to this one' };
     if (o.from === me) return { ok: false, err: 'invalid', msg: "That's your own shift" };
     o.claim = me; o.status = 'claimed'; o.cv = nv; changed = true;
+    notes.push({ to: mgrs_(d).filter(function (x) { return x !== me; }), type: 'req', title: 'Pickup request', body: mn + ' wants ' + dLabel_(o.date) + ' at ' + o.t + ' · ' + posName_(d, o.p) });
   } else if (r.a === 'give') {
     var gd = String(r.date || ''), wk = wkOf_(gd, d), w = (d.weeks || {})[wk] || {}, list = (w.posted || {})[me + '|' + pos_(gd, d)] || [];
     if (!list.some(function (x) { return x.t === r.t && x.p === r.p; })) return { ok: false, err: 'invalid', msg: "That shift isn't on your posted schedule" };
     if (d.open.some(function (x) { return x.from === me && x.date === gd && x.t === r.t && x.p === r.p && x.status !== 'filled'; })) return { ok: false, err: 'invalid', msg: 'Already posted' };
     d.open.push({ id: Utilities.getUuid().slice(0, 8), date: gd, wk: wk, day: pos_(gd, d), t: String(r.t), p: String(r.p), from: me, claim: null, status: 'open', v: nv });
     changed = true;
+    notes.push({ to: staffFor_(d, String(r.p), me), type: 'open', title: 'Shift up for grabs', body: dLabel_(gd) + ' at ' + r.t + ' · ' + posName_(d, String(r.p)) });
   } else if (r.a === 'canceloff') {
     var co = d.off.filter(function (x) { return x.id === r.id && x.emp === me; })[0];
     if (!co) return { ok: false, err: 'invalid', msg: 'That request is already gone' };
@@ -387,6 +515,6 @@ function handle_(r) {
   } else return { ok: false, err: 'unknown_action' };
   if (d.gone && d.gone.length > 200) d.gone = d.gone.slice(-200);
 
-  if (changed) { env.ver = nv; env.savedAt = Date.now(); writeEnv_(env); }
+  if (changed) { env.ver = nv; env.savedAt = Date.now(); writeEnv_(env); pushSend_(notes); }
   return { ok: true, ver: env.ver, data: view_(d, s), msg: msg };
 }
