@@ -302,7 +302,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,showCodes=false;
-const APP_VER=47;
+const APP_VER=48;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -372,7 +372,7 @@ function demoPosts(){const by=n=>(S.emps.find(e=>e.name===n)||{}).id,h=36e5,now=
   [by('Jordan T.'),now-4*h,'I can take it if nobody else does.']];
   return L.filter(x=>x[0]).map((x,i)=>Object.assign({id:'demo'+i,emp:x[0],t:x[1],text:x[2]},x[3]?{pin:true}:{}))}
 function boardApply(op,args,ps){
-  ps=boardPrune(ps);const me=emp(who);
+  ps=boardPrune(JSON.parse(JSON.stringify(ps||[])));const me=emp(who);
   if(op==='post'){const text=cleanMsg(args.text);if(!text)return {err:'Write something first'};ps.push({id:Math.random().toString(36).slice(2,14),emp:who,t:Date.now(),text})}
   else if(op==='delpost'||op==='pinpost'){const p=ps.find(x=>x.id===args.id);if(p){
     if(op==='delpost'){if(!me?.mgr&&p.emp!==who)return {err:'You can only delete your own posts'};ps=ps.filter(x=>x!==p)}
@@ -383,7 +383,7 @@ async function boardDo(op,args={}){
   if(!who)return false;
   try{
     if(remote){const r=await api(op,args);if(r.ok){BOARD=r.posts||[];return true}if(r.err==='signed_out'){signOutRemote(ERR.signed_out);return false}if(op!=='board')toast(r.msg||'Couldn\'t reach the board. Try again.');return false}
-    if(inClaude){if(!db||!cloudReady)return false;const ref=db.doc('board/posts'),snap=await ref.get(),cur=snap.exists?(snap.data().posts||[]):[];
+    if(inClaude){if(!db||!cloudReady)return false;const ref=db.doc('board/posts'),snap=await ref.get(),cur=snap.exists?JSON.parse(JSON.stringify(snap.data().posts||[])):[];
       const res=op==='board'?boardPrune(cur):boardApply(op,args,cur);if(res.err){toast(res.err);return false}
       if(op!=='board'||res.length!==cur.length)await ref.set({posts:res,at:Date.now()});BOARD=res;return true}
     let cur=null;try{cur=JSON.parse(localStorage.getItem(BKEY)||'null')}catch(e){}
