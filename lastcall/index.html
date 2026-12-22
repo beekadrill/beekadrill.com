@@ -578,7 +578,7 @@ function mergeData(base,local,remote){const first=!base;
    One file in the person's Drive, shared by all their devices: download, merge, upload.
    Every upload gets a new "rev" and lists the ones before it. If two devices upload at the same moment, the
    one that was overwritten sees its rev missing, goes back to an older shared copy, and merges again. */
-const DRIVE=APP&&!!window.Android.driveToken,GAPI='https://www.googleapis.com',SYNCFILE='last-call-sync.json';
+const DRIVE=APP&&!!window.Android.driveToken,GAPI='https://www.googleapis.com',SYNCFILE='last-call-sync.json',SYNCDIR='Last Call',DIRTYPE='application/vnd.google-apps.folder';
 let Y={on:false};try{Y=JSON.parse(localStorage.getItem(KEY+'.sync'))||Y}catch(e){}
 const saveY=()=>lsSet('sync',Y);
 const getBases=()=>lsGet('bases',[]);
@@ -596,12 +596,29 @@ async function findFile(){const q=encodeURIComponent(`name='${SYNCFILE}' and tra
   /* a file made moments ago may not be listed yet */
   if(Y.file)try{if(!JSON.parse(await gapi(`/drive/v3/files/${Y.file}?fields=trashed`)).trashed)return Y.file}catch(e){if(e.code!==404)throw e}
   return null}
-async function upload(id,body){const text=JSON.stringify(body);
+/* The sync file lives in a "Last Call" folder. Older versions kept it loose in Drive; it's found by name either way,
+   so moving it changes nothing for any device. A move keeps the same file (same id, same contents). */
+async function findFolder(){const q=encodeURIComponent(`name='${SYNCDIR}' and mimeType='${DIRTYPE}' and trashed=false`);
+  const f=JSON.parse(await gapi(`/drive/v3/files?q=${q}&orderBy=createdTime&fields=files(id)`)).files||[];if(f.length)return f[0].id;
+  /* a folder made moments ago may not be listed yet */
+  if(Y.folder)try{if(!JSON.parse(await gapi(`/drive/v3/files/${Y.folder}?fields=trashed`)).trashed)return Y.folder}catch(e){if(e.code!==404)throw e}
+  const b=JSON.stringify({name:SYNCDIR,mimeType:DIRTYPE});
+  return Y.folder=JSON.parse(await gapi('/drive/v3/files?fields=id',{method:'POST',headers:{'Content-Type':'application/json'},body:b})).id}
+let driveRoot='';
+/* only a file still loose at the top of Drive gets moved; one someone put in a folder of their own stays there */
+async function looseAtTop(id){const p=JSON.parse(await gapi(`/drive/v3/files/${id}?fields=parents`)).parents||[];
+  if(!driveRoot)driveRoot=JSON.parse(await gapi('/drive/v3/files/root?fields=id')).id||'';
+  return !!driveRoot&&p.length===1&&p[0]===driveRoot}
+const moveInto=(id,dir)=>gapi(`/drive/v3/files/${id}?addParents=${dir}&removeParents=${driveRoot}&fields=id`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:'{}'});
+async function upload(id,body,dir){const text=JSON.stringify(body);
   if(id){await gapi(`/upload/drive/v3/files/${id}?uploadType=media`,{method:'PATCH',headers:{'Content-Type':'application/json'},body:text});return id}
   const b='lastcall'+uid(),part=x=>`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${x}\r\n`;
-  return JSON.parse(await gapi('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:part(JSON.stringify({name:SYNCFILE,mimeType:'application/json'}))+part(text)+`--${b}--`})).id}
+  return JSON.parse(await gapi('/upload/drive/v3/files?uploadType=multipart&fields=id',{method:'POST',headers:{'Content-Type':'multipart/related; boundary='+b},body:part(JSON.stringify({name:SYNCFILE,mimeType:'application/json',...(dir?{parents:[dir]}:{})}))+part(text)+`--${b}--`})).id}
 async function syncOnce(check){
-  const id=await findFile();check();let remote=null,rev='',hist=[];
+  const id=await findFile();check();let remote=null,rev='',hist=[],dir=null;
+  /* tidy into the folder; if Drive won't, keep syncing where the file is and try again next time */
+  try{if(!id){dir=await findFolder();check()}else if(await looseAtTop(id)){check();dir=await findFolder();check();await moveInto(id,dir);check()}}
+  catch(e){if(e&&(e.kind==='stop'||e.kind==='offline'))throw e;dir=null}
   if(id){const txt=await gapi(`/drive/v3/files/${id}?alt=media`);check();
     if(txt.trim()){let o;try{o=JSON.parse(txt)}catch(e){}if(!o||typeof o!=='object'||!o.shifts)throw{kind:'badfile'};
       const {_sync:y,...data}=o;remote=data;rev=y&&y.rev||'';hist=y&&y.hist||[]}}
@@ -613,7 +630,7 @@ async function syncOnce(check){
   if(!eq(m,S)){S=m;try{localStorage.setItem(KEY,JSON.stringify(S));canSave=true}catch(e){canSave=false;throw{kind:'other'}}
     if(editing())pendingRender=true;else render()}
   const seen=remote&&rev?[{rev,S:remote}]:[];let next=seen,file=id;
-  if(remote?!eq(m,remote):hasData(m)){const nrev=uid();file=await upload(id,{...m,_sync:{rev:nrev,hist:[...hist,rev].filter(Boolean).slice(-200)}});check();next=[{rev:nrev,S:m},...seen]}
+  if(remote?!eq(m,remote):hasData(m)){const nrev=uid();file=await upload(id,{...m,_sync:{rev:nrev,hist:[...hist,rev].filter(Boolean).slice(-200)}},dir);check();next=[{rev:nrev,S:m},...seen]}
   setBases([...next,...bases.filter(b=>!next.some(n=>n.rev===b.rev))]);
   Y.file=file;return true}
 async function syncNow(say){clearTimeout(syncT);if(!DRIVE||!Y.on||S.sample)return;if(syncing){syncAgain=true;return}
@@ -630,8 +647,8 @@ const SYNCERR={offline:"<b>Can't reach Google Drive right now.</b> Your entries 
   auth:'<b>Google needs you to sign in again.</b> Your entries are safe on this device.',
   setup:"<b>Google Drive sync isn't available right now.</b> Your entries are safe on this device. Please try again later.",
   cancelled:"<b>Sync wasn't turned on.</b> Google sign-in was closed before it finished. If you didn't close it yourself, try again.",
-  badfile:`<b>The sync file in your Drive can't be read.</b> It's called ${SYNCFILE}. Nothing was changed. Move that file to the trash in Drive, then sync again to make a fresh one from this device.`};
-function dataMsg(){return DRIVE&&Y.on&&Y.last?"<b>Saved on this device and synced with your Google Drive.</b> Turn this on with the same Google account on your other devices (iPhone, iPad, Android or PC) to see the same entries there.":"<b>Saved on this device only.</b> Your entries aren't sent anywhere. Removing it from your Home Screen or clearing your browser's website data erases it, so save a backup now and then."}
+  badfile:`<b>The sync file in your Drive can't be read.</b> It's called ${SYNCFILE}, in the ${SYNCDIR} folder. Nothing was changed. Move that file to the trash in Drive, then sync again to make a fresh one from this device.`};
+function dataMsg(){return DRIVE&&Y.on&&Y.last?"<b>Saved on this device and synced with your Google Drive</b>, in a folder called Last Call. Turn this on with the same Google account on your other devices (iPhone, iPad, Android or PC) to see the same entries there.":"<b>Saved on this device only.</b> Your entries aren't sent anywhere. Removing it from your Home Screen or clearing your browser's website data erases it, so save a backup now and then."}
 function drawDrive(){const el=$('driveBox');if(!el||!DRIVE)return;$('dataMsg').innerHTML=dataMsg();
   const when=Y.last?new Date(Y.last).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
   const err=Y.err?`<div class="warn" role="status" style="margin:8px 0 0">${SYNCERR[Y.err]||"<b>Syncing with Google Drive didn't work.</b> Your entries are safe on this device."}${Y.code?` (code ${esc(Y.code)})`:''}${Y.detail?`<div class="muted" style="margin-top:6px;overflow-wrap:anywhere">Google said: ${esc(Y.detail)}</div>`:''}</div>`:'';
