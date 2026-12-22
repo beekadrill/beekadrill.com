@@ -177,8 +177,9 @@ details{border:1px solid var(--line);background:var(--card);border-radius:14px;p
 <h2 id="sync">Google Drive sync</h2>
 <p>Turn on <b>Sync with Google Drive</b> in Tools → Settings (or in the welcome screens) and sign in with Google. Do the same with the same Google account on your other devices, and they'll all show the same entries.</p>
 <ul>
-<li>Last Call keeps <b>one file</b> in your Drive, called <code>last-call-sync.json</code>, and updates it in place. It can only see that file, nothing else in your Drive.</li>
-<li>You can move the file into a folder. <b>Don't rename it</b>, or your devices won't find it and will start a new one.</li>
+<li>Last Call keeps <b>one file</b>, called <code>last-call-sync.json</code>, in a folder called <b>Last Call</b> in your Drive, and updates it in place. It can only see its own folder and file, nothing else in your Drive.</li>
+<li>Earlier versions kept the file loose at the top of your Drive. It moves into the Last Call folder by itself the next time you sync. It's the same file, so nothing changes or is lost.</li>
+<li>You can move the file into a different folder, and Last Call will leave it there. <b>Don't rename it</b>, or your devices won't find it and will start a new one.</li>
 <li>If the file is deleted, nothing is lost: each device keeps a full copy and makes a new file on its next sync.</li>
 <li>To stop syncing, turn it off in Settings. To remove Last Call's access completely, go to <a href="https://myaccount.google.com/connections">your Google Account</a>.</li>
 <li>The file is created once you have something to save, like your first shift or bill.</li>
