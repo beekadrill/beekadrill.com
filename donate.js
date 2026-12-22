@@ -1,5 +1,5 @@
 /* Beekadrill site: "Donate" button in the top-right of the page header, like the one in Last Call.
-   Tapping it explains Last Call is free and links to Venmo / Cash App.
+   Tapping it explains how the apps are made and links to Venmo / Cash App.
    Add to any page with: <script src="/donate.js" defer></script> */
 (function(){
   'use strict';
@@ -53,12 +53,12 @@
   sheet.id='donateSheet';sheet.hidden=true;
   sheet.innerHTML='<div class="panel" role="dialog" aria-modal="true" aria-labelledby="donateTitle">'+
     '<div class="dh">'+heart.replace('width="16" height="16"','')+'<h2 id="donateTitle" tabindex="-1">Support Beekadrill</h2></div>'+
-    '<p>Last Call is free to use, and it always will be. If my apps make your day a little easier, donations are always welcome and help keep them going. Thank you!</p>'+
+    '<p>I make these apps on my own, with the help of AI and feedback from people like you. If they make your day a little easier, donations are always welcome and help me keep building. Thank you!</p>'+
     '<div class="pay">'+
       '<a class="dbtn" href="'+venmoUrl+'" target="_blank" rel="noopener">Venmo <span>@'+VENMO+'</span></a>'+
       '<a class="dbtn" href="'+cashUrl+'" target="_blank" rel="noopener">Cash App <span>$'+CASHAPP+'</span></a>'+
     '</div>'+
-    '<p class="note">Opens Venmo or Cash App. Donations are completely optional and never required to use Last Call.</p>'+
+    '<p class="note">Opens Venmo or Cash App. Donations are completely optional and never required to use the apps.</p>'+
     '<button class="dbtn ghost" id="donateClose" type="button">Maybe later</button></div>';
   document.body.appendChild(sheet);
 
