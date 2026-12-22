@@ -84,7 +84,7 @@ nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--act)}
 </section>
 <section id="side">
 <nav role="tablist">
-  <button role="tab" id="t-map" aria-selected="false">Car map</button><button role="tab" id="t-lesson" aria-selected="true">Lesson</button><button role="tab" id="t-read" aria-selected="false">Read a plug</button><button role="tab" id="t-specs" aria-selected="false">Specs</button><button role="tab" id="t-log" aria-selected="false">My log</button>
+  <button role="tab" id="t-map" aria-selected="true">Car map</button><button role="tab" id="t-lesson" aria-selected="false">Lesson</button><button role="tab" id="t-read" aria-selected="false">Read a plug</button><button role="tab" id="t-specs" aria-selected="false">Specs</button><button role="tab" id="t-log" aria-selected="false">My log</button>
 </nav>
 <style>
 #step h2,.view>h2{font-size:27px;margin-bottom:10px}
@@ -1260,9 +1260,9 @@ const recs=()=>{const w=$('recs');w.replaceChildren();logs.forEach((r,i)=>{const
 $('form').onsubmit=e=>{e.preventDefault();const c=[1,2,3,4].map(i=>$('l-c'+i).value);if(!c.some(Boolean)){$('l-msg').textContent='Pick how at least one plug looked.';return}
  logs.unshift({date:dateEdited&&$('l-date').value||today(),miles:$('l-miles').value.trim(),c,note:$('l-note').value.trim()});const ok=store.set('plug.log',logs);$('l-msg').textContent=ok?'Saved.':'This browser would not save it. Copy the entry below.';e.target.reset();dateEdited=false;$('l-date').value=today();store.set('plug.draft',{});recs()};
 
-const setPick=()=>{$('pick').innerHTML=Object.entries(lessons).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('')+'<option value="" hidden>Pick a lesson</option>';$('pick').value=tab==='map'?'':L};
+const setPick=()=>{$('pick').innerHTML='<option value="">Pick a Lesson</option>'+Object.entries(lessons).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');$('pick').value=tab==='map'?'':L};
 const openLesson=k=>{L=k;steps=lessons[k].steps;store.set('app.lesson',k);done=new Set(store.get(k+'.done',[]));cur=0;show(store.get(k+'.step',0));if(tab!=='lesson')open('lesson');setPick()};
-$('pick').onchange=e=>{if(e.target.value)openLesson(e.target.value)};
+$('pick').onchange=e=>{if(e.target.value)openLesson(e.target.value);else open('map')};
 
 /* ---------- oil log ---------- */
 let oils=store.get('oil.log',[]),oEdited=false;const of=['o-date','o-miles','o-kind','o-qt'],num=v=>parseFloat(String(v).replace(/[^\d.]/g,''));
@@ -1273,7 +1273,7 @@ const oilRecs=()=>{oils.sort((a,b)=>b.miles-a.miles);const w=$('orecs');w.replac
 $('oform').onsubmit=e=>{e.preventDefault();const miles=num($('o-miles').value),qt=num($('o-qt').value),kind=$('o-kind').value,msg=$('o-msg');if(!(miles>0)){msg.textContent='Enter the odometer reading.';return}if(kind==='add'&&!(qt>0)){msg.textContent='Enter how many quarts you added.';return}
  oils.push({date:oEdited&&$('o-date').value||today(),miles,kind,qt:qt>0?qt:0});msg.textContent=store.set('oil.log',oils)?'Saved.':'This browser would not save it.';e.target.reset();oEdited=false;$('o-date').value=today();store.set('oil.draft',{});oilRecs()};
 
-pickCond('ok');recs();oilRecs();setPick();done=new Set(store.get(L+'.done',[]));show(store.get(L+'.step',0));open('lesson');
+pickCond('ok');recs();oilRecs();setPick();done=new Set(store.get(L+'.done',[]));show(store.get(L+'.step',0));open('map');
 if(store.get('terms',0)<TERMS){const g=$('gate'),a=$('app');g.hidden=false;a.inert=true;$('gt').focus();$('gok').onclick=()=>{store.set('terms',TERMS);g.hidden=true;a.inert=false}}
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
