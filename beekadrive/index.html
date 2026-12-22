@@ -1,0 +1,676 @@
+<!DOCTYPE html>
+<!-- Beekadrive © 2026 Beekadrill (beekadrill.com). 3D engine: Three.js (MIT). Fonts: Barlow (OFL). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Beekadrive · Learn car repair in 3D</title>
+<meta name="description" content="Learn car repair on a 3D engine. Free step-by-step lessons for the 2010 Honda Accord 2.4L: oil change, spark plugs, battery, air filters and PCV valve.">
+<link rel="canonical" href="https://beekadrill.com/beekadrive/">
+<meta name="google-adsense-account" content="ca-pub-2496586681205247">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f6c61a" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#d9a806" media="(prefers-color-scheme: dark)">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Beekadrill">
+<meta property="og:title" content="Beekadrive · Learn car repair in 3D"><meta property="og:description" content="Learn car repair on a 3D engine. Free step-by-step lessons for the 2010 Honda Accord 2.4L: oil change, spark plugs, battery, air filters and PCV valve.">
+<meta property="og:url" content="https://beekadrill.com/beekadrive/"><meta property="og:image" content="https://beekadrill.com/beekadrive/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="Beekadrive: a 3D Accord engine you can take apart">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="icon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
+<link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Beekadrive">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Beekadrive","url":"https://beekadrill.com/beekadrive/","description":"Learn car repair on a 3D engine. Free step-by-step lessons for the 2010 Honda Accord 2.4L: oil change, spark plugs, battery, air filters and PCV valve.","applicationCategory":"EducationalApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://beekadrill.com/#org"}}</script>
+<script defer src="https://www.rampify.dev/tracker.js" data-site-id="0902f5ed-6639-47b0-b678-95fb769066db"></script>
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--stage:light-dark(#f6c61a,#d9a806);--on:#17150c;--bg:light-dark(#fff,#17160f);--ink:light-dark(#17150c,#f5f1e2);--soft:light-dark(#5b5747,#b9b39d);--line:light-dark(#ddd8c6,#3a3728);--tint:light-dark(#fdf4cf,#2a2612);--act:light-dark(#0b4fd6,#8db4ff);--onact:light-dark(#fff,#0a1c44);--bad:light-dark(#b3261a,#ff9c8f);--good:light-dark(#14693a,#7fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}@supports(height:100dvh){html,body{height:100dvh}}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 17px/1.5 Barlow,"Segoe UI",system-ui,sans-serif;overflow:hidden}
+h1,h2,h3{font-family:"Barlow Semi Condensed",Barlow,"Arial Narrow",sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+p{margin:0 0 12px;max-width:62ch}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:none;padding:8px 14px;font-weight:600}
+button.go{background:var(--act);border-color:var(--act);color:var(--onact)}
+button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{height:100%;display:grid;grid-template-rows:48% minmax(0,1fr)}
+#stage{display:flex;flex-direction:column;background:var(--stage);color:var(--on);overflow:hidden}
+#scene{position:relative;flex:1;min-height:0;overflow:hidden}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block;cursor:grab}
+#stage header{flex:none;padding:7px 12px 7px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+#stage h1{font-size:21px}
+#hm{flex:none;line-height:0;border-radius:11px}#hm img{border-radius:11px;box-shadow:0 0 0 2px var(--on)}#stage h1{flex:1}
+#stage h1 label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+#pick{font:inherit;color:var(--on);min-height:44px;max-width:100%;padding:4px 38px 4px 12px;border:2px solid var(--on);border-radius:8px;appearance:none;-webkit-appearance:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2317150c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center/13px}
+#pick option{color:#17150c;background:#fff}
+#count{font-weight:600;font-size:15px;white-space:nowrap}
+#tools{position:absolute;right:12px;bottom:12px;display:flex;gap:8px}
+#tools button{background:var(--on);color:#fff;border-color:var(--on);font-size:15px;padding:6px 12px}
+#tools button[aria-pressed=true]{background:#fff;color:var(--on)}
+#name{position:absolute;left:12px;bottom:12px;background:#fff;color:#17150c;font-weight:600;font-size:15px;padding:9px 12px;border-radius:8px;max-width:calc(100% - 252px);line-height:1.2}
+#load{position:absolute;inset:auto 16px 40%;text-align:center;font-weight:600}
+.hot{position:absolute;left:0;top:0;width:48px;height:48px;min-height:0;margin:-24px 0 0 -24px;padding:0;border:0;border-radius:50%;background:none}
+.hot::before{content:"";position:absolute;inset:9px;border-radius:50%;background:#0b4fd6;border:3px solid #fff;box-shadow:0 1px 5px #0007;animation:pulse 1.4s ease-in-out infinite}
+.hot span{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-size:15px;font-weight:700}
+@keyframes pulse{50%{transform:scale(1.18)}}
+#side{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--bg)}
+nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-bottom:1.5px solid var(--line)}
+nav button{border:0;border-radius:0;padding:8px 2px;font-size:15px;color:var(--soft);border-bottom:4px solid transparent}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--act)}
+.view{overflow-y:auto;padding:18px 16px 24px;-webkit-overflow-scrolling:touch}
+#bar{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;padding:10px 16px max(10px,env(safe-area-inset-bottom));border-top:1.5px solid var(--line)}
+@media(min-width:760px) and (min-aspect-ratio:1/1){#app{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(340px,440px)}#stage h1{font-size:24px}.view{padding:24px 24px 32px}}
+</style>
+<div id="app">
+<section id="stage" aria-label="3D engine">
+  <header><a id="hm" href="../" aria-label="Beekadrill home"><img src="icon-120.webp" width="44" height="44" alt=""></a><h1><label for="pick">Lesson</label><select id="pick"></select></h1><span id="count"></span></header>
+  <div id="scene">
+  <canvas id="gl" aria-label="Turnable 3D engine. Drag to turn, pinch or scroll to zoom."></canvas>
+  <div id="load">Loading the engine</div>
+  <div id="hots"></div>
+  <div id="name" role="status">Drag to turn, pinch to zoom</div>
+  <div id="tools"><button id="cut" aria-pressed="false">Cutaway</button><button id="home">Reset view</button></div>
+  </div>
+</section>
+<section id="side">
+<nav role="tablist">
+  <button role="tab" id="t-lesson" aria-selected="true">Lesson</button><button role="tab" id="t-read" aria-selected="false">Read a plug</button><button role="tab" id="t-specs" aria-selected="false">Specs</button><button role="tab" id="t-log" aria-selected="false">My log</button>
+</nav>
+<style>
+#step h2,.view>h2{font-size:27px;margin-bottom:10px}
+.do{background:var(--tint);border-radius:8px;padding:12px 14px;margin:0 0 14px;font-weight:600}
+.do.done{color:var(--good)}.do.no{color:var(--bad)}
+.warn{color:var(--bad);font-weight:600}
+.view ul{margin:0 0 12px;padding-left:20px}.view li{margin-bottom:6px;max-width:60ch}
+.tick{display:flex;gap:12px;align-items:center;min-height:46px;border-bottom:1px solid var(--line)}
+.tick input{width:24px;height:24px;flex:none;accent-color:var(--act)}
+#gauge{margin:4px 0 14px}
+#dial{position:relative;height:34px;border-radius:8px;overflow:hidden;background:var(--line)}
+#needle{position:absolute;top:0;bottom:0;left:0;width:5px;margin-left:-2px;background:var(--ink);box-shadow:0 0 0 1.5px var(--bg)}
+#read-out{display:flex;justify-content:space-between;align-items:baseline;margin:8px 0}
+#read-out b{font:700 30px/1 "Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums}
+#turn{width:100%;min-height:58px;touch-action:none;user-select:none;-webkit-user-select:none}
+#picks{display:grid;grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:8px;margin-bottom:18px}
+#picks button{display:flex;align-items:center;gap:10px;text-align:left;line-height:1.15;font-size:16px}
+#picks i{width:20px;height:20px;border-radius:50%;flex:none;border:1.5px solid var(--soft)}
+#picks button[aria-pressed=true]{background:var(--act);border-color:var(--act);color:var(--onact)}
+dl{margin:0 0 18px}dl div{padding:11px 0;border-bottom:1px solid var(--line)}
+dt{color:var(--soft);font-size:15px}dd{margin:0;font-weight:600;font-size:19px;line-height:1.3}dd small{display:block;font-weight:400;font-size:15px;color:var(--soft);line-height:1.4}
+.view h3{font-size:20px;margin:18px 0 8px}
+.f{display:block;margin-bottom:12px;font-weight:600;font-size:15px}
+.f input,.f select{display:block;width:100%;min-height:46px;margin-top:4px;padding:8px 10px;font-size:16px;font-weight:400;border:1.5px solid var(--soft);border-radius:8px;background:var(--bg)}
+.foot{color:var(--soft);font-size:15px;margin:30px 0 0;padding-top:14px;border-top:1px solid var(--line);line-height:2}.foot a{margin-right:14px;display:inline-block}
+.ad{margin:48px auto 48px;text-align:center;overflow:hidden}.ad p{font-size:13px;color:var(--soft);margin:0 auto 6px}.ad ins{max-width:100%}
+#gate{position:fixed;inset:0;z-index:20;background:#17150ccc;display:grid;place-items:center;padding:16px;overflow:auto}#gate>div{background:var(--bg);border-radius:14px;padding:22px;max-width:480px;width:100%;max-height:100%;overflow:auto}#gate h2{font-size:27px;margin-bottom:12px}#gate li{margin-bottom:8px}#gate ul{padding-left:20px;margin:0 0 14px}#gate .go{width:100%;min-height:50px}#gate .top{display:flex;gap:14px;align-items:center;margin-bottom:14px}#gate .top img{border-radius:13px}#gate .top h2{margin:0;outline:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.rec{border-top:1.5px solid var(--line);padding:14px 0}.rec p{margin:4px 0}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+a{color:var(--act)}
+</style>
+<div class="view" id="v-lesson" role="tabpanel"><div id="step"></div><p class="foot"><a href="help/">About</a> <a href="terms/">Terms and safety</a> <a href="../privacy/">Privacy</a><br>Not affiliated with or endorsed by Honda.</p></div>
+<div class="view" id="v-read" role="tabpanel" hidden>
+  <h2>What the old plug tells you</h2>
+  <p>Pick the one that looks most like yours. The 3D tip changes to match.</p>
+  <div id="picks"></div><div id="cond"></div>
+  <h3>Compare all four</h3>
+  <p>One odd plug points at that cylinder. Four plugs that look the same point at something the whole engine shares, such as fuel, air or a PCV fault. That is why you keep them in order.</p>
+  <h3>If your Accord burns oil</h3>
+  <p>Honda issued service bulletin 12-087 for the 2008–11 four-cylinder Accord: deposits can make the oil control rings stick, and the engine then burns oil. Its extended warranty ran 8 years or 125,000 miles, so it has ended for a 2010.</p>
+  <p>Oily or ash-crusted plugs fit that picture but don't prove it. A PCV fault or worn valve seals can look the same. New plugs fix a misfire from fouling, not the oil use.</p>
+  <aside class="ad" id="ad-read" hidden></aside>
+  <p class="foot"><a href="help/">About</a> <a href="terms/">Terms and safety</a> <a href="../privacy/">Privacy</a><br>Not affiliated with or endorsed by Honda.</p>
+</div>
+<div class="view" id="v-specs" role="tabpanel" hidden>
+  <h2>2010 2.4L specs</h2>
+  <p>Unless a line says otherwise, these come from an online copy of Honda's 2008–12 Accord owner's and service manuals.</p>
+  <h3>Oil change</h3>
+  <dl>
+  <div><dt>Oil</dt><dd>5W-20, 4.2 US quarts with a new filter<small>4.0 L. The 2008–09 cars take 4.4, so many guides overstate it for a 2010. Pour 4, then check the dipstick.</small></dd></div>
+  <div><dt>Drain bolt torque</dt><dd>29 lb-ft (39 N·m)<small>17 mm socket. New 14 mm crush washer every time, Honda 94109-14000.</small></dd></div>
+  <div><dt>Oil filter</dt><dd>¾ turn after the seal touches<small>About 9 lb-ft (12 N·m). Honda filter 15400-PLM-A02 is the commonly listed match.</small></dd></div>
+  </dl>
+  <h3>PCV valve</h3>
+  <dl>
+  <div><dt>Valve</dt><dd>Honda 17130-RBB-A01<small>From parts listings for the 2008–12 four-cylinder. Always fit a new sealing washer.</small></dd></div>
+  <div><dt>Tightening</dt><dd>Finger-tight, then about ¼ turn<small>A deliberate choice, not Honda's number. A Honda manual for a related engine lists 33 lb-ft (44 N·m), but several owners report the valve snapping at or before that. If it seeps or hisses, snug it slightly more.</small></dd></div>
+  <div><dt>Sealing washer</dt><dd>14 mm, Honda 94109-14000<small>The same washer the oil drain bolt uses.</small></dd></div>
+  <div><dt>Socket</dt><dd>17 mm deep<small>No extension needed in the Accord guides I checked. A short one gives your hand more room.</small></dd></div>
+  </dl>
+  <h3>Air filters</h3>
+  <dl>
+  <div><dt>Engine air filter</dt><dd>Honda 17220-R40-A00<small>FRAM CA10467 is a listed match.</small></dd></div>
+  <div><dt>Cabin air filter</dt><dd>Honda 80292-SDA-407<small>Replaces the older 80292-SDA-A01. Airflow arrow points down.</small></dd></div>
+  <div><dt>When</dt><dd>Code 2 on the instrument panel<small>This is Honda's built-in Maintenance Minder. Every 15,000 miles for the engine filter in dusty conditions, or the cabin filter in sooty city air.</small></dd></div>
+  </dl>
+  <h3>Battery</h3>
+  <dl>
+  <div><dt>Size</dt><dd>Automatic: group 35<br>Manual: group 51R<small>From Interstate's fitment guide for the four-cylinder. Honda fitted both sizes at the factory, so match the group number on the label of the old battery before you buy.</small></dd></div>
+  <div><dt>Posts</dt><dd>+ toward the passenger side, − toward the driver side</dd></div>
+  <div><dt>Cable order</dt><dd>Off: negative, then positive<br>On: positive, then negative</dd></div>
+  <div><dt>Terminal and hold-down nuts</dt><dd>10 mm<small>Snug. Honda gives no torque, only a warning not to bend the hold-down.</small></dd></div>
+  <div><dt>Voltage</dt><dd>12.6 V resting, 13.5–14.7 V running<small>General figures for a 12-volt car battery.</small></dd></div>
+  </dl>
+  <h3>Spark plugs</h3>
+  <dl>
+  <div><dt>Plug torque</dt><dd>13 lb-ft (18 N·m)<small>Same as 156 lb-in. Honda's manual and 1A Auto agree, and NGK's range for this thread is 10.8 to 14.5.</small></dd></div>
+  <div><dt>Spark plugs, four needed</dt><dd>NGK ILZKR7B-11S (stock no. 5787)<br>or Denso SXU22HCR11S (stock no. 3461)<small>If the emissions label under your hood says PZEV, the plug is NGK DILZKR7A11GS instead.</small></dd></div>
+  <div><dt>Gap</dt><dd>1.0–1.1 mm (0.039–0.043 in)<small>Comes preset. Never bend an iridium plug to adjust it.</small></dd></div>
+  <div><dt>Plug socket</dt><dd>5/8 in (16 mm), with a 6 in extension</dd></div>
+  <div><dt>Coil bolts and top cover bolts</dt><dd>10 mm socket<small>Snug only. 1A Auto lists 7.8 lb-ft for the coil bolts.</small></dd></div>
+  <div><dt>Cylinder numbers</dt><dd>1 is at the passenger side, 4 at the driver side<small>Standing at the front bumper, 1 is on your left. Firing order 1-3-4-2.</small></dd></div>
+  <div><dt>When</dt><dd>Code 4 on the instrument panel<small>This is Honda's built-in Maintenance Minder. Usually around 100,000 miles. If nobody knows when yours were done, treat them as due.</small></dd></div>
+  </dl>
+  <h3>About this model</h3>
+  <p>The model shows a 2010 Accord 2.4L four-cylinder engine bay. It is hand-built, not Honda data, so sizes are approximate. The coils, their bolts and connector tabs sit under the cover and are the least exact, so expect those to look different. The same goes for the underside: the oil filter and drain bolt are on the correct side of the engine, but their exact height and angle are estimates.</p>
+  <aside class="ad" id="ad-specs" hidden></aside>
+  <p class="foot"><a href="help/">About</a> <a href="terms/">Terms and safety</a> <a href="../privacy/">Privacy</a><br>Not affiliated with or endorsed by Honda.</p>
+</div>
+<div class="view" id="v-log" role="tabpanel" hidden>
+  <h2>Oil use</h2>
+  <p>Write down every top-up. After an oil change on record, this works out how fast the engine uses oil.</p>
+  <form id="oform">
+  <div class="two"><label class="f">Date<input type="date" id="o-date"></label><label class="f">Odometer (miles)<input id="o-miles" inputmode="numeric" autocomplete="off"></label>
+  <label class="f">What<select id="o-kind"><option value="add">Added oil</option><option value="change">Oil change</option></select></label><label class="f">Quarts<input id="o-qt" inputmode="decimal" autocomplete="off" placeholder="0.5"></label></div>
+  <button class="go" style="width:100%">Save oil entry</button>
+  </form>
+  <p id="o-msg" role="status" style="margin-top:12px"></p>
+  <p class="do" id="o-sum" hidden></p>
+  <div id="orecs"></div>
+  <h2 style="margin-top:30px;font-size:27px">Spark plugs</h2>
+  <form id="form">
+  <div class="two"><label class="f">Date<input type="date" id="l-date"></label><label class="f">Odometer (miles)<input id="l-miles" inputmode="numeric" autocomplete="off"></label></div>
+  <div class="two" id="l-cyl"></div>
+  <label class="f">Notes<input id="l-note" autocomplete="off" placeholder="Plug brand, oil in a well"></label>
+  <button class="go" style="width:100%">Save this check</button>
+  </form>
+  <p id="l-msg" role="status" style="margin-top:12px"></p>
+  <div id="recs"></div>
+  <p style="color:var(--soft);font-size:15px">Saved only in this browser on this device. Use Copy to keep one somewhere safe.</p>
+  <p class="foot"><a href="help/">About</a> <a href="terms/">Terms and safety</a> <a href="../privacy/">Privacy</a><br>Not affiliated with or endorsed by Honda.</p>
+</div>
+<div id="bar"><button id="prev">Back</button><button id="next" class="go">Next</button></div>
+</section>
+</div>
+<div id="gate" hidden role="dialog" aria-modal="true" aria-labelledby="gt"><div>
+<div class="top"><img src="icon-120.webp" width="56" height="56" alt=""><h2 id="gt" tabindex="-1">Before you start</h2></div>
+<p>Beekadrive teaches you how repairs work. Doing them on a real car can injure or kill you, or damage the car.</p>
+<ul><li>This is general information, not professional advice. It can be wrong or not match your car.</li>
+<li>Check every spec and step in the service manual for your exact car.</li>
+<li>Never get under a car held up only by a jack.</li>
+<li>If you aren't sure, stop and ask a qualified mechanic. You work at your own risk.</li></ul>
+<p>By continuing you agree to the <a href="terms/">Beekadrive Terms</a> and <a href="../terms/">site Terms of Use</a>. The site shows Google ads, which use cookies: see <a href="../privacy/">Privacy</a>.</p>
+<button class="go" id="gok">I understand and agree</button></div></div>
+<script src="three.min.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id), store={get(k,d){try{return JSON.parse(localStorage.getItem('beekadrive.'+k))??d}catch{return d}},set(k,v){try{localStorage.setItem('beekadrive.'+k,JSON.stringify(v));return true}catch{return false}}};
+const TERMS=20261222; // raise this date when the terms change, so everyone is asked again
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+/* ---------- lesson content ---------- */
+const plugKit=['10 mm socket and small ratchet','5/8 in spark plug socket with a rubber or magnetic grip','6 in extension','Torque wrench that reads 13 lb-ft (or 156 lb-in)','Four new plugs','Compressed air or a shop vac','Dielectric grease','Tape and a marker to label the old plugs'];
+// see: camera view. s: engine state on entering. taps: things to tap, each with state changes [param,value,delay ms]
+const plugSteps=[
+{h:'What you are working on',see:'cut',s:{cut:1,run:1},b:`<p>The red faces are where the engine has been sliced open. Four pistons, four spark plugs. Each plug screws down a deep well and pokes its tip into the cylinder.</p><p>The coil sitting on top of each plug makes the high voltage. The plug turns it into a spark, in the order 1-3-4-2, and the burning fuel pushes that piston down.</p><p>As a plug wears, its gap grows and the spark gets harder to make. That shows up as rough idle, misfires and poor mileage.</p>`},
+{h:'Get ready',see:'home',s:{cut:0,run:0},kit:1,b:`<p class="warn">Work on a cold engine, parked, with the ignition off and the key out. Let it sit for several hours: hot metal burns you, and plug threads in a hot aluminum head are easier to strip.</p><p>Never crank the engine with a coil or plug loose. The spark can shock you and light fuel vapor.</p><p>Do one cylinder at a time, start to finish. You can't mix up parts, and only one hole is ever open.</p>`},
+{h:'Unbolt the top cover',see:'top',s:{},b:`<p>The black plastic cover hides the coils. Four 10 mm bolts hold it: two along the front edge and two along the back, toward the windshield. Turn them left (counterclockwise) and put them in a cup.</p>`,do:'Tap the four cover bolts.',ok:'Bolts out.',taps:[0,1,2,3].map(i=>({at:'cb'+i,n:'Cover bolt',to:[['cb'+i,1,0]]}))},
+{h:'Lift the cover and clean up',see:'top',s:{},b:`<p>Lift the cover straight off. You'll see four coils in a row. Cylinder 1 is at the passenger side, on your left as you face the car.</p><p>Blow or vacuum around every coil now. Grit that falls down an open well lands in the cylinder.</p>`,do:'Tap the cover to lift it off.',ok:'Cover off, coils showing.',taps:[{at:'cover',n:'Top cover',to:[['cover',1,0]]}]},
+{h:'Unplug the coil',see:'coil',s:{},b:`<p>Start with cylinder 1. Press the tab on the connector, then pull on the plastic housing, never on the wires.</p><p>Old tabs get brittle. If it won't move, push the connector in a little, press the tab, then pull.</p>`,do:'Tap the connector on coil 1.',ok:'Connector off.',taps:[{at:'cn0',n:'Coil connector',to:[['cn0',1,0]]}]},
+{h:'Take out the coil bolt',see:'coil',s:{},b:`<p>One 10 mm bolt holds each coil. Hold on to it as it comes free, so it can't drop into the engine bay.</p>`,do:'Tap the coil bolt.',ok:'Bolt out.',taps:[{at:'bt0',n:'Coil bolt',to:[['bt0',1,0]]}]},
+{h:'Pull the coil',see:'coil',s:{},b:`<p>Twist the coil a few degrees each way to break the rubber boot loose, then pull straight up. It is longer than it looks.</p><p>Check the boot for cracks, burn marks or white tracks. Any of those means that coil or boot needs replacing.</p>`,do:'Tap the coil to pull it out.',ok:'Coil out.',taps:[{at:'co0',n:'Ignition coil 1',to:[['co0',1,0]]}]},
+{h:'Look down the well',see:'cut1',s:{cut:1},b:`<p>Shine a light down the hole before you touch the plug. It should be dry and clean. Blow it out once more.</p><p>Oil sitting in the well comes from above, through a worn tube seal in the valve cover. Soak it up before you remove the plug, or it runs into the cylinder. It's a separate problem from an engine that burns oil.</p>`},
+{h:'Unscrew the old plug',see:'cut1',s:{cut:1},b:`<p>Put the 5/8 in socket on the extension and lower it until it seats on the hex. Keep it straight, since a tilted socket cracks the white ceramic. Turn left.</p><p class="warn">If it gets tight after breaking loose, stop. Turn it back in a little, then out again, and work it free. Forcing it can pull the threads out of the head.</p>`,do:'Tap the plug to unscrew it.',ok:'Plug out. Label it 1.',taps:[{at:'pl0',n:'Spark plug 1',to:[['tool',1,0],['pl0',1,900,2600],['tool',0,2300]]}]},
+{h:'Read the old plug',see:'tip',s:{},b:`<p>Light tan or gray is healthy. Wet and black means oil. Dry black soot means too much fuel or short trips. White and blistered means it ran too hot.</p><p>Tape a "1" on it and keep all four in order.</p><p><button data-tab="read" class="go">Compare plug tips in 3D</button></p>`},
+{h:'Check the new plug',see:'tip',s:{fr0:1},b:`<p>Match the number on the box to the Specs tab. Then look closely:</p><ul><li>The ceramic has no cracks and the washer is on.</li><li>The gap is 1.0–1.1 mm. If it's off, swap the plug. Never pry on the iridium tip.</li><li>A dropped plug goes in the trash. Cracks can be too fine to see.</li></ul><p>Sources disagree on anti-seize. Honda's manual says to put a small amount on the threads. NGK says to leave its plated threads dry, because grease makes a torque wrench over-tighten. With new NGK plugs, dry threads at 13 lb-ft sits inside NGK's own range.</p>`},
+{h:'Start it by hand',see:'cut1',s:{},b:`<p>Put the plug in the socket and use the extension alone, no ratchet. Lower it in gently.</p><p>Turn it <b>left</b> until you feel a small drop, which is the threads lining up. Then turn right with your fingers. It should spin in easily for many turns until the washer touches.</p><p class="warn">If it binds in the first few turns, it is cross-threaded. Back it out and start again.</p>`,do:'Tap the well to thread the plug in.',ok:'Finger-tight, washer touching.',taps:[{at:'well0',n:'Plug well 1',to:[['pl0',.012,0,2800]]}]},
+{h:'Torque it',see:'cut1',s:{tool:1},torque:13,b:`<p>Set the wrench to 13 lb-ft. Pull slowly and smoothly, and stop at the first click. Too loose and the plug overheats; too tight and you strip the head.</p><p>With no torque wrench, NGK's guide for a new plug is ½ to ⅔ turn after the washer touches. Many parts stores lend torque wrenches, so borrow one for your first time.</p>`,do:'Practice: hold the button and let go at the click.',ok:'That is the feel you want.'},
+{h:'Put the coil back',see:'coil',s:{cut:0,tool:0,pl0:0},b:`<p>Wipe a thin film of dielectric grease inside the end of the boot. Lower the coil, and press until you feel it grip the plug.</p><p>Push the connector on until it clicks, then fit the bolt and snug it. It's a small bolt in aluminum, about 8 lb-ft, so stop once it's firm.</p>`,do:'Tap the coil to refit it.',ok:'Coil 1 done.',taps:[{at:'co0',n:'Ignition coil 1',to:[['co0',0,0,1100],['cn0',0,1000],['bt0',0,1500]]}]},
+{h:'Repeat for 2, 3 and 4',see:'top',s:{},b:`<p>Same order every time: connector, bolt, coil, blow out, plug out, plug in by hand, torque, coil, connector, bolt.</p>`,do:'Tap each remaining coil to change its plug.',ok:'All four changed.',taps:[1,2,3].map(i=>({at:'co'+i,n:'Ignition coil '+(i+1),num:i+1,to:[['cn'+i,1,0,300],['bt'+i,1,200,300],['co'+i,1,400,700],['pl'+i,.6,1000,900],['fr'+i,1,1900,10],['pl'+i,0,2000,900],['co'+i,0,2800,700],['cn'+i,0,3400,300],['bt'+i,0,3500,300]]}))},
+{h:'Close up and start it',see:'top',s:{cover:.32},b:`<p>Check that all four connectors clicked and all eight 10 mm bolts are back. Look for any tool or rag left near the belt, because moving parts can throw it. Refit the cover, then start the engine and listen.</p><p>A smooth idle means you're done. If it shakes, shut it off and check for a loose connector or a coil that isn't fully down.</p><p class="warn">A flashing check engine light means a misfire that can ruin the catalytic converter. Shut the engine off.</p><p><button data-tab="log" class="go">Log what you found</button></p>`,do:'Tap to refit the cover.',ok:'Finished. All four plugs are in.',taps:[{at:'cover',n:'Top cover',to:[['cover',0,0],['cb0',0,900],['cb1',0,1050],['cb2',0,1200],['cb3',0,1350]]}]}
+];
+const oilKit=['5W-20 oil, one 5-quart jug','New oil filter for the 2.4L','New drain bolt crush washer','17 mm socket and ratchet','10 mm socket, in case there is a splash shield','Oil filter wrench','Torque wrench that reads 29 lb-ft','Drain pan that holds 6 quarts or more','Funnel, gloves, rags','Floor jack, two jack stands, two wheel chocks'];
+const oilSteps=[
+{h:'What this job does',see:'cutlow',s:{cut:1,run:1},b:`<p>The brown pool at the bottom is your oil. A pump pushes it through the filter and up to every moving part, then it drains back down.</p><p>Oil wears out and picks up soot, and the filter fills with grit. On an engine that burns oil there is a second risk: the level can run low between changes, and low oil is what wrecks engines.</p>`},
+{h:'Get ready',see:'home',s:{cut:0,run:0},kit:1,b:`<p class="warn">Never get under a car held up only by a jack. Use two stands on hard, level ground, and shake the car before you go under.</p><p>Oil drains best warm. Run the engine to normal temperature, shut it off, then give it 10 to 15 minutes, because fresh-off-the-road oil and the exhaust next to it can burn you.</p>`},
+{h:'Check the dipstick first',see:'dip',s:{},b:`<p>Do this before you drain anything, with the car level and the engine off for at least 3 minutes so the oil settles. Pull the orange handle, wipe the stick, push it all the way in, and pull it again.</p><p>The level should sit between the two marks. How far it dropped since your last change shows how much oil the engine used, so write it down.</p>`,do:'Tap the orange dipstick.',ok:'Read it between the two marks.',taps:[{at:'dip',n:'Oil dipstick',to:[['dip',1,0,900]]}]},
+{h:'Open the oil cap',see:'top',s:{dip:0},b:`<p>Turn the cap left and lift it off. This lets air in, so the oil drains faster and smoother.</p><p>Set the cap aside somewhere clean where you'll see it, so it goes back on before you start the engine.</p>`,do:'Tap the oil cap.',ok:'Cap off.',taps:[{at:'cap',n:'Oil filler cap',to:[['cap',1,0,900]]}]},
+{h:'Lift the front',see:'car',s:{car:1},seq:1,b:`<p>Put the car in Park, set the parking brake and block both rear wheels. Honda's jack spot is the front jacking bracket, in the middle under the front of the car.</p><p>Raise it just high enough for the stands. Put one stand under the reinforced support point behind each front wheel, on the marked strong spot of the body seam, then lower the car onto them. The diagram in your owner's manual shows the exact points.</p><p class="warn">Push hard on the car from the side. If anything rocks, lower it and start over.</p>`,do:'Tap in order: chocks, jack, stands, then lower.',ok:'Car resting on both stands.',taps:[{at:'chock',num:1,n:'Wheel chocks',to:[['chock',1,0,500]]},{at:'jack',num:2,n:'Floor jack',to:[['jack',1,0,500],['lift',1,500,1400]]},{at:'stand',num:3,n:'Jack stands',to:[['stand',1,0,700]]},{at:'jack',num:4,n:'Lower onto the stands',to:[['lift',.9,0,700],['jack',.75,700,400]]}]},
+{h:'Find the bolt and the filter',see:'under',s:{car:0,under:1},b:`<p>You are looking up at the back of the engine from the passenger side. The filter is the can on the engine. The drain bolt is just below it, on the oil pan. If a plastic splash shield covers them, take that off first.</p><p class="warn">Check twice before you turn anything. The automatic transmission has its own drain plug, over on the driver side, with a square hole in it. The engine oil bolt has a normal 17 mm hex head.</p>`},
+{h:'Drain the oil',see:'under',s:{},b:`<p>Slide the drain pan underneath. The first oil shoots out sideways before it drops, so leave room on the side the bolt faces. Break the bolt loose with the 17 mm socket, turning left. Spin it out by hand while pressing it in, then pull it away quickly.</p><p>Let it run until it only drips. Then look at the oil: metal glitter or a milky color means stop and get advice.</p>`,do:'Tap the drain bolt.',ok:'Oil draining. Wait for the drips.',taps:[{at:'drain',n:'Drain bolt, 17 mm',to:[['tray',1,0,300],['drain',1,300,900],['flow',1,700,300],['oil',0,900,2600],['flow',0,3300,400]]}]},
+{h:'Take off the old filter',see:'under',s:{tray:1},b:`<p>Move the pan under the filter. Turn it left with the filter wrench, then finish by hand and keep the open end up. It's full of oil.</p><p class="warn">Check that the old rubber seal came off with it. If the seal stays on the engine and you add a second one, the oil can blow out all at once.</p>`,do:'Tap the filter.',ok:'Filter off, old seal gone.',taps:[{at:'filt',n:'Oil filter',to:[['filt',1,0,1500]]}]},
+{h:'Fit the new filter',see:'under',s:{newf:1},b:`<p>Wipe the round face on the engine clean. Rub a little new oil on the new seal so it slides and doesn't tear.</p><p>Spin it on by hand until the seal touches, then ¾ turn more. If the can has numbers printed around it, note the one at the bottom when the seal touches and go three numbers further.</p>`,do:'Tap the filter to spin the new one on.',ok:'Seal touching, plus ¾ turn.',taps:[{at:'filt',n:'New oil filter',to:[['filt',0,0,1700]]}]},
+{h:'Refit the drain bolt',see:'under',s:{drain:0,wr:1},torque:29,b:`<p>Take the old crush washer off the bolt and fit a new one. Start the bolt by hand, all the way in, then torque it to 29 lb-ft.</p><p class="warn">The oil pan is aluminum. Over-tightening here is the classic first oil change mistake, and it ruins the pan threads.</p>`,do:'Practice: hold the button and let go at the click.',ok:'29 lb-ft. Wipe the area dry so leaks will show.'},
+{h:'Lower the car',see:'car',s:{wr:0,under:0,tray:0,car:1,jack:.75},seq:1,b:`<p>Slide the pan and every tool out first. Raise the car off the stands, pull both stands, then lower it all the way.</p><p>The car has to be level before you fill it, or the dipstick will lie to you.</p>`,do:'Tap in order: jack up, stands out, lower.',ok:'All four wheels on the ground.',taps:[{at:'jack',num:1,n:'Floor jack',to:[['jack',1,0,400],['lift',1,300,600]]},{at:'stand',num:2,n:'Jack stands',to:[['stand',0,0,600]]},{at:'jack',num:3,n:'Lower the car',to:[['lift',0,0,1400],['jack',0,1400,400],['chock',0,1500,400]]}]},
+{h:'Fill it',see:'top',s:{car:0,oilnew:1},b:`<p>Pour in 4 quarts of 5W-20 through the funnel, then put the cap back on.</p><p>A 2010 takes 4.2 quarts with a new filter. Don't empty a 5-quart jug into it: too much oil foams, and foam doesn't lubricate.</p>`,do:'Tap the filler hole to pour.',ok:'4 quarts in, cap on.',taps:[{at:'fill',n:'Oil filler hole',to:[['fun',1,0,500],['pour',1,500,300],['oil',.95,600,2300],['pour',0,2900,300],['fun',0,3300,400],['cap',0,3600,700]]}]},
+{h:'Start it and check for leaks',see:'dip',s:{},b:`<p class="warn">Watch the red oil pressure light. If it hasn't gone out within 5 seconds, shut the engine off and check your work.</p><p>Let it idle for more than 3 minutes. Look under the car, without crawling beneath it, for drips from the bolt or filter.</p><p>Shut it off, wait a few minutes for the oil to settle, then read the dipstick. Add a little at a time until it is near the upper mark.</p>`,do:'Tap the dipstick to check the level.',ok:'Near the upper mark, never above it.',taps:[{at:'dip',n:'Oil dipstick',to:[['dip',1,0,900],['oil',1,0,900]]}]},
+{h:'Reset and log it',see:'home',s:{dip:0},b:`<p>Reset the oil life display:</p><ul><li>Turn the key to ON (II), engine not running.</li><li>Press the select/reset knob on the instrument panel until oil life shows.</li><li>Hold the knob about 10 seconds until it blinks.</li><li>Let go, then hold it about 5 more seconds until it reads 100%.</li></ul><p>Pour the old oil into a sealed jug and take it with the filter to a recycling point. Most parts stores accept it.</p><p><button data-tab="log" class="go">Log this oil change</button></p>`}
+];
+const pcvKit=['New PCV valve and new sealing washer','17 mm deep socket and ratchet','Short 3 in extension (optional, for more hand room)','Pliers for the hose clamp','Flashlight and rags'];
+const pcvSteps=[
+{h:'What the PCV valve does',see:'cutlow',s:{cut:1,run:1},b:`<p>A little burned gas always leaks past the pistons into the bottom of the engine. The PCV valve lets the intake suck it out and burn it again.</p><p>Stuck open, it can pull oil mist into the cylinders with the gas. Stuck shut or clogged, pressure builds up and pushes oil past the seals.</p><p>So it's a cheap thing to rule out on an engine that uses or leaks oil. It won't fix worn or stuck piston rings.</p><p>The PCV valve and its short black hose, on the left, are left in place in this cutaway so you can see where they sit.</p>`},
+{h:'Get ready',see:'home',s:{cut:0,run:0},kit:1,b:`<p class="warn">This valve sits right beside the drive belt. Tie back hair, no loose sleeves or gloves near the belt, and keep your hands on the hose side whenever the engine runs.</p><p>You need the engine idling for the test, then fully cool and off, key out, before you take anything apart.</p>`},
+{h:'Find it',see:'pcv',s:{pcvv:1},b:`<p>Stand at the front bumper and look down on the passenger side. The valve screws into the front of the engine just above the alternator, tucked in beside the first intake runner.</p><p>A short rubber hose runs from it to the intake manifold. Follow that hose back from the manifold and it leads you to the valve.</p>`},
+{h:'Do the click test',see:'pcv',s:{},b:`<p>With the engine idling, lightly pinch that hose with your fingers or padded pliers. A good valve clicks each time you pinch.</p><p>No click? Check the sealing washer for cracks first. If the washer is fine, replace the valve.</p><p class="warn">Keep fingers, sleeves and the flashlight clear of the belt and pulleys.</p>`,do:'Tap the hose to pinch it.',ok:'Click means the valve moves.',taps:[{at:'hose',n:'PCV hose',to:[['pinch',1,0,250],['pinch',0,350,250],['pinch',1,700,250],['pinch',0,1050,250]]}]},
+{h:'Pull the hose off',see:'pcv',s:{},b:`<p class="warn">Engine off, key out, and cool from here on.</p><p>Squeeze the clamp tabs with pliers and slide the clamp back along the hose. Twist the hose to free it, then pull. Pull on the end, not the middle.</p><p>If the hose is cracked, hard, or soft and swollen with oil, replace it too.</p>`,do:'Tap the hose.',ok:'Hose off.',taps:[{at:'hose',n:'PCV hose',to:[['hose',1,0,900]]}]},
+{h:'Unscrew the valve',see:'pcv',s:{},b:`<p>Push the 17 mm deep socket fully over the valve and turn left. Keep it square so it can't slip off the hex.</p><p>A deep socket on a ratchet reaches it, with the handle pointing down and short strokes. If the power steering pump crowds your hand, add a short extension.</p><p>Look for the old sealing washer. It can stay stuck to the engine.</p>`,do:'Tap the valve.',ok:'Valve and old washer out.',taps:[{at:'pcv',n:'PCV valve',to:[['pcv',1,0,1600]]}]},
+{h:'Shake it',see:'pcvtip',s:{},b:`<p>Shake the old valve next to your ear. A rattle means the plunger inside still moves. Silence means it's stuck.</p><p>Rattling doesn't prove it's good, since a worn spring rattles too. With the old one already out, fitting the new one is the sensible choice.</p><p>Wet oil inside the valve or hose is worth writing in your log.</p>`},
+{h:'Fit the new valve',see:'pcv',s:{newp:1},b:`<p>Wipe the hole, put a new washer on the valve, and start it by hand. Keep turning with your fingers until the washer touches.</p><p>Then snug it with the ratchet, about ¼ turn more. Point the handle down so it clears the power steering pump, and use short strokes.</p><p class="warn">Honda's published figure for this valve on related engines is 33 lb-ft, but several owners report new valves, some bought from Honda dealers, snapping at or before that. The threaded part is thin and hollow. This lesson stops short on purpose: a slightly loose valve can be snugged again, but a snapped one leaves its threads in the engine.</p>`,do:'Tap the valve to fit it.',ok:'Finger-tight, then about ¼ turn.',taps:[{at:'pcv',n:'New PCV valve',to:[['pcv',0,0,1700],['wr',2,1800,1],['qt',1,2100,3200]]}]},
+{h:'Hose on, test again',see:'pcv',s:{wr:0,qt:0},b:`<p>Push the hose fully onto the valve and slide the clamp back to its old mark.</p><p>Before you start the engine, check that no tool, rag or flashlight is left near the belt. A forgotten socket can get thrown or jam a pulley.</p><p>Then start it. Listen for hissing, which means the hose isn't sealed, then repeat the click test.</p>`,do:'Tap the hose to refit it.',ok:'Hose on, clamp in place.',taps:[{at:'hose',n:'PCV hose',to:[['hose',0,0,900]]}]},
+{h:'See if it helped',see:'home',s:{},b:`<p>Set the oil to the upper mark, log the odometer, and log every top-up from here. Compare the miles per quart with what you had before.</p><p>If it still uses oil, the next step is reading the spark plugs, then a compression and leak-down test. Those help show whether the piston rings are the cause.</p><p><button data-tab="log" class="go">Open the oil log</button></p>`}
+];
+const airKit=['New engine air filter for the 2.4L','Small flat screwdriver, for a stiff clip','Phillips screwdriver, only if the lid has screws','Vacuum or damp rag','Flashlight'];
+const airSteps=[
+{h:'What the air filter does',see:'home',s:{},b:`<p>Every bit of air the engine burns comes through this filter first. It keeps grit out of the cylinders.</p><p>To find it, follow the big ribbed hose from the engine. It ends at a black plastic box on the driver side, behind the battery. The filter lies flat inside.</p><p>This is the easiest job on the car, and a good first one.</p>`},
+{h:'Get ready',see:'abx',s:{},kit:1,b:`<p>Engine off and cool, key out. You should need no tools.</p><p>The car's built-in Maintenance Minder tells you when. That's the wrench light and code number on the instrument panel, behind the steering wheel. Code 2 means both air filters are due, but change this one sooner if it looks dirty. Honda says every 15,000 miles if you drive in dusty conditions.</p>`},
+{h:'Open the clips',see:'abx',s:{},b:`<p>Three metal clips hold the lid. Pull the loose end of each one out and away from the box until it flops free.</p><p>If a clip is stiff, ease it with the flat screwdriver. Bent clips don't seal well. If your lid has screws in the corners instead, loosen those.</p>`,do:'Tap the three clips.',ok:'Clips open.',taps:[0,1,2].map(i=>({at:'ac'+i,n:'Lid clip '+(i+1),to:[['ac'+i,1,0,450]]}))},
+{h:'Lift the lid',see:'abx',s:{},b:`<p>Raise the side with the clips. The far side, by the strut tower, hooks into plastic tabs, so tilt the lid instead of pulling it straight up.</p><p>The hose and a sensor plug stay attached. Lift only as far as you need, and don't tug on the wires.</p>`,do:'Tap the lid.',ok:'Lid up.',taps:[{at:'lid',n:'Air box lid',to:[['lid',1,0,900]]}]},
+{h:'Take out the old filter',see:'abx',s:{},b:`<p>Before you move it, notice which side faces up. Then lift it out level, so the dirt on it doesn't fall into the box.</p><p>Hold it up to a light. If little light comes through, or it's torn or oily, replace it.</p><p class="warn">Don't blow it clean with compressed air. Honda warns against it, and it can tear the paper.</p>`,do:'Tap the filter.',ok:'Old filter out.',taps:[{at:'filtA',n:'Engine air filter',to:[['af',1,0,1100]]}]},
+{h:'Clean the box',see:'abx',s:{},b:`<p>Vacuum out leaves, bugs and grit, or wipe the box with a damp rag. Look into the hose opening in the lid too.</p><p class="warn">Take the rag out before you close it. The engine can suck in anything you leave behind.</p>`},
+{h:'Drop in the new filter',see:'abx',s:{newa:1},b:`<p>Set it in the same way up as the old one, and seat its edge in the plastic tabs on the strut tower side.</p><p>The rubber edge should lie flat all the way around. If it doesn't, the engine can pull dirty air past the filter.</p>`,do:'Tap the filter to fit it.',ok:'Seated flat.',taps:[{at:'filtA',n:'New engine air filter',to:[['af',0,0,1100]]}]},
+{h:'Close it up',see:'abx',s:{},seq:1,b:`<p>Hook the far side of the lid first, lower it, then snap all three clips. If the lid fights you, the filter isn't seated. Lift it and look again.</p><p>Start the engine. It should idle as it did before, with no new whistle or hiss.</p>`,do:'Tap the lid, then each clip.',ok:'Done.',taps:[{at:'lid',num:1,n:'Air box lid',to:[['lid',0,0,900]]},...[0,1,2].map(i=>({at:'ac'+i,num:i+2,n:'Lid clip '+(i+1),to:[['ac'+i,0,0,400]]}))]}
+];
+const cabKit=['New cabin air filter','Flashlight','Vacuum with a small nozzle'];
+const cabSteps=[
+{h:'What the cabin filter does',see:'dash',s:{dash:1},b:`<p>This one cleans the air you breathe. Everything from the heater and A/C goes through it. Honda calls it the dust and pollen filter.</p><p>A clogged one gives weak airflow, a musty smell and windows that are slow to clear. It sits behind the glove box, and you need no tools.</p>`},
+{h:'Get ready',see:'dash',s:{},kit:1,b:`<p>Car off, fan off. Sit in the passenger seat or kneel outside the open door.</p><p>Like the engine filter, it's due when code 2 shows on the instrument panel, behind the steering wheel. Honda says every 15,000 miles if you mostly drive in cities with a lot of soot in the air.</p>`},
+{h:'Open the glove box',see:'dash',s:{},b:`<p>Take everything out first, because the box is about to tip further than it normally does.</p>`,do:'Tap the glove box.',ok:'Open and empty.',taps:[{at:'glove',n:'Glove box',to:[['glove',1,0,900]]}]},
+{h:'Let it hang down',see:'dash',s:{},seq:1,b:`<p>On the right side, by the door, a small arm slows the glove box as it opens. Slide it off its peg.</p><p>Next, a plastic stop on each side keeps the box from dropping. Press the sides of the box inward so the stops clear, and lower it gently.</p><p>If it won't go, don't force it. A stop is still caught.</p>`,do:'Tap the arm, then the glove box.',ok:'Glove box hanging.',taps:[{at:'damp',num:1,n:'Glove box damper arm',to:[['damp',1,0,600]]},{at:'glove',num:2,n:'Glove box',to:[['hang',1,0,1100]]}]},
+{h:'Pull out the filter tray',see:'dash2',s:{},b:`<p>Look into the opening. The filter sits in a flat plastic tray. Press the tab at each end and slide the tray straight toward you.</p><p>Keep it level, since leaves and dust sit on top.</p>`,do:'Tap the tray.',ok:'Tray out.',taps:[{at:'trayC',n:'Cabin filter tray',to:[['ctray',1,0,1100]]}]},
+{h:'Swap the filter',see:'dash2',s:{},seq:1,b:`<p>Lift the old filter out and look for the airflow arrow on its edge. The arrow points <b>down</b>, toward the floor.</p><p>Vacuum any leaves out of the tray and the opening. Then set the new filter in with its arrow pointing down as well.</p>`,do:'Tap to lift the old one out, then to fit the new one.',ok:'New filter in, arrow down.',taps:[{at:'cfilt',num:1,n:'Old cabin filter',to:[['cfil',1,0,900]]},{at:'cfilt',num:2,n:'New cabin filter',to:[['newc',1,0,1],['cfil',0,100,1000]]}]},
+{h:'Put it back together',see:'dash',s:{},seq:1,b:`<p>Slide the tray in until both tabs click. Swing the glove box up, press the sides in to get past the stops, and slide the arm back on its peg.</p><p>Turn the fan to high. Air should come only from the vents. If you hear air rushing behind the glove box, the tray isn't fully in.</p>`,do:'Tap the tray, the glove box, the arm, then close it.',ok:'Done. Fan on high to check.',taps:[{at:'trayC',num:1,n:'Cabin filter tray',to:[['ctray',0,0,900]]},{at:'glove',num:2,n:'Glove box',to:[['hang',0,0,900]]},{at:'damp',num:3,n:'Glove box damper arm',to:[['damp',0,0,500]]},{at:'glove',num:4,n:'Glove box',to:[['glove',0,0,900]]}]}
+];
+const batKit=['New battery: group 35 for an automatic, 51R for a manual','10 mm wrench or socket','Multimeter, for testing first','Battery terminal brush','Baking soda, water and rags','Multipurpose or battery terminal grease','Gloves and safety glasses'];
+const batSteps=[
+{h:'What the battery does',see:'bat',s:{},b:`<p>The battery starts the car and runs things while the engine is off. Once the engine runs, the alternator takes over and recharges it.</p><p>Slow cranking, clicking, or dim lights before starting all point here first. They can also come from dirty terminals or a bad alternator, so test before you buy.</p>`},
+{h:'Test it first',see:'bat',s:{},b:`<p>Set a multimeter to DC volts. Red probe on +, black probe on −. Let the car sit a few hours first, ideally overnight.</p><ul><li><b>12.6 V or more, engine off:</b> fully charged.</li><li><b>About 12.4 V:</b> partly charged.</li><li><b>12.2 V or less:</b> half charged or worse. Recharge it, then test again.</li><li><b>13.5 to 14.7 V, engine running:</b> the alternator is charging.</li></ul><p>If it stays near 12.5 V with the engine running, the charging system is the problem, and a new battery won't fix it.</p><p>A battery can read 12.6 V and still be weak. Many parts stores will load-test one for free.</p>`},
+{h:'Get ready',see:'bat',s:{},kit:1,b:`<p class="warn">Batteries give off explosive hydrogen gas and hold sulfuric acid. No smoking, flames or sparks. Wear eye protection, and take off rings, watches and bracelets.</p><p>Key out, everything off. If the car has its original radio, find the anti-theft code before you unplug anything. You'll lose the clock and possibly your presets.</p>`},
+{h:'Disconnect the cables',see:'bat',s:{},b:`<p><b>Negative first, always.</b> The car's whole metal body is connected to negative. If your wrench slips off the positive post and touches metal while negative is still hooked up, you get a shower of sparks right next to the battery.</p><p>Loosen the 10 mm nut, then wiggle the clamp up. Don't pry against the post. Wrap each cable end in a rag and tuck it well away.</p>`,do:'Which cable comes off first? Tap it, then the other.',ok:'Both off, negative first.',taps:[{at:'neg',num:'−',n:'Negative cable',to:[['neg',1,0,800]]},{at:'pos',num:'+',after:0,early:'Not yet. Take the negative cable off first.',n:'Positive cable',to:[['pos',1,0,800]]}]},
+{h:'Remove the hold-down',see:'bat',s:{},seq:1,b:`<p>A bracket runs front to back over the battery, with one 10 mm nut at each end. Loosen both nuts until the long rods swing free, then lift the bracket away. The nuts are often rusty, so give them penetrating oil if they won't budge.</p><p>Keep the bracket and your wrench from touching both posts at once.</p>`,do:'Tap each nut, then the bracket.',ok:'Hold-down off.',taps:[{at:'hn0',num:1,n:'Rear hold-down nut, 10 mm',to:[['hn0',1,0,600]]},{at:'hn1',num:2,n:'Front hold-down nut, 10 mm',to:[['hn1',1,0,600]]},{at:'hold',num:3,n:'Hold-down bracket',to:[['hold',1,0,800]]}]},
+{h:'Lift the battery out',see:'bat',s:{},b:`<p>It weighs roughly 25 pounds and sits low, so get close and lift with your legs. Keep it upright, because tipping it can leak acid.</p><p>If acid gets on your skin or in your eyes, rinse with plenty of water right away. For eyes, get medical help.</p>`,do:'Tap the battery.',ok:'Battery out.',taps:[{at:'batt',n:'Battery',to:[['batt',1,0,1200]]}]},
+{h:'Clean up',see:'bat',s:{},b:`<p>Clear leaves and grit from the plastic box so the new battery sits flat.</p><p>White or yellowish powder on the cable ends is corrosion. Cover it with baking soda and water until it stops bubbling, rinse with plain water and dry it. Then brush the inside of each clamp until it's bright metal.</p><p>If a cable end is cracked, or green and crumbling, replace it.</p>`},
+{h:'Set in the new battery',see:'bat',s:{newb:1},seq:1,b:`<p>Before you lower it, check the posts. On this car + goes toward the passenger side and − toward the driver side. A battery put in backwards can destroy the car's electronics.</p><p>Fit the bracket and tighten the two nuts evenly, a little on each, until the battery can't move. Stop there, because too tight bends the bracket.</p>`,do:'Tap the battery, then the bracket and nuts.',ok:'In, + toward the passenger side, and snug.',taps:[{at:'batt',num:1,n:'New battery',to:[['batt',0,0,1200]]},{at:'hold',num:2,n:'Hold-down bracket',to:[['hold',0,0,800]]},{at:'hn0',num:3,n:'Rear hold-down nut, 10 mm',to:[['hn0',0,0,500]]},{at:'hn1',num:4,n:'Front hold-down nut, 10 mm',to:[['hn1',0,0,500]]}]},
+{h:'Reconnect the cables',see:'bat',s:{},b:`<p>Now the order flips. <b>Positive goes on first, negative last</b>, for the same reason: the body isn't connected until your wrench is done with the positive post.</p><p>Push each clamp all the way down, then snug the nut. You shouldn't be able to twist it by hand. A small spark as negative touches is normal.</p>`,do:'Which cable goes on first? Tap it, then the other.',ok:'Connected, positive first.',taps:[{at:'pos',num:'+',n:'Positive cable',to:[['pos',0,0,800]]},{at:'neg',num:'−',after:0,early:'Not yet. Put the positive cable on first.',n:'Negative cable',to:[['neg',0,0,800]]}]},
+{h:'Finish up',see:'bat',s:{},b:`<p>Wipe a thin coat of grease over both terminals to keep corrosion away, and close the red cover.</p><p>Start the car, enter the radio code if it asks, and set the clock. If you have a multimeter, check for 13.5 to 14.7 V with the engine running.</p><p>Return the old battery to the store. They recycle it, and most give back a deposit called the core charge.</p>`}
+];
+const lessons={air:{n:'Engine air filter',steps:airSteps,kit:airKit,plain:1},cabin:{n:'Cabin air filter',steps:cabSteps,kit:cabKit,plain:1},batt:{n:'Battery',steps:batSteps,kit:batKit,plain:1},oil:{n:'Oil change',steps:oilSteps,kit:oilKit},pcv:{n:'PCV valve',steps:pcvSteps,kit:pcvKit},plug:{n:'Spark plugs',steps:plugSteps,kit:plugKit}};
+let L=store.get('app.lesson','air');if(!lessons[L])L='air';let steps=lessons[L].steps;
+const conds={
+ ok:{n:'Normal',c:'#b59a78',l:'Light tan or gray, dry, with sharp electrode edges.',m:'The cylinder is burning cleanly.',d:'Replace it if it is due. Nothing to chase.'},
+ oil:{n:'Oil fouled',c:'#0d0c0a',l:'Black, wet and shiny. It may smell like engine oil.',m:'Oil is getting into that cylinder past the piston rings or valve seals, or through the PCV system.',d:'Fit a new plug, check the PCV valve, and track oil use per 1,000 miles. A compression and leak-down test tells you if rings are to blame.'},
+ ash:{n:'Ash deposits',c:'#e4dcc8',l:'Crusty white, tan or yellowish lumps on the tip and strap.',m:'Additives left behind by oil or fuel that has burned for a long time.',d:'Common on an engine that slowly burns oil. Replace the plug and track oil use.'},
+ carbon:{n:'Carbon fouled',c:'#2b2a29',l:'Dry, flat black soot that wipes off.',m:'Too much fuel, a weak spark, or lots of short trips that never warm the plug up.',d:'Check the air filter and scan for codes. Take a longer drive after the change.'},
+ hot:{n:'Overheated',c:'#ffffff',l:'Bright white, glossy or blistered ceramic, with eroded electrodes.',m:'The tip ran too hot: a loose plug, wrong plug, lean mixture or cooling trouble.',d:'Find the cause before driving hard. This one can damage a piston.'},
+ worn:{n:'Worn out',c:'#a08d75',l:'Normal color, but rounded electrodes and a wide gap.',m:'High miles. The coil has to work harder to jump the gap.',d:'Replace all four together.'}};
+
+/* ---------- 3D ---------- */
+const T=window.THREE, hx=[-14.1,-4.7,4.7,14.1];
+let P={oil:1};for(const k of'cut run cover tool dip cap car under chock jack lift stand tray drain flow filt newf wr oilnew fun pour pcvv pinch hose pcv newp qt ac0 ac1 ac2 lid af newa dash glove damp hang ctray cfil newc neg pos hn0 hn1 hold batt newb'.split(' '))P[k]=0; for(let i=0;i<4;i++)for(const k of['cb','cn','bt','co','pl','fr'])P[k+i]=0;
+let tw=[],dirty=true,cond='ok',tab='lesson',cur=0,done=new Set(),active=0,pose=()=>{},anchor=()=>null,cam,api=null;
+const to=(k,v,delay=0,ms=650)=>{tw=tw.filter(t=>t.k!==k||t.t0<performance.now()+delay&&t.seq);tw.push({k,v,t0:performance.now()+(calm?0:delay),ms:calm?1:ms,from:null,seq:true})};
+
+if(T){
+const cv=$('gl'),R=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});
+R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.outputEncoding=T.sRGBEncoding;R.toneMapping=T.ACESFilmicToneMapping;R.toneMappingExposure=1.05;R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;R.localClippingEnabled=true;
+const S=new T.Scene();cam=new T.PerspectiveCamera(34,1,1,4000);
+{ // soft studio reflections
+ const e=new T.Scene(),bx=(c,x,y,z,w,h,d)=>{const m=new T.Mesh(new T.BoxGeometry(w,h,d),new T.MeshBasicMaterial({color:c}));m.position.set(x,y,z);e.add(m)};
+ e.background=new T.Color(0x6b675c);bx(0xffffff,0,9,0,8,.2,4);bx(0xffffff,-9,3,4,.2,5,5);bx(0xd8d0b8,9,2,-2,.2,6,7);bx(0x2a2820,0,-8,0,20,.2,20);bx(0xffffff,0,4,10,6,2,.2);
+ S.environment=new T.PMREMGenerator(R).fromScene(e,.03).texture;
+}
+const sun=new T.DirectionalLight(0xfff4e0,1.5);sun.position.set(-34,72,46);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-80,right:80,top:70,bottom:-70,near:10,far:180});sun.shadow.bias=-.0006;sun.shadow.normalBias=.12;S.add(sun);
+S.add(new T.HemisphereLight(0xffffff,0x9a8440,.35));
+const plane=new T.Plane(new T.Vector3(0,0,-1),40);
+const lin=h=>new T.Color(h).convertSRGBToLinear();
+const M=(color,rough=.5,metal=0,o={})=>new T.MeshStandardMaterial({color:lin(color),roughness:rough,metalness:metal,...o});
+const cutM=(c,r,m)=>M(c,r,m,{clippingPlanes:[plane],side:T.DoubleSide,clipShadows:true});
+const m={alu:cutM(0xaeb2b3,.45,.65),vc:cutM(0xb9bcbc,.36,.55),cst:cutM(0xd2d5d6,.28,.9),dent:cutM(0x7d8080,.6,.4),mani:cutM(0x4a4946,.62,.05),plas:cutM(0x33332f,.72,.03),rub:cutM(0x2a2a28,.82,0),belt:cutM(0x4b3a2f,.85,0),org:cutM(0xdb3f08,.5,0),teal:cutM(0x2fa58c,.6),cop:cutM(0x9a4f26,.5,.5),cream:cutM(0xe3dcc2,.6,0),red:cutM(0xd0312b,.55,0),body:cutM(0xa3a5a4,.5,.4),iron:cutM(0x85898a,.6,.5),blk:cutM(0x1c1d1f,.55,.05),pan:cutM(0x26282b,.5,.3),face:M(0xc8321f,.7,0,{side:T.DoubleSide}),face2:M(0xa8281a,.75,0,{side:T.DoubleSide}),
+ cover:M(0x17181a,.42,.05),steel:M(0xd2d5d6,.25,.95),zinc:M(0xc9b77a,.35,.85),coil:M(0x2b2e33,.45,.05),boot:M(0x101112,.8),conn:M(0x5d646b,.55),wire:M(0x0d0d0e,.7),white:M(0xf7f5ef,.22),tan:M(0xb59a78,.8),pist:M(0xc3c7c8,.35,.75),rod:M(0x74797b,.45,.7),chrome:M(0xe3e6e7,.16,1),grip:M(0x0b4fd6,.5),yel:M(0xffd21a,.5)};
+const E=new T.Group(),Tip=new T.Group(),Car=new T.Group();S.add(E,Tip,Car);m.oil=cutM(0x5a3206,.12,.1);m.old=M(0x3a2206,.1,.05);m.amb=cutM(0xc98412,.1,.05);m.blue=cutM(0x23479b,.4,.2);m.zc=cutM(0xc9b77a,.35,.85);m.glass=M(0x20262b,.12,.4);m.paint=M(0xb4b7b7,.32,.5);m.tire=M(0x1b1b1c,.85);m.jred=M(0xc22a20,.45,.2);
+const mesh=(g,mt,p,n)=>{const o=new T.Mesh(g,mt);o.castShadow=o.receiveShadow=true;if(n)o.userData.n=n;p.add(o);return o};
+const cyl=(r,h,mt,p,x,y,z,n,r2=r,s=28)=>{const o=mesh(new T.CylinderGeometry(r2,r,h,s),mt,p,n);o.position.set(x,y,z);return o};
+const box=(w,h,d,mt,p,x,y,z,n)=>{const o=mesh(new T.BoxGeometry(w,h,d),mt,p,n);o.position.set(x,y,z);return o};
+const rr=(w,d,r)=>{const s=new T.Shape(),a=w/2,b=d/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.quadraticCurveTo(a,-b,a,-b+r);s.lineTo(a,b-r);s.quadraticCurveTo(a,b,a-r,b);s.lineTo(-a+r,b);s.quadraticCurveTo(-a,b,-a,b-r);s.lineTo(-a,-b+r);s.quadraticCurveTo(-a,-b,-a+r,-b);return s};
+const plate=(w,d,y0,y1,r,hole,mt,p,n,bev=.35,x=0,z=0)=>{const s=rr(w-2*bev,d-2*bev,r);if(hole)for(const c of hx){const h=new T.Path();h.absarc(c,0,hole+bev,0,Math.PI*2,true);s.holes.push(h)}
+ const g=new T.ExtrudeGeometry(s,{depth:y1-y0-2*bev,bevelThickness:bev,bevelSize:bev,bevelSegments:3,curveSegments:22});g.rotateX(-Math.PI/2);const o=mesh(g,mt,p,n);o.position.set(x,y0+bev,z);return o};
+const tube=(pts,r,mt,p,n)=>mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts.map(a=>new T.Vector3(...a))),30,r,12),mt,p,n);
+
+// engine body
+plate(45,21,-20,0,1.5,4.35,m.iron,E,'Engine block');
+plate(44,22,-33,-20.1,2,0,m.pan,E,'Crankcase and oil pan');
+plate(45,22,0,2.65,1,.62,m.alu,E,'Cylinder head',.05);
+plate(45,22,2.65,12,1,1.7,m.alu,E,'Cylinder head',.12);
+plate(46.5,25,12,13.2,1.2,1.75,m.vc,E,'Valve cover',.2);
+plate(45,11.4,13.2,18,.8,1.7,m.vc,E,'Valve cover',.12);
+const prof=(pts,w,mt,n)=>{const q=new T.Shape();q.moveTo(...pts[0]);for(let i=1;i<pts.length;i++)pts[i].length>2?q.quadraticCurveTo(...pts[i]):q.lineTo(...pts[i]);const g=new T.ExtrudeGeometry(q,{depth:w-1,bevelThickness:.5,bevelSize:.5,bevelSegments:4,curveSegments:14});g.rotateY(Math.PI/2);const o=mesh(g,mt,E,n);o.position.x=-w/2+.5;return o};
+// extrude maps shape x to -z: front of the engine is negative shape x
+prof([[-5.2,13.4],[-5.2,17.5],[-9.6,17.1],[-12.4,16.6,-12.8,13.4]],46,m.vc,'Valve cover');
+prof([[5.2,13.4],[5.2,17.5],[8.6,17.2],[12.2,16.6,12.2,13.4]],46,m.vc,'Valve cover');
+for(const x of[-17,1.4,19.2]){cyl(1.9,.5,m.dent,E,x,17.65,9,'Valve cover bolt');cyl(1.55,.7,m.cst,E,x,17.95,9,'Valve cover bolt');cyl(.75,1.1,m.cst,E,x,18.7,9,'Valve cover bolt',.75,6)}
+// oil cap and orange dipstick
+const capG=new T.Group();{const g=capG;E.add(g);g.position.set(6,17.5,9.2);g.rotation.x=.12;cyl(3,1.5,m.blk,g,0,.9,0,'Oil filler cap',2.85,36);box(1.25,1.4,5.2,m.blk,g,0,2.1,0,'Oil filler cap');const t=new T.Mesh(new T.TorusGeometry(2.3,.1,8,40),m.teal);t.rotation.x=Math.PI/2;t.position.y=1.68;t.userData.n='Oil filler cap';g.add(t)}
+box(3.6,.8,4.2,m.dent,E,-6.3,17.4,8.9,'Dipstick opening');cyl(2.4,.3,m.dent,E,6,17.5,9.2,'Oil filler hole');
+const dipG=new T.Group();E.add(dipG);box(3,1.9,3.2,m.org,dipG,0,0,0,'Oil dipstick');box(3.5,.55,1.5,m.org,dipG,0,1.1,-.7,'Oil dipstick');box(.7,20,.22,m.cst,dipG,0,-10.5,0,'Dipstick blade');const wet=box(.78,4,.3,m.oil,dipG,0,-18.4,0,'Oil on the dipstick');for(const y of[-15.4,-19.2])cyl(.26,.5,m.blk,dipG,0,y,0,y>-17?'Upper mark':'Lower mark').rotation.x=Math.PI/2;
+plate(4,25,-31,12,1.2,0,m.alu,E,'Timing chain cover',.4,-24.4);
+// injector wiring channel, fuel rail, manifold flange
+box(33,2.3,2.6,m.plas,E,4.5,12.6,15,'Injector wiring channel');for(const x of hx)box(2.4,1.2,1.8,m.plas,E,x+3,14.2,14.6,'Injector wiring');
+box(31,1.8,2,m.alu,E,1,10.3,16.4,'Fuel rail');for(const x of hx)cyl(.8,3,m.blk,E,x,8.6,16,'Fuel injector');
+{const c=cyl(.95,3.4,m.blk,E,-17.8,14.6,14.6,'Camshaft position sensor');cyl(1.3,1.5,m.blk,E,-17.8,16.6,14.6,'Camshaft position sensor')}
+cyl(1.7,1.4,m.alu,E,0,14.4,14.2,'Valve cover');
+box(38,2.4,5,m.mani,E,0,6.4,18.4,'Intake manifold');box(36,.8,1.2,m.plas,E,0,8,20.4,'Intake manifold');
+for(const x of hx)tube([[x*.95,6,17.5],[x*.94,6.6,21.5],[x*.9+.6,2.4,26.8],[x*.8+2.4,-7,28.6],[x*.68+4.5,-16,25]],3.75,m.mani,E,'Intake runner, cylinder '+(hx.indexOf(x)+1));
+{const q=cyl(5.4,30,m.mani,E,5,-17,22,'Intake manifold');q.rotation.z=Math.PI/2}
+// power steering pump, alternator, belt
+const ax=(r1,h,mt,x,y,z,n,s)=>{const o=cyl(r1,h,mt,E,x,y,z,n,r1,s);o.rotation.z=Math.PI/2;return o};
+ax(4.1,7,m.alu,-24.6,3.5,18,'Power steering pump');box(6,6,4.6,m.alu,E,-22,3,18,'Power steering pump');cyl(1.7,4,m.alu,E,-22,8,16.5,'Power steering pump');
+ax(5.1,2.4,m.blk,-30.2,3.5,18,'Power steering pulley',36);ax(6.2,8.6,m.alu,-23,-13,21,'Alternator',36);ax(3,2.6,m.blk,-30.2,-13,21,'Alternator pulley');for(let i=0;i<9;i++){const a=.2+i*.32;const f=box(5.2,.5,.9,i%3?m.blk:m.cop,E,-23,-13+Math.sin(a)*6.1,21+Math.cos(a)*6.1,'Alternator');f.rotation.x=-a}
+ax(7,2.6,m.blk,-30.2,-23,0,'Crank pulley',36);ax(5,2.4,m.blk,-30.2,-25,17,'A/C compressor pulley',36);ax(5,8,m.alu,-24,-25,17,'A/C compressor');
+{const q=[];for(const[z,y,rr0]of[[18,3.5,5.25],[21,-13,3.2],[0,-23,7.2],[17,-25,5.2]])for(let i=0;i<48;i++)q.push([z+Math.cos(i*Math.PI/24)*rr0,y+Math.sin(i*Math.PI/24)*rr0]);q.sort((u,v)=>u[0]-v[0]||u[1]-v[1]);const cr=(o,u,v)=>(u[0]-o[0])*(v[1]-o[1])-(u[1]-o[1])*(v[0]-o[0]),hl=l=>{const h=[];for(const k of l){while(h.length>1&&cr(h[h.length-2],h[h.length-1],k)<=0)h.pop();h.push(k)}h.pop();return h},H=[...hl(q),...hl([...q].reverse())],v=[],ix=[];H.forEach(([z,y],i)=>{v.push(-31.5,y,z,-28.9,y,z);const n=(i+1)%H.length;ix.push(i*2,n*2,i*2+1,i*2+1,n*2,n*2+1)});const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(v,3));g.setIndex(ix);g.computeVertexNormals();mesh(g,m.belt,E,'Drive belt')}
+tube([[-25,3,21],[-28,1.5,25.5],[-33,-3,27.5],[-38,-4,25],[-41,2,18]],1.35,m.rub,E,'Power steering hose');
+const bay=new T.Group();E.add(bay);
+// throttle body, intake hose, breather, transmission
+{const q=cyl(14,14,m.alu,E,30,-19,0,'Transmission',10);q.rotation.z=-Math.PI/2}
+{const g=new T.Group();E.add(g);g.position.set(24.5,-1.5,20.5);g.rotation.set(0,.25,-1.05);cyl(4.6,6,m.alu,g,0,0,0,'Throttle body',4.6,32);box(6,4,8,m.alu,g,-2,-1,0,'Throttle body');cyl(5.3,1,m.cst,g,0,4,0,'Hose clamp',5.3,32)}
+const hoseR=[[27.5,.5,20],[33,4.6,17.8],[38,9,12],[43,11.2,4.5],[50,11.4,1]].map(q=>new T.Vector3(...q)),hoseC3=new T.CatmullRomCurve3(hoseR.map(q=>q.clone())),hoseM2=mesh(new T.TubeGeometry(hoseC3,50,4.7,24),m.rub,bay,'Air intake hose'),ribs=[];
+for(let i=0;i<13;i++){const t=new T.Mesh(new T.TorusGeometry(i<8?4.95:4.75,i<8?.42:.2,10,36),m.rub);t.castShadow=true;t.userData.n='Air intake hose';bay.add(t);ribs.push([t,i<8?.36+i*.045:.05+(i-8)*.055])}
+const hoseK=new T.Mesh(new T.CylinderGeometry(5,5,1.2,32,1,true),m.cst);hoseK.userData.n='Hose clamp';bay.add(hoseK);
+// bend the hose so its end stays fixed to the lid at any angle
+let hoseAt=-1;const bend=a=>{if(a===hoseAt)return;hoseAt=a;const pv=new T.Vector3(68.6,6.2,1),ax=new T.Vector3(0,0,1),mv=q=>q.clone().sub(pv).applyAxisAngle(ax,-a).add(pv);
+ hoseC3.points[4].copy(mv(hoseR[4]));hoseC3.points[3].copy(mv(hoseR[3]));hoseC3.points[2].copy(hoseR[2]).lerp(mv(hoseR[2]),.5);hoseC3.points[1].copy(hoseR[1]).lerp(mv(hoseR[1]),.1);hoseC3.updateArcLengths();
+ hoseM2.geometry.dispose();hoseM2.geometry=new T.TubeGeometry(hoseC3,50,4.7,24);for(const[t,u]of ribs){const q=hoseC3.getPointAt(u);t.position.copy(q);t.lookAt(q.clone().add(hoseC3.getTangentAt(u)))}
+ hoseK.position.copy(hoseC3.getPointAt(.93));hoseK.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),hoseC3.getTangentAt(.93))};bend(0);
+tube([[22,15.2,8.6],[26,15.6,8.6],[29,15.4,9]],1.1,m.rub,E,'Breather hose');tube([[29,15.4,9],[31.5,14.6,10.5],[31.5,10.5,13.5],[34,8.6,15]],.75,m.cst,E,'Breather pipe');
+tube([[23,9,17],[22.5,2,25],[14,-2,31.5],[4,-4,33],[2,-9,32]],1.15,m.rub,E,'Hose');
+plate(36,5,1,11,1.5,0,m.alu,E,'Exhaust side heat shield',.4,0,-13.5);
+
+// what surrounds the engine; hidden in the cutaway
+box(128,46,2,m.body,bay,8,-9,-37,'Firewall');box(128,2,9,m.plas,bay,8,17,-33,'Cowl seal');{const q=box(128,1,14,m.plas,bay,8,20,-43,'Cowl');q.rotation.x=.25;for(let i=0;i<9;i++){const v=box(1.1,.4,8,m.blk,bay,36+i*2,20.8,-43,'Cabin air intake');v.rotation.x=.25}}
+for(const x of[-52,66]){cyl(13,34,m.body,bay,x,-7,-20,'Strut tower',11.5,36);cyl(4.2,.7,m.blk,bay,x,10.3,-20,'Strut mount',4.2,30);cyl(1,1.8,m.zinc,bay,x,11.2,-20,'Strut nut',1,6);for(let i=0;i<3;i++){const a=i*2.09+.5;cyl(.9,1.2,m.zinc,bay,x+Math.cos(a)*7.8,10.8,-20+Math.sin(a)*7.8,'Strut mount nut',.9,6)}box(5,10,84,m.body,bay,x+(x<0?-15:15),4,-3,'Fender rail')}
+box(19,8,13,m.blk,bay,47,8,-15,'Fuse and relay box').rotation.y=-.3;box(17,1.5,11,m.plas,bay,47,12.6,-15,'Fuse and relay box').rotation.y=-.3;
+box(8,7,8,m.plas,bay,41.5,14.5,-3,'Intake resonator').rotation.y=-.3;
+const bx=new T.Group();bay.add(bx);plate(17,20,-2,5.6,1.6,0,m.plas,bx,'Air filter box',.5,59.5,1);plate(18.4,21.4,5,6.2,1.8,0,m.plas,bx,'Air filter box',.25,59.5,1);cyl(7.2,.2,m.blk,bx,59.5,6.25,1,'Inside the air box');box(14.6,.1,17.6,m.blk,bx,59.5,6.28,1,'Inside the air box');for(const z of[-4,6])box(1.2,1.6,3,m.plas,bx,68.6,7,z,'Plastic tab');
+const lidG=new T.Group();bay.add(lidG);lidG.position.set(68.6,6.2,1);plate(18.4,21.4,.1,1.4,1.8,0,m.plas,lidG,'Air box lid',.25,-9.1,0);plate(16.4,19.4,1.2,8.2,2,0,m.plas,lidG,'Air box lid',.9,-9.1,0);for(let i=0;i<4;i++)box(11,.4,.7,m.plas,lidG,-8.6,8.3,-6+i*4,'Air box lid');{const q=cyl(4.9,4,m.plas,lidG,-18.4,5.2,0,'Air box lid',4.9,30);q.rotation.z=Math.PI/2}box(3,1.6,2.4,m.conn,lidG,-14,9,-2,'Air flow sensor');
+const clipP=[[57,11.9,0],[66,11.9,0],[50.1,3,-Math.PI/2]],clips=clipP.map(([x,z,a])=>{const g=new T.Group();bay.add(g);g.position.set(x,3.6,z);g.rotation.y=a;const h=new T.Group();g.add(h);box(2.6,4.6,.35,m.cst,h,0,2.3,.35,'Lid clip');box(2.6,.35,1.3,m.cst,h,0,4.5,-.2,'Lid clip');cyl(.35,3,m.cst,h,0,0,.2,'Lid clip').rotation.z=Math.PI/2;return h});
+const afG=new T.Group();bay.add(afG);const afM=cutM(0x8a7b62,.95),afR=cutM(0x23262a,.8);box(15.4,1.2,18.4,afR,afG,0,0,0,'Engine air filter');for(let i=0;i<26;i++){const q=box(13.6,1.5,.42,afM,afG,0,.9,-8.1+i*.65,'Engine air filter');q.rotation.x=i%2?.5:-.5}
+
+cyl(4.4,6,m.cream,bay,56,13,-29,'Brake fluid reservoir',4.8,32);cyl(4.7,2.2,m.blk,bay,56,17,-29,'Brake fluid cap',4.4,32);cyl(1.4,.2,m.yel,bay,56,18.2,-29,'Brake fluid cap');
+box(27,1.2,21.5,m.plas,bay,56,-21.4,26,'Battery box');for(const x of[-13,13])box(1.1,18,21.5,m.plas,bay,56+x,-12,26,'Battery box');for(const z of[-10.2,10.2])box(27,18,1.1,m.plas,bay,56,-12,26+z,'Battery box');
+const batG=new T.Group();bay.add(batG);const lblM=cutM(0x4b6b52,.6);plate(22.6,17.1,-20.6,-1,.8,0,m.blk,batG,'Battery',.35);plate(23,17.5,-1,1,.8,0,m.plas,batG,'Battery',.3);box(15,10,.1,lblM,batG,0,-9.5,8.62,'Battery label');box(9,.1,6,lblM,batG,0,1.05,3,'Battery label');
+for(const x of[-8.6,8.6]){cyl(.95,2,m.cst,batG,x,2,-5.8,x<0?'Positive post':'Negative post',.85);const c=x<0?m.red:m.cream;box(2.2,.08,.6,c,batG,x,1.06,1.2,x<0?'Plus sign':'Minus sign');if(x<0)box(.6,.08,2.2,c,batG,x,1.06,1.2,'Plus sign')}
+const mkT=(sx,mt,cap,n)=>{const g=new T.Group();bay.add(g);cyl(1.6,1.5,m.cst,g,0,0,0,n);box(3.2,1.3,1.5,m.cst,g,sx<0?-2:0,0,sx<0?0:-1.8,n);cyl(.6,1.8,m.zc,g,sx<0?-2.6:0,.2,sx<0?0:-2.7,'Terminal nut, 10 mm',.6,6);if(cap)box(5.4,2.6,4.6,m.red,g,sx*1,1.5,-.2,'Positive terminal cover');tube(sx<0?[[-3,0,0],[-6,.6,-.8],[-9,-3,-1.5],[-10,-14,-1]]:[[2.4,0,.4],[4.4,.5,3],[4.6,.2,9],[4.4,-1,14.5],[2.5,-6,18.5],[1.5,-14,19.5]],1.1,mt,g,n);return g};
+const posG=mkT(-1,m.plas,1,'Positive cable'),negG=mkT(1,m.blk,0,'Negative cable');
+const holdG=new T.Group();bay.add(holdG);{const q=new T.Shape();q.moveTo(-3.2,12.6);q.lineTo(3.2,12.6);q.lineTo(3,9);q.quadraticCurveTo(2.3,5,2.3,1);q.quadraticCurveTo(2.4,-5,6,-9);q.lineTo(6,-11);q.lineTo(2.2,-11.4);q.quadraticCurveTo(1.8,-13.6,0,-13.6);q.quadraticCurveTo(-1.8,-13.6,-2.2,-11.4);q.lineTo(-6,-11);q.lineTo(-6,-9);q.quadraticCurveTo(-2.4,-5,-2.3,1);q.quadraticCurveTo(-2.3,5,-3,9);q.lineTo(-3.2,12.6);const g=new T.ExtrudeGeometry(q,{depth:.5,bevelThickness:.18,bevelSize:.18,bevelSegments:2,curveSegments:12});g.rotateX(-Math.PI/2);mesh(g,m.plas,holdG,'Hold-down bracket');box(12,2.2,.5,m.plas,holdG,0,-.7,10.6,'Hold-down bracket')}for(const z of[-12,12])cyl(.35,17,m.zc,holdG,0,-7.4,z,'Hold-down rod');
+const hnG=[-12,12].map(z=>{const g=new T.Group();bay.add(g);cyl(.9,.9,m.zc,g,0,0,0,'Hold-down nut, 10 mm',.9,6);return g});
+box(9,9,11,m.alu,bay,-47,3,9,'ABS unit');for(let i=0;i<4;i++)tube([[-49+i*1.6,7.5,6+i],[-49+i*1.6,10,5],[-54,11,-4-i*1.5]],.3,m.steel,bay,'Brake line');
+tube([[-14,19.5,-22],[-22,21.5,-15],[-32,18,-10],[-36,10,1],[-35,4,9]],1.75,m.rub,bay,'A/C hose');tube([[-38,12,2],[-45,4,16],[-46,-9,30],[-41,-18,38]],2.1,m.rub,bay,'A/C hose');
+tube([[-6,18,-35],[-6,19,-24],[-12,18,-20]],1,m.alu,bay,'A/C line');
+tube([[21,16,-3],[24.5,20,-6],[18,20,-13],[10,22,-19],[15,25,-26],[29,24.5,-26],[33,20,-31]],1.45,m.rub,bay,'Heater hose');box(2.4,3.6,2,m.cream,bay,16,25.5,-25.5,'Hose clip');
+tube([[23,12,-5],[29,14,-7],[33,9,-4],[33,-2,2]],1.35,m.plas,bay,'Wiring harness');box(5,18,6,m.plas,bay,29,8,-11,'Wiring bracket');
+tube([[42,-20,32],[39,-8,28],[37,-4,20],[36,-14,10]],3,m.rub,bay,'Radiator hose');
+plate(46,13,-15,-5,4,0,m.plas,bay,'Air intake duct',1.6,17,43);
+
+// painted cut faces
+const faces=new T.Group();E.add(faces);
+{const xs=[-22.4,...hx,22.4],half=(prof,mt,y)=>{for(let i=0;i<5;i++){const s=new T.Shape(),L=i?xs[i]:null,Rr=i<4?xs[i+1]:null,pts=[];
+  for(const[yy,w]of prof)pts.push([L===null?-22.4:L+w,yy]);for(const[yy,w]of[...prof].reverse())pts.push([Rr===null?22.4:Rr-w,yy]);
+  s.moveTo(...pts[0]);pts.slice(1).forEach(q=>s.lineTo(...q));const o=new T.Mesh(new T.ShapeGeometry(s),mt);o.position.z=.02;o.receiveShadow=true;o.userData.n=y;faces.add(o)}};
+ half([[17.9,1.75],[2.65,1.75],[2.65,.64],[1.1,.64],[0,3.9]],m.face,'Cylinder head, cut open');
+ half([[-.15,4.38],[-19.9,4.38]],m.face2,'Engine block, cut open');}
+
+// moving parts
+const pist=[],rods=[],pins=[],sparks=[],crank=new T.Group();E.add(crank);crank.position.y=-23;
+const inside=new T.Group();E.add(inside);
+hx.forEach((x,i)=>{const g=new T.Group();inside.add(g);cyl(4.25,4.6,m.pist,g,0,-.3,0,'Piston '+(i+1),4.25,40);for(const y of[1.2,.5,-.2])cyl(4.29,.18,m.boot,g,0,y,0,'Piston rings',4.29,40);g.position.x=x;pist.push(g);
+ const r=box(1.7,15,1.3,m.rod,inside,x,0,0,'Connecting rod');rods.push(r);const pn=cyl(1.7,2.4,m.steel,inside,x,0,0,'Crankshaft');pn.rotation.z=Math.PI/2;pins.push(pn);
+ const sp=new T.Mesh(new T.SphereGeometry(1,20,14),new T.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:0,depthWrite:false}));sp.position.set(x,-.6,0);inside.add(sp);sparks.push(sp)});
+{const j=cyl(1.9,44,m.rod,inside,0,-23,0,'Crankshaft');j.rotation.z=Math.PI/2}
+
+// spark plug, origin at the washer
+const makePlug=(detail,mats)=>{const g=new T.Group(),q=detail?48:22,n='Spark plug';
+ const sh=mats?.shell||M(0xcfd3d4,.28,.9);
+ const pf=[[.42,-2.55],[.6,-2.55]];for(let y=-2.5;y<-.25;y+=.125){pf.push([.6,y],[.545,y+.06])}pf.push([.6,-.25],[.6,0]);
+ mesh(new T.LatheGeometry(pf.map(a=>new T.Vector2(...a)),q),sh,g,n);
+ cyl(.86,.2,m.zinc,g,0,.1,0,'Crush washer',.86,q);cyl(.8,.35,sh,g,0,.37,0,n,.8,q);cyl(.92,1.05,sh,g,0,1.05,0,'Plug hex, 5/8 in',.92,6);cyl(.72,.35,sh,g,0,1.75,0,n,.62,q);
+ cyl(.5,3.6,m.white,g,0,3.7,0,'Ceramic insulator',.42,q);for(let i=0;i<4;i++)cyl(.53,.16,m.white,g,0,4+i*.42,0,'Ceramic insulator',.5,q);
+ cyl(.26,.8,m.steel,g,0,5.85,0,'Plug terminal',.2,q);
+ const nose=mats?.nose||m.tan.clone();cyl(.17,1,nose,g,0,-2.35,0,'Insulator tip',.38,q);
+ const el=mats?.el||M(0xb9bcbd,.3,.9);const ce=cyl(.05,.22,el,g,0,-2.94,0,'Center electrode',.07,q);
+ const st=new T.Group();g.add(st);box(.24,.72,.13,el,st,0,-2.82,-.5,'Ground strap');box(.24,.12,.66,el,st,0,-3.2,-.24,'Ground strap');
+ return{g,sh,nose,el,ce,st}};
+const plugs=hx.map((x,i)=>{const p=makePlug(false);E.add(p.g);p.g.traverse(o=>{if(o.userData.n==='Spark plug')o.userData.n='Spark plug '+(i+1)});return p});
+
+// coils
+const coils=hx.map((x,i)=>{const g=new T.Group(),n='Ignition coil '+(i+1);E.add(g);
+ cyl(.98,9.5,m.boot,g,0,-8.8,0,'Coil boot',.98);cyl(1.25,4.4,m.coil,g,0,-2.2,0,n,1.45);plate(3.4,5,0,2.7,.7,0,m.coil,g,n,.25,0,.4);plate(2,3,.1,.8,.8,0,m.coil,g,n,.1,0,-3.1);box(1.7,1.4,1.4,m.coil,g,0,1.3,3.2,n);
+ const b=new T.Group();E.add(b);cyl(.62,.55,m.zinc,b,0,.3,0,'Coil bolt, 10 mm',.62,6);cyl(.95,.14,m.zinc,b,0,0,0,'Coil bolt, 10 mm');cyl(.3,2.4,m.zinc,b,0,-1.2,0,'Coil bolt, 10 mm');
+ const c=new T.Group();E.add(c);box(2,1.7,2,m.conn,c,0,0,0,'Coil connector');box(.9,.3,1.3,m.yel,c,0,1,-.1,'Release tab');tube([[.8,.1,.2],[2,.2,.3],[3.2,-.3,.2],[4.6,-.7,0]],.32,m.wire,c,'Coil wiring');
+ return{g,b,c}});
+const loom=tube([[-10,18.5,5],[4,18.6,5.1],[20,18.6,5],[24,17,3],[27,13,-3]],.5,m.rub,E,'Coil wiring');
+// top cover
+const cover=new T.Group();E.add(cover);plate(43,14.4,18.7,22.4,1.2,0,m.cover,cover,'Top cover',.6,0,-1);
+for(let i=0;i<6;i++)box(39,.5,.5,m.cover,cover,0,22.5,-6.5+i*2,'Top cover');
+const cbp=[[-17.2,6.9],[15.8,6.9],[-15.4,-7.2],[17.4,-7.2]];for(const[x,z]of cbp)cyl(2.1,2.4,m.cover,cover,x,20.2,z,'Top cover',1.8,30);
+const cbs=cbp.map(([x,z])=>{const b=new T.Group();E.add(b);cyl(.8,.8,m.zinc,b,0,.5,0,'Cover bolt, 10 mm',.8,6);cyl(1.25,.25,m.zinc,b,0,.12,0,'Cover bolt, 10 mm');cyl(.35,3,m.zinc,b,0,-1.5,0,'Cover bolt, 10 mm');return b});
+// socket, extension, ratchet
+const tool=new T.Group();E.add(tool);cyl(1.25,5.2,m.chrome,tool,0,3.1,0,'5/8 in plug socket');cyl(.55,15,m.chrome,tool,0,13,0,'6 in extension');const rat=new T.Group();tool.add(rat);rat.position.y=21;cyl(1.9,1.7,m.chrome,rat,0,0,0,'Wrench');{const h=cyl(.65,11,m.chrome,rat,6.5,.1,0,'Wrench');h.rotation.z=Math.PI/2;const k=cyl(1,8,m.grip,rat,15,.1,0,'Wrench handle');k.rotation.z=Math.PI/2}
+// ground shadow
+{const g=new T.Mesh(new T.PlaneGeometry(500,500),new T.ShadowMaterial({opacity:.24}));g.rotation.x=-Math.PI/2;g.position.y=-33.2;g.receiveShadow=true;E.add(g)}
+
+// big plug tip for the reading tab
+const tipM={nose:M(0xb59a78,.8),el:M(0xb9bcbd,.4,.8),shell:M(0xcfd3d4,.3,.9)},big=makePlug(true,tipM);big.g.scale.setScalar(9);big.g.rotation.x=Math.PI;big.g.position.y=-18;Tip.add(big.g);
+const crud=new T.Group();big.g.add(crud);const crudM=M(0xffffff,.9);
+{let s=7;const rnd=()=>(s=s*16807%2147483647)/2147483647;for(let i=0;i<90;i++){const o=mesh(new T.IcosahedronGeometry(.03+rnd()*.06,1),crudM,crud,'Deposits'),a=rnd()*6.28,k=rnd();
+ if(k<.45){const y=rnd(),r=.36-.19*y;o.position.set(Math.cos(a)*r,-1.95-y*.85,Math.sin(a)*r)}else if(k<.75){o.position.set(Math.cos(a)*.51,-2.57,Math.sin(a)*.51)}else o.position.set((rnd()-.5)*.24,-3.12+rnd()*.03,-.5+rnd()*.5);o.scale.set(1,.6+rnd()*.7,1)}}
+const setTip=()=>{const c={ok:[0xb59a78,.8,0xa9a498,.5,.6,0xb9b6ad],oil:[0x0b0a08,.12,0x12100d,.14,.3,0x16130f],ash:[0xcfc3a8,.95,0xb3a88f,.9,.2,0x9d968a],carbon:[0x1d1c1b,1,0x232221,1,0,0x2a2928],hot:[0xffffff,.12,0x8c93a8,.35,.8,0xb5b2ac],worn:[0xa89278,.8,0x96918a,.6,.6,0xaaa79f]}[cond];
+ tipM.nose.color.copy(lin(c[0]));tipM.nose.roughness=c[1];tipM.el.color.copy(lin(c[2]));tipM.el.roughness=c[3];tipM.el.metalness=c[4];tipM.shell.color.copy(lin(c[5]));tipM.shell.metalness=cond==='carbon'?0:cond==='oil'?.2:.85;tipM.shell.roughness=cond==='carbon'?1:cond==='oil'?.2:.4;
+ crud.visible=cond==='ash'||cond==='oil'||cond==='hot';crudM.color.copy(lin(cond==='oil'?0x0a0908:cond==='hot'?0xffffff:0xe9dfc6));crudM.roughness=cond==='ash'?1:.1;crud.children.forEach((o,i)=>o.visible=cond==='ash'||(cond==='hot'?i%5===0:i%2===0));
+ const w=cond==='worn'||cond==='hot';big.ce.scale.y=w?.45:1;big.ce.position.y=w?-2.88:-2.94;big.st.position.y=cond==='worn'?-.05:0;dirty=true};
+
+
+// ---- oil: pool in the pan, drain bolt, filter, stream, tray, funnel
+const pool=box(41,1,17,m.oil,E,0,0,-8.6,'Engine oil');
+const DR=[-12,-28.6,-11.4],drainG=new T.Group();E.add(drainG);drainG.rotation.x=-Math.PI/2;cyl(1.45,.35,m.cop,drainG,0,.2,0,'Crush washer');cyl(1.05,1.1,m.zc,drainG,0,.9,0,'Drain bolt, 17 mm',1.05,6);cyl(.68,2.4,m.zc,drainG,0,-1.2,0,'Drain bolt, 17 mm');
+{const b=cyl(2.1,1.4,m.pan,E,DR[0],DR[1],-10.9,'Oil pan');b.rotation.x=Math.PI/2;cyl(.8,.1,m.blk,E,DR[0],DR[1],-11.64,'Drain hole').rotation.x=Math.PI/2}
+const fbase=new T.Group();E.add(fbase);fbase.position.set(-12,-12,-11.5);fbase.rotation.x=.85;cyl(3.9,3,m.alu,fbase,0,.6,0,'Oil filter base',4.4,32);cyl(1,2.2,m.cst,fbase,0,-1.6,0,'Filter threads');
+const filtG=new T.Group();fbase.add(filtG);cyl(3.45,7.6,m.blue,filtG,0,-5.2,0,'Oil filter',3.45,40);cyl(3.1,.9,m.blue,filtG,0,-9.3,0,'Oil filter',3.45,40).rotation.x=0;{const t=new T.Mesh(new T.TorusGeometry(2.9,.3,10,36),m.boot);t.rotation.x=Math.PI/2;t.position.y=-1.2;t.userData.n='Rubber seal';filtG.add(t);for(let i=0;i<14;i++){const a=i*Math.PI/7;box(.35,1.6,.5,m.blk,filtG,Math.cos(a)*3.3,-8.6,Math.sin(a)*3.3,'Oil filter').rotation.y=-a}}
+const stream=tube([[-12,-28.6,-11.5],[-12,-29.6,-15],[-12,-33,-18],[-12,-46,-19.4]],.55,m.oil,E,'Old oil');
+const tray=new T.Group();E.add(tray);tray.position.set(-12,-50,-18);{const w=mesh(new T.CylinderGeometry(17,14,7,40,1,true),M(0x1b1c1e,.6,.1,{side:T.DoubleSide}),tray,'Drain pan');cyl(14,.6,m.blk,tray,0,-3.3,0,'Drain pan',14,40)}const trayOil=cyl(15.4,.3,m.oil,tray,0,0,0,'Old oil',15.4,40);
+const fun=new T.Group();E.add(fun);fun.position.set(6,18,9.2);mesh(new T.CylinderGeometry(5.6,1.5,6,36,1,true),M(0x0b4fd6,.45,0,{side:T.DoubleSide}),fun,'Funnel').position.y=5.5;cyl(1.4,3,new T.MeshStandardMaterial({color:lin(0x0b4fd6),roughness:.45}),fun,0,1.4,0,'Funnel');const pour=cyl(.6,16,m.amb,fun,0,14,0,'New oil');
+// ---- PCV valve above the alternator, hose to the manifold
+const pcvAll=new T.Group();E.add(pcvAll);const pcvG=new T.Group();pcvAll.add(pcvG);const hoseM=M(0x2a2a28,.82),hoseC=M(0xd2d5d6,.28,.9),bossM=M(0xaeb2b3,.45,.65);const PV=[-15.6,-3.2,11.6];cyl(.75,2.2,m.zc,pcvG,0,-1.3,0,'PCV valve');cyl(1.5,.35,m.cop,pcvG,0,.1,0,'Sealing washer');const pBody=M(0xb9a56b,.4,.8);cyl(1.1,1.5,pBody,pcvG,0,1,0,'PCV valve, 17 mm',1.1,6);cyl(.7,2.6,pBody,pcvG,0,2.8,0,'PCV valve');cyl(.85,.35,pBody,pcvG,0,3.9,0,'PCV valve');
+{const b=cyl(2.3,3,bossM,pcvAll,-15.6,-3.2,10.4,'Engine block');b.rotation.x=Math.PI/2}
+const pHose=new T.Group();pcvAll.add(pHose);const pH=tube([[-15.6,-3.2,14.6],[-15.8,-3.4,19],[-15.4,-5.6,23],[-12.6,-8.2,25.4]],1.25,hoseM,pHose,'PCV hose');{const t=new T.Mesh(new T.TorusGeometry(1.35,.28,8,28),hoseC);t.position.set(-15.65,-3.2,16.2);t.userData.n='Hose clamp';pHose.add(t);box(.5,1.6,.4,hoseC,pHose,-15.65,-1.4,16.2,'Hose clamp')}
+// ---- wrench used on the drain bolt and the PCV valve
+const wr=new T.Group();E.add(wr);cyl(1.5,5,m.chrome,wr,0,2.6,0,'17 mm socket');const wrH=new T.Group();wr.add(wrH);wrH.position.y=6;cyl(1.7,1.6,m.chrome,wrH,0,0,0,'Torque wrench');{const h=cyl(.65,13,m.chrome,wrH,7,.1,0,'Torque wrench');h.rotation.z=Math.PI/2;const k=cyl(1,8,m.grip,wrH,16,.1,0,'Torque wrench handle');k.rotation.z=Math.PI/2}
+// ---- seen only from underneath
+const low=new T.Group();E.add(low);for(const x of[52])box(8,5,62,m.plas,low,x,-36.5,2,'Front subframe');
+tube([[4,-2,-17],[4,-16,-21],[5,-30,-24],[6,-41,-34],[6,-42,-60]],2.7,m.alu,low,'Exhaust pipe');
+{const t=cyl(1.7,.8,m.cst,E,36,-27,-9.5,'Transmission drain plug. Not this one.');t.rotation.x=Math.PI/2;box(1,1,.3,m.blk,E,36,-27,-9.95,'Transmission drain plug. Not this one.')}
+const lamp=new T.DirectionalLight(0xfff6e6,0);S.add(lamp,lamp.target);
+
+// ---- whole car for lifting, 1 unit = 1 cm, front toward +z
+const body=new T.Group();Car.add(body);const cparts=[];
+const side=(pts,w,mt,n,bev=5)=>{const q=new T.Shape();q.moveTo(...pts[0]);for(const a of pts.slice(1)){if(a.length===2)q.lineTo(...a);else if(a.length===4)q.quadraticCurveTo(...a);else q.absarc(...a)}const g=new T.ExtrudeGeometry(q,{depth:w-2*bev,bevelThickness:bev,bevelSize:bev*.6,bevelSegments:4,curveSegments:20});g.rotateY(-Math.PI/2);const o=mesh(g,mt,body,n);o.castShadow=false;o.receiveShadow=false;o.position.x=w/2-bev;return o};
+side([[-240,38],[-243,70],[-241,92,-228,98],[-170,103],[104,103],[150,97,205,86],[238,76,241,56],[243,34,232,26],[178,24],[141,32,37,0,Math.PI,false],[100,24],[-101,24],[-138,32,37,0,Math.PI,false],[-178,26]],182,m.paint,'Accord sedan',7);
+side([[-172,101],[-128,128,-98,139],[-60,146,-20,146],[18,145,34,137],[70,118,106,101]],150,m.paint,'Accord sedan',9);
+for(const sx of[-1,1]){for(const w of[[[-120,106],[-93,133],[-40,138],[-40,106]],[[-33,106],[-33,138],[14,137],[36,128],[80,106]]]){const q=new T.Shape();q.moveTo(...w[0]);w.slice(1).forEach(a=>q.lineTo(...a));const g=new T.ExtrudeGeometry(q,{depth:1,bevelEnabled:false});g.rotateY(-Math.PI/2);const o=mesh(g,m.glass,body,'Window');o.castShadow=false;o.position.x=sx*76+.5}
+ for(const z of[-36,62]){const o=box(.6,60,.8,m.tire,body,sx*91,65,z,'Door');o.castShadow=false}for(const z of[-28,-118])box(1.4,2.4,15,m.paint,body,sx*91.6,84,z+8,'Door handle').castShadow=false;
+ const hl=box(40,12,16,m.white,body,sx*64,71,236,'Headlight');hl.rotation.y=sx*.22;hl.castShadow=false;box(12,7,10,m.paint,body,sx*92,106,72,'Mirror').castShadow=false}
+box(62,12,6,m.tire,body,0,66,246,'Grille');box(110,12,6,m.tire,body,0,40,247,'Bumper opening');{const o=box(128,46,1,m.glass,body,0,120,73,'Windshield');o.rotation.x=-1.06}
+for(const z of[141,-138])for(const x of[-80,80]){const g=new T.Group();body.add(g);g.position.set(x,32,z);g.rotation.z=Math.PI/2;cyl(32,21,m.tire,g,0,0,0,'Tire',32,40);cyl(21,22,m.steel,g,0,0,0,'Wheel',21,36);for(let i=0;i<9;i++){const b=box(5,22.6,15,m.tire,g,Math.cos(i*.698)*12,0,Math.sin(i*.698)*12,'Wheel');b.rotation.y=-i*.698+Math.PI/2}g.traverse(o=>o.castShadow=false)}
+const jackB=box(20,4,10,m.jred,body,0,22,196,'Front jacking bracket');const stp=[[-74,86],[74,86]];for(const[x,z]of stp)box(6,4,14,m.jred,body,x,22,z,'Front support point');
+const chocks=new T.Group();Car.add(chocks);for(const x of[-80,80])for(const d of[-1,1]){const q=new T.Shape();q.moveTo(0,0);q.lineTo(22,0);q.lineTo(3,17);const g=new T.ExtrudeGeometry(q,{depth:18,bevelEnabled:false});const o=mesh(g,m.yel,chocks,'Wheel chock');o.rotation.y=d*-Math.PI/2;o.position.set(x+d*9,0,-138+d*20)}
+const jackG=new T.Group();Car.add(jackG);box(26,9,74,m.jred,jackG,0,9,30,'Floor jack');for(const x of[-14,14])for(const z of[0,60]){const w=cyl(6,5,m.tire,jackG,x,6,z,'Floor jack');w.rotation.z=Math.PI/2}const jackA=box(9,6,46,m.chrome,jackG,0,18,16,'Floor jack arm');const sad=cyl(7,4,m.tire,jackG,0,24,0,'Jack saddle');const jh=cyl(1.8,90,m.chrome,jackG,0,44,88,'Jack handle');jh.rotation.x=.9;
+const stands=stp.map(([x,z])=>{const g=new T.Group();Car.add(g);g.position.set(x,0,z);const c=cyl(17,32,m.jred,g,0,16,0,'Jack stand',6,4);c.rotation.y=Math.PI/4;cyl(3,24,m.chrome,g,0,32,0,'Jack stand');box(12,3,7,m.chrome,g,0,44.5,0,'Jack stand');return g});
+{const o=new T.Mesh(new T.CircleGeometry(1,60),new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.2,depthWrite:false}));o.rotation.x=-Math.PI/2;o.scale.set(125,275,1);o.position.y=.3;Car.add(o)}
+
+Car.traverse(o=>{o.castShadow=o.receiveShadow=false});
+// ---- passenger side of the dashboard, seen from the seat; right = door side
+const Dash=new T.Group();S.add(Dash);const dM=M(0x3a3d40,.7,.02),dL=M(0x8f8c82,.75),dD=M(0x15171a,.85),dT=M(0x55585c,.55),dW=M(0xd9d5c6,.6);
+plate(104,34,15,31,5,0,dM,Dash,'Dashboard',2.4,-4,-15);plate(104,30,12.2,15.6,2,0,dL,Dash,'Dashboard trim',.8,-4,-13.4);
+plate(28,26,-30,13,3,0,dM,Dash,'Center console',1.4,-42,-14);plate(16,26,-16,13,3,0,dM,Dash,'Dashboard end panel',1.2,38,-14);plate(62,22,-22,-13.6,2,0,dM,Dash,'Lower dashboard',1,3,-15);
+box(60,28,1,dD,Dash,2,0,-29,'Behind the glove box');box(60,1,30,dD,Dash,2,-14.2,-15,'Behind the glove box');box(1,28,20,dD,Dash,-27.6,0,-19,'Behind the glove box');box(1,28,20,dD,Dash,29.8,0,-19,'Behind the glove box');
+for(const x of[-42,38]){box(13,7,1.2,dD,Dash,x,21,2.2,'Air vent');for(let i=0;i<4;i++)box(12.4,.5,1,dT,Dash,x,18.8+i*1.5,3,'Air vent')}
+box(17,10,.8,dD,Dash,-42,5,-.7,'Radio');for(const x of[-49,-42,-35]){const k=cyl(2,1.6,dT,Dash,x,-7,-.4,'Climate control knob');k.rotation.x=Math.PI/2}
+box(38,14,12,dD,Dash,1,1,-22.4,'Blower housing');box(30,4.6,.4,M(0x05060a,1),Dash,1,3,-16.3,'Filter slot');
+const trG=new T.Group();Dash.add(trG);box(29,4.4,.8,dT,trG,0,0,8.4,'Cabin filter tray');box(29,.4,17,dT,trG,0,-2,0,'Cabin filter tray');for(const x of[-14.3,14.3]){box(.5,3.4,17,dT,trG,x,-.4,0,'Cabin filter tray');box(1.6,2.4,1.6,dW,trG,x*.95,.2,9.1,'Tray release tab')}
+const cfG=new T.Group();trG.add(cfG);const cfM=M(0x7d7460,.95);box(27.4,2.8,.4,dW,cfG,0,0,7.6,'Cabin filter');box(27.4,2.8,.4,dW,cfG,0,0,-7.6,'Cabin filter');for(let i=0;i<34;i++){const q=box(.42,2.7,15,cfM,cfG,-13.4+i*.81,0,0,'Cabin filter');q.rotation.z=i%2?.32:-.32}
+{const q=new T.Shape();q.moveTo(-.35,1.1);q.lineTo(.35,1.1);q.lineTo(.35,-.1);q.lineTo(1,-.1);q.lineTo(0,-1.2);q.lineTo(-1,-.1);q.lineTo(-.35,-.1);for(const x of[-9,9]){const o=new T.Mesh(new T.ShapeGeometry(q),new T.MeshBasicMaterial({color:0x0b4fd6,side:T.DoubleSide}));o.position.set(x,0,7.84);o.userData.n='Airflow arrow, pointing down';cfG.add(o)}}
+const glG=new T.Group();Dash.add(glG);glG.position.set(1,-12.6,-.6);{const d=plate(54,3,0,24.4,1.2,0,dM,glG,'Glove box',.8);d.position.z=.4;box(9,2.4,1,dT,glG,0,21,2.2,'Glove box handle');for(const x of[-23,23])box(.8,15,11,dD,glG,x,8.5,-6.4,'Glove box bin');box(46,15,.8,dD,glG,0,8.5,-11.6,'Glove box bin');box(46,.8,11,dD,glG,0,1.4,-6.4,'Glove box bin');for(const x of[-23.9,23.9])box(1.6,1.6,1.6,dW,glG,x,15,-10,'Glove box stop')}
+const dpG=new T.Group();Dash.add(dpG);const dpR=cyl(.45,1,m.chrome,dpG,0,0,0,'Damper arm'),dpB=cyl(.95,1,dW,dpG,0,0,0,'Damper arm');
+
+const ease=t=>t<.5?2*t*t:1-(-2*t+2)**2/2, mix=(a,b,t)=>a+(b-a)*t, cl=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+let th=.5;const W=new T.Vector3();
+pose=()=>{
+ const c=P.cut;plane.constant=c>.001?mix(46,.01,c):90;faces.visible=c>.97;inside.visible=c>.02;bay.visible=c<.4&&P.under<.5;low.visible=P.under>.5;
+ {const oc=P.oilnew>.5?0xc98412:0x5a3206;m.oil.color.copy(lin(oc));const h=5.4*P.oil;pool.visible=c>.4&&h>.1;pool.scale.y=Math.max(h,.01);pool.position.y=-32.3+h/2;
+ const d=P.dip;dipG.position.set(-6.3-d*3,18.6+d*20,8.9+d*7);dipG.rotation.z=d*.35;wet.scale.y=.35+.75*P.oil;wet.position.y=-20.4+2*(.35+.75*P.oil);
+ const k=P.cap;capG.position.set(6+k*9,17.5+Math.sin(k*2.6)*7,9.2+k*4);capG.rotation.y=Math.min(1,k*3)*-1.6;capG.visible=k<.97;fun.visible=P.fun>.03;fun.scale.setScalar(Math.max(.01,P.fun));pour.visible=P.pour>.4;
+ const dr=P.drain;drainG.position.set(DR[0]+dr*11,DR[1]-Math.max(0,dr-.3)*4,DR[2]-.3-Math.min(dr*3,1)*3-dr*3);drainG.rotation.y=Math.min(1,dr*3)*9;stream.visible=P.flow>.4;tray.visible=P.tray>.5;const got=1-P.oil;trayOil.visible=got>.03;trayOil.position.y=-2.8+got*3.4;trayOil.material=m.old;
+ const f=P.filt,f1=Math.min(1,f*2),f2=Math.max(0,f*2-1);filtG.position.set(f2*13,-f1*5.5-f2*5,0);filtG.rotation.y=-f1*12;m.blue.color.copy(lin(P.newf>.5?0x2a5fd0:0x31406a));
+ pcvAll.visible=L==='pcv'||c<.4;loom.visible=c<.4;const q=P.pcv,q1=Math.min(1,q*2),q2=ease(Math.max(0,q*2-1));pcvG.position.set(PV[0]-q2*3,PV[1]+q2*9,PV[2]+.4+q1*6+q2*12);pcvG.rotation.set(mix(Math.PI/2,.5,q2),0,0);pcvG.rotateY(q1*10*(1-q2));pcvG.scale.setScalar(1+q2*.9);pBody.color.copy(lin(P.newp>.5?0xe0cf94:0x8d7d50));
+ pHose.position.set(P.hose*1.5,-P.hose*3.5,P.hose*6);pH.scale.set(1,1,1);pHose.scale.x=1+P.pinch*.045;
+ wr.visible=P.wr>.5;if(wr.visible){const two=P.wr>1.5;wr.position.set(...(two?[PV[0],PV[1],PV[2]+1]:[DR[0],DR[1],DR[2]-.6]));wr.rotation.set(two?Math.PI/2:-Math.PI/2,0,0);const u=(P.qt*4)%1||(P.qt>=1?1:0),st=u<.7?u/.7:P.qt>.98?1:1-(u-.7)/.3;wrH.rotation.y=two?-1.36-ease(cl(st))*.26:.5-tq*.014;wrH.scale.set(two?.72:1,1,1)}
+ {const l=ease(cl(P.lid));lidG.rotation.z=-l*.42;bend(l*.42);clips.forEach((h,i)=>h.rotation.x=P['ac'+i]*2.1);const a=P.af,a1=Math.min(1,a*2.2),a2=ease(cl(a*1.7-.7));afG.position.set(59.3-a1*7-a2*2,7+a1*7+a2*7,1+a2*16);afG.rotation.set(a2*.75,0,a1*.3*(1-a2));afM.color.copy(lin(P.newa>.5?0xefe6cf:0x7d6f58));
+ const b=P.batt,b1=Math.min(1,b*1.6),b2=Math.max(0,b*1.6-.6);batG.position.set(56,b1*24,26+b2*24);batG.visible=b<.97;lblM.color.copy(lin(P.newb>.5?0x1e9a55:0x6b6f64));const n=ease(cl(P.neg)),q=ease(cl(P.pos));negG.position.set(64.6+n*7,2.3+Math.sin(Math.min(1,n*1.6)*Math.PI/2)*5-n*3,20.2-n*2);posG.position.set(47.4-q*6,2.3+Math.sin(Math.min(1,q*1.6)*Math.PI/2)*5-q*3,20.2-q*2);
+ const h=P.hold;holdG.position.set(56,1.4+h*22,26+h*8);holdG.visible=h<.97;hnG.forEach((g,i)=>{const v=P['hn'+i];g.position.set(56,2.5+v*1.6+h*22,26+(i?12:-12)+h*8);g.rotation.y=v*9;g.visible=h<.97});
+ if(P.dash>.5){glG.rotation.x=P.glove*.62+P.hang*1.95;trG.position.set(1,3,-25+P.ctray*30);const c=P.cfil;cfG.position.set(0,.2+c*14,-.2+c*4);cfG.rotation.x=c*.5;cfM.color.copy(lin(P.newc>.5?0xf2efe6:0x7d7460));
+  glG.updateMatrixWorld();const A=new T.Vector3(29,9,-10),B=W.set(24.4,13,-4).applyMatrix4(glG.matrixWorld).clone();if(P.damp>.02)B.lerp(new T.Vector3(29,0,-3),ease(cl(P.damp)));if(P.hang>.02)B.set(29,0,-3);const d=B.clone().sub(A),len=Math.max(3,d.length());dpG.position.copy(A).addScaledVector(d,.5);dpG.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.clone().normalize());dpR.scale.y=len;dpB.scale.y=len*.5;dpB.position.y=-len*.22;dpG.userData.e=A.clone().lerp(B,.35)}}
+ const lf=P.lift;const an=lf*.112;body.rotation.x=-an;{const v=W.set(0,32,-138).applyEuler(body.rotation);body.position.set(0,32-v.y,-138-v.z)}
+ body.updateMatrixWorld();W.set(0,20,196).applyMatrix4(body.matrixWorld);const sy=W.y;chocks.visible=P.chock>.1;jackG.visible=P.jack>.05;jackG.position.set(0,0,196+(1-Math.min(1,P.jack))*120);const top=P.jack>.98?sy-2:20;sad.position.y=top;jackA.position.y=(top+12)/2;jackA.rotation.x=Math.atan2(top-14,42);stands.forEach((g,i)=>{g.visible=P.stand>.05;g.position.x=stp[i][0]+Math.sign(stp[i][0])*(1-P.stand)*70});}
+ for(let i=0;i<4;i++){
+  const ph=th+(i===1||i===2?Math.PI:0),py=-23+4.95*Math.cos(ph),pz=4.95*Math.sin(ph),y=py+Math.sqrt(15.05**2-pz*pz);
+  pist[i].position.y=y;pins[i].position.set(hx[i],py,pz);const r=rods[i];r.position.set(hx[i],(y+py)/2,pz/2);r.rotation.x=Math.atan2(-pz,-(py-y))*-1;r.rotation.x=Math.atan2(pz,py-y)+Math.PI;
+  const at=[0,3,1,2][i]*Math.PI,d=((th-at)%(4*Math.PI)+4*Math.PI)%(4*Math.PI),f=P.run>.5&&d<1.3?1-d/1.3:0;sparks[i].material.opacity=f*.9;sparks[i].scale.set(.5+(1-f)*3.6,.4+(1-f)*.9,.5+(1-f)*3.6);sparks[i].position.y=-.5;sparks[i].visible=f>0;
+  const pl=P['pl'+i],g=plugs[i].g,up=cl(pl/.6),out=ease(cl((pl-.6)/.4));
+  g.position.set(hx[i],mix(2.65+up*25,25,out),mix(0,15,out));g.rotation.set(mix(0,-2.35,out),pl<.6?pl*46:0,0);g.scale.setScalar(1+out*1.3);
+  const nw=P['fr'+i]>.5;plugs[i].nose.color.copy(lin(nw?0xf7f5ef:0x9a7a55));plugs[i].el.color.copy(lin(nw?0xd9dcdd:0x6f675c));plugs[i].sh.color.copy(lin(nw?0xd8dcdd:0x9c958a));plugs[i].sh.roughness=nw?.22:.5;
+  const co=P['co'+i],o=coils[i];const lift=cl(co/.65),bk=ease(cl((co-.65)/.35));o.g.position.set(hx[i]-bk*2,mix(18+lift*16,26,bk),-bk*7);o.g.rotation.set(0,Math.sin(cl(co/.15)*Math.PI*2)*.35,bk*1.45);o.g.visible=!(co>.97&&P.cut>.5);
+  const bt=P['bt'+i];o.b.position.set(hx[i],18.95+bt*7,-3.7);o.b.rotation.y=bt*12;o.b.visible=bt<.97;
+  const cn=P['cn'+i];o.c.position.set(hx[i],19.3+cn*1.4,4.7+cn*3);
+  const cb=P['cb'+i];cbs[i].position.set(cbp[i][0],21.4+cb*8,cbp[i][1]);cbs[i].rotation.y=cb*14;cbs[i].visible=cb<.97&&P.cover<.02;
+ }
+ cover.position.set(0,P.cover*24,-P.cover*12);cover.visible=P.cover<.97;
+ const t=P.tool,g=plugs[active].g;tool.visible=t>.02;tool.position.set(hx[active],Math.min(g.position.y,28)+.5+(1-t)*24,0);tool.rotation.y=g.rotation.y;if(P.tool>.5&&steps[cur].torque){tool.rotation.y=-.5-tq*.05;rat.visible=true}
+};
+// camera
+const V={abx:[57,9,5,-.18,.72,76],bat:[57,0,26,-.1,.8,88],dash:[2,4,-4,.16,.2,118],dash2:[1,1,0,.1,.42,92],cutlow:[0,-9,0,.16,.1,122],dip:[-7,24,8,.12,.55,66],under:[-8,-23,-13,-2.6,-.34,72],pcv:[-14,-4,15,-.3,.36,46],pcvtip:[-18.6,6.5,29,-.3,.3,30],car:[0,48,10,-.78,.17,640],home:[3,2,4,.1,.82,132],top:[0,15,2,.06,.95,88],coil:[-10,21,1,.3,.78,58],cut:[0,-1,0,.16,.12,122],cut1:[-9,15,0,.22,.2,74],tip:[-14.1,26,15,.3,.15,30],read:[0,5.5,0,.75,.5,40]};
+let C={x:0,y:4,z:0,az:.42,el:.5,d:122},G=null,last='home';
+const go=n=>{last=n;const v=V[n];G={x:v[0],y:v[1],z:v[2],az:v[3],el:v[4],d:v[5]};if(calm){C=G;G=null}dirty=true};
+const fit=()=>{const a=cam.aspect;return a<1.25?1.25/a:1};
+const aim=()=>{const d=C.d*fit(),ce=Math.cos(C.el);cam.position.set(C.x+Math.sin(C.az)*ce*d,C.y+Math.sin(C.el)*d,C.z+Math.cos(C.az)*ce*d);cam.lookAt(C.x,C.y,C.z);const nr=C.d>300?40:1;if(cam.near!==nr){cam.near=nr;cam.updateProjectionMatrix()}};
+const pts=new Map();let moved=0,pinch=0;
+cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);pts.set(e.pointerId,[e.clientX,e.clientY]);if(pts.size===1)moved=0;pinch=0;G=null});
+cv.addEventListener('pointermove',e=>{const p=pts.get(e.pointerId);if(!p)return;const dx=e.clientX-p[0],dy=e.clientY-p[1];pts.set(e.pointerId,[e.clientX,e.clientY]);moved+=Math.abs(dx)+Math.abs(dy);
+ if(pts.size===1){C.az-=dx*.008;C.el=cl(C.el+dy*.007,-1.35,1.5)}else{const[a,b]=[...pts.values()],q=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pinch)C.d=cl(C.d*pinch/q,14,1200);pinch=q}dirty=true});
+const upp=e=>{const was=pts.delete(e.pointerId);pinch=0;if(was&&e.type==='pointerup'&&moved<9)pick(e)};
+cv.addEventListener('pointerup',upp);cv.addEventListener('pointercancel',upp);
+cv.addEventListener('wheel',e=>{e.preventDefault();G=null;C.d=cl(C.d*Math.exp(e.deltaY*.001),14,1200);dirty=true},{passive:false});
+const ray=new T.Raycaster(),shown=o=>{while(o){if(!o.visible)return false;o=o.parent}return true};
+const pick=e=>{const r=cv.getBoundingClientRect();ray.setFromCamera(new T.Vector2((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2),cam);
+ const h=ray.intersectObjects([E,Tip,Car,Dash],true).find(h=>h.object.userData.n&&shown(h.object)&&!(h.object.material.clippingPlanes&&h.point.z>plane.constant));if(h)$('name').textContent=h.object.userData.n};
+const AN={...Object.fromEntries([0,1,2].map(i=>['ac'+i,()=>W.set(clipP[i][0],6.5,clipP[i][1]+(i<2?1:0))])),lid:()=>W.set(-10,8.5,0).applyMatrix4(lidG.matrixWorld),filtA:()=>W.copy(afG.position),glove:()=>W.set(-4,12,2).applyMatrix4(glG.matrixWorld),damp:()=>W.copy(dpG.userData.e||W.set(27,0,-4)),trayC:()=>W.set(1,3,trG.position.z+9),cfilt:()=>W.set(0,1,6).applyMatrix4(cfG.matrixWorld),neg:()=>W.copy(negG.position),pos:()=>W.copy(posG.position),hn0:()=>W.copy(hnG[0].position),hn1:()=>W.copy(hnG[1].position),hold:()=>W.set(56,3+P.hold*8,26),batt:()=>W.set(61.5,1+P.batt*6,31),dip:()=>W.copy(dipG.position),cap:()=>W.copy(capG.position),fill:()=>W.set(6,19,9.2),drain:()=>W.copy(drainG.position),filt:()=>{fbase.updateMatrixWorld();W.set(0,-5,0).applyMatrix4(filtG.matrixWorld)},hose:()=>W.set(-15.7,-3.4,18.6).add(pHose.position),pcv:()=>W.copy(pcvG.position),chock:()=>W.set(-80,12,-138),jack:()=>W.set(0,22,200),stand:()=>W.set(-74,30,86)};
+anchor=k=>{const i=+k.slice(-1),a=k.replace(/\d$/,'');let o;if(k==='cover')W.set(0,23+P.cover*24,-1-P.cover*12);else if(AN[k])AN[k]();else{if(a==='cb')o=cbs[i];if(a==='cn')o=coils[i].c;if(a==='bt')o=coils[i].b;if(a==='co')o=coils[i].g;if(a==='pl')o=plugs[i].g;if(a==='well')W.set(hx[i],17,0);else W.copy(o.position)}
+ if(a==='co')W.y+=3;if(a==='pl')W.y+=2;W.project(cam);const w=cv.clientWidth,h=cv.clientHeight,f=W.z>1?-1:1;return[cl((f*W.x+1)/2*w,30,w-30),cl((1-f*W.y)/2*h,32,h-92)]};
+const size=()=>{const w=$('scene').clientWidth,h=$('scene').clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true};
+const ro=new ResizeObserver(size);ro.observe($('scene'));size();
+let lt=performance.now();
+const frame=(force)=>{const now=performance.now(),dt=Math.min(.05,(now-lt)/1000);lt=now;
+ if(tw.length){dirty=true;for(const t of tw){if(now<t.t0)continue;t.from??=P[t.k];const u=cl((now-t.t0)/t.ms);P[t.k]=mix(t.from,t.v,ease(u));if(u>=1){P[t.k]=t.v;t.end=1}}tw=tw.filter(t=>!t.end)}
+ if(P.run>.5&&tab==='lesson'&&!calm){th+=dt*4.2;dirty=true}
+ if(G){let far=0;for(const k in G){const d=G[k]-C[k];C[k]+=d*Math.min(1,dt*6);far+=Math.abs(d)}if(far<.02)G=null;dirty=true}
+ if(dirty||force){dirty=false;Dash.visible=tab!=='read'&&P.dash>.5;E.visible=tab!=='read'&&P.car<.5&&P.dash<.5;Car.visible=tab!=='read'&&P.car>=.5;Tip.visible=tab==='read';pose();aim();lamp.intensity=C.el<.02&&P.under>.5?1.5:0;lamp.position.copy(cam.position);lamp.target.position.set(C.x,C.y,C.z);lamp.target.updateMatrixWorld();cam.updateMatrixWorld();R.render(S,cam);hotPos()}};
+api={go,setTip,frame,last:()=>last,stop:()=>{stopped=true}};let stopped=false;
+const loop=()=>{if(!stopped){frame();requestAnimationFrame(loop)}};
+setTip();requestAnimationFrame(loop);$('load').remove();
+}else $('load').textContent='The 3D engine could not load. The written steps still work. Check your connection and reload.';
+
+/* ---------- lesson logic ---------- */
+let tq=0,held=false,tapped=new Set();
+const finalOf=n=>{const s={};for(const k in P)s[k]=0;s.oil=1;for(let j=0;j<n;j++){Object.assign(s,steps[j].s);for(const t of steps[j].taps||[])for(const[k,v]of t.to)s[k]=v}return Object.assign(s,steps[n].s)};
+const hotPos=()=>{for(const b of $('hots').children){const p=anchor(b.dataset.at);if(p)b.style.transform=`translate(${p[0]}px,${p[1]}px)`}};
+const hots=()=>{const s=steps[cur],box=$('hots');box.replaceChildren();if(tab!=='lesson'||!api)return;(s.taps||[]).forEach((t,i)=>{if(tapped.has(i)||s.seq&&i!==tapped.size)return;const b=document.createElement('button');b.className='hot';b.dataset.at=t.at;b.setAttribute('aria-label',t.n);if(t.num)b.innerHTML=`<span>${t.num}</span>`;b.onclick=()=>tap(i);box.append(b)});hotPos();dirty=true};
+const finish=()=>{const d=$('do');if(d){d.textContent=steps[cur].ok;d.classList.add('done')}done.add(cur);store.set(L+'.done',[...done]);nextLabel()};
+const tap=(i,off=0)=>{const s=steps[cur],t=s.taps[i];if(t.after!=null&&!tapped.has(t.after)){$('do').textContent=t.early;$('do').classList.add('no');return off}const dq=$('do');if(dq){dq.classList.remove('no');dq.textContent=s.do}tapped.add(i);let end=0;for(const[k,v,dl=0,ms]of t.to){tw.push({k,v,t0:performance.now()+(calm?0:dl+off),ms:calm?1:ms||650,from:null});end=Math.max(end,dl+(ms||650))}
+ $('name').textContent=t.n;hots();if(tapped.size===s.taps.length)finish();return off+end};
+const needs=()=>{const s=steps[cur];return s.taps&&api&&tapped.size<s.taps.length};
+const nextLabel=()=>{$('next').textContent=needs()?'Show me':cur===steps.length-1?'Start over':'Next'};
+const show=(n)=>{cur=Math.max(0,Math.min(steps.length-1,n));store.set(L+'.step',cur);tapped=new Set();tq=0;held=false;$('name').textContent='Tap a part to name it';const s=steps[cur],f=finalOf(cur);
+ active=0;tw=[];for(const k in f)if(P[k]!==f[k])to(k,f[k],0,k==='cut'?900:k==='car'||k==='under'||k==='dash'?1:500);
+ $('count').textContent=`${cur+1} of ${steps.length}`;$('count').setAttribute('aria-label',`Step ${cur+1} of ${steps.length}`);
+ $('step').innerHTML=`<h2>${s.h}</h2>${s.do?`<p class="do" id="do">${s.do}</p>`:''}${s.torque?`<div id="gauge"><div id="read-out"><b id="tqv">0.0 lb-ft</b><span id="tqm"></span></div><div id="dial"><div id="needle"></div></div><div style="height:12px"></div><button id="turn" class="go">Hold to pull the wrench</button></div>`:''}${s.b}${s.kit?'<h3>Tools and parts</h3>'+lessons[L].kit.map((k,i)=>`<label class="tick"><input type="checkbox" id="kit${i}"${store.get(L+'.kit',[]).includes(i)?' checked':''}>${k}</label>`).join(''):''}`;
+ $('v-lesson').scrollTop=0;if(s.kit)$('step').querySelectorAll('input').forEach(c=>c.onchange=()=>store.set(L+'.kit',lessons[L].kit.map((_,i)=>i).filter(i=>$('kit'+i).checked)));
+ if(s.torque)torque();$('prev').disabled=cur===0;$('cut').setAttribute('aria-pressed',!!f.cut);$('cut').hidden=!!(f.car||f.under||lessons[L].plain);nextLabel();hots();api?.go(s.see)};
+const torque=()=>{const b=$('turn'),m=$('tqm');let raf=0,lt=0,clicked=false,over=false;
+ const paint=()=>{const n=$('needle');if(!n)return;n.style.left=Math.min(100,tq/Math.round(steps[cur].torque*1.9)*100)+'%';$('tqv').textContent=tq.toFixed(1)+' lb-ft';dirty=true};
+ const g=steps[cur].torque,mx=Math.round(g*1.9),lo=g*.96,hi=g*1.12,ov=g*1.4,pc=v=>(v/mx*100).toFixed(1)+'%';$('dial').style.background=`linear-gradient(90deg,var(--line) 0 ${pc(lo)},#2c9a5b ${pc(lo)} ${pc(hi)},#e0a100 ${pc(hi)} ${pc(ov)},#c8321f ${pc(ov)})`;
+ const run=t=>{if(!held||!b.isConnected)return;tq+=Math.min(50,t-lt)/1000*(tq<g*.7?6:3.6)*g/13;lt=t;if(tq>=g&&!clicked){clicked=true;m.textContent='Click. Stop.';try{navigator.vibrate?.(40)}catch{}}if(tq>=ov&&!over){over=true;m.textContent='Too tight. Threads at risk.'}tq=Math.min(tq,mx);paint();raf=requestAnimationFrame(run)};
+ const down=()=>{if(held)return;if(tq>=lo){tq=0;clicked=over=false}held=true;m.textContent='Tightening';lt=performance.now();raf=requestAnimationFrame(run)};
+ const up=()=>{if(!held)return;held=false;cancelAnimationFrame(raf);if(tq<lo)m.textContent='Not there yet. Keep going.';else if(tq<=hi){m.textContent='Good, '+tq.toFixed(1);finish()}else m.textContent=(tq<ov?'A bit past the click.':'That can strip the threads.')+' Try again.'};
+ b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);down()};b.onpointerup=b.onpointercancel=up;b.oncontextmenu=e=>e.preventDefault();b.onkeydown=e=>{if((e.key===' '||e.key==='Enter')&&!e.repeat){e.preventDefault();down()}};b.onkeyup=up;b.onblur=up};
+$('next').onclick=()=>{if(needs()){let off=0;steps[cur].taps.forEach((_,i)=>{if(!tapped.has(i)){const e=tap(i,off);if(steps[cur].seq||steps[cur].taps.some(t=>t.after!=null))off=e+250}})}else show(cur===steps.length-1?0:cur+1)};
+$('prev').onclick=()=>show(cur-1);
+$('cut').onclick=()=>{const v=$('cut').getAttribute('aria-pressed')!=='true';$('cut').setAttribute('aria-pressed',v);tw=tw.filter(t=>t.k!=='cut');to('cut',v?1:0,0,900)};
+$('home').onclick=()=>api?.go(api.last());
+
+/* ---------- ads ----------
+   One small Google AdSense banner at the very end of the "Read a plug" and "Specs" tabs, below everything there.
+   Never in a lesson, the log or over the 3D view, so it can't be tapped by accident. Not shown in the installed app.
+   To turn ads off, empty AD.slot. */
+const AD={client:'ca-pub-2496586681205247',slot:'7160252675',hosts:['beekadrill.com']},adDone={};
+const adFor=t=>{const box=$('ad-'+t);if(!box||adDone[t]||!AD.slot||location.protocol!=='https:'||!AD.hosts.includes(location.hostname.replace(/^www\./,''))||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||store.get('terms',0)<TERMS)return;adDone[t]=1;box.hidden=false;
+ const w=300,h=250;box.setAttribute('aria-label','Advertisement');box.innerHTML=`<p>Advertisement</p><ins class="adsbygoogle" style="display:inline-block;width:${w}px;height:${h}px" data-ad-client="${AD.client}" data-ad-slot="${AD.slot}"></ins>`;
+ const ins=box.querySelector('ins');new MutationObserver(()=>{if(ins.dataset.adStatus==='unfilled')box.hidden=true}).observe(ins,{attributes:true,attributeFilter:['data-ad-status']});
+ if(!document.getElementById('adsjs')){const j=document.createElement('script');j.id='adsjs';j.async=true;j.crossOrigin='anonymous';j.src='https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client='+AD.client;j.onerror=()=>document.querySelectorAll('.ad').forEach(a=>a.hidden=true);document.head.append(j)}
+ try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch{box.hidden=true}};
+
+/* ---------- tabs ---------- */
+const open=t=>{tab=t;for(const k of['lesson','read','specs','log']){$('v-'+k).hidden=k!==t;$('t-'+k).setAttribute('aria-selected',k===t)}$('bar').hidden=t!=='lesson';$('count').hidden=t!=='lesson';{const f=finalOf(cur);adFor(t);$('cut').hidden=t==='read'||!!(f.car||f.under||lessons[L].plain)}hots();api?.go(t==='read'?'read':steps[cur].see);if(t==='read')$('name').textContent=conds[cond].n;else $('name').textContent='Tap a part to name it';dirty=true};
+for(const k of['lesson','read','specs','log'])$('t-'+k).onclick=()=>open(k);
+$('v-lesson').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)open(b.dataset.tab)});
+const pickCond=k=>{cond=k;const c=conds[k];for(const b of $('picks').children)b.setAttribute('aria-pressed',b.dataset.k===k);$('cond').innerHTML=`<h2 style="font-size:25px;margin-bottom:8px">${c.n}</h2><p><b>Looks like:</b> ${c.l}</p><p><b>Means:</b> ${c.m}</p><p><b>Do next:</b> ${c.d}</p>`;$('name').textContent=c.n;api?.setTip()};
+$('picks').innerHTML=Object.entries(conds).map(([k,c])=>`<button data-k="${k}"><i style="background:${c.c}"></i>${c.n}</button>`).join('');
+$('picks').onclick=e=>{const b=e.target.closest('button');if(b)pickCond(b.dataset.k)};
+
+/* ---------- log ---------- */
+const today=()=>{const d=new Date();return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+$('l-cyl').innerHTML=[1,2,3,4].map(i=>`<label class="f">Cylinder ${i}<select id="l-c${i}"><option value="">Not checked</option>${Object.entries(conds).map(([k,c])=>`<option value="${k}">${c.n}</option>`).join('')}</select></label>`).join('');
+let logs=store.get('plug.log',[]),dateEdited=false;
+const fields=['l-date','l-miles','l-c1','l-c2','l-c3','l-c4','l-note'],draft=()=>store.set('plug.draft',Object.fromEntries(fields.map(f=>[f,$(f).value]).filter(([f])=>f!=='l-date'||dateEdited)));
+{const d=store.get('plug.draft',{});for(const f of fields)if(d[f])$(f).value=d[f];if(d['l-date'])dateEdited=true;else $('l-date').value=today()}
+$('form').addEventListener('input',e=>{if(e.target.id==='l-date')dateEdited=true;draft()});
+const verdict=c=>{const oily=c.flatMap((k,i)=>k==='oil'||k==='ash'?[i+1]:[]),n=c.filter(Boolean).length;if(c.includes('hot'))return'An overheated plug needs its cause found before hard driving.';if(oily.length&&oily.length===n&&n===4)return'Oil signs on all four: check the PCV valve first, then track oil use.';if(oily.length)return`Oil signs on cylinder ${oily.join(', ')}: a compression and leak-down test there is the next check.`;if(c.includes('carbon'))return'Soot: check the air filter and scan for codes.';if(n===4)return'No oil or heat signs on any plug.';return''};
+const text=r=>[`Spark plug check ${r.date}${r.miles?', '+r.miles+' mi':''}`,...r.c.map((k,i)=>`Cylinder ${i+1}: ${conds[k]?.n||'not checked'}`),r.note].filter(Boolean).join('\n');
+const recs=()=>{const w=$('recs');w.replaceChildren();logs.forEach((r,i)=>{const d=document.createElement('div');d.className='rec';const h=document.createElement('h3');h.style.margin='0 0 6px';h.textContent=r.date+(r.miles?`, ${r.miles} mi`:'');d.append(h);const add=s=>{if(!s)return;const p=document.createElement('p');p.textContent=s;d.append(p)};add(r.c.map((k,j)=>`${j+1}: ${conds[k]?.n||'not checked'}`).join(', '));add(verdict(r.c));add(r.note);const row=document.createElement('div');row.className='row';const cp=document.createElement('button');cp.textContent='Copy';cp.onclick=()=>navigator.clipboard.writeText(text(r)).then(()=>cp.textContent='Copied',()=>cp.textContent='Copy failed');const rm=document.createElement('button');rm.textContent='Delete';rm.onclick=()=>{if(rm.dataset.sure){logs.splice(i,1);store.set('plug.log',logs);recs()}else{rm.dataset.sure=1;rm.textContent='Tap again to delete'}};row.append(cp,rm);d.append(row);w.append(d)})};
+$('form').onsubmit=e=>{e.preventDefault();const c=[1,2,3,4].map(i=>$('l-c'+i).value);if(!c.some(Boolean)){$('l-msg').textContent='Pick how at least one plug looked.';return}
+ logs.unshift({date:dateEdited&&$('l-date').value||today(),miles:$('l-miles').value.trim(),c,note:$('l-note').value.trim()});const ok=store.set('plug.log',logs);$('l-msg').textContent=ok?'Saved.':'This browser would not save it. Copy the entry below.';e.target.reset();dateEdited=false;$('l-date').value=today();store.set('plug.draft',{});recs()};
+
+const setPick=()=>{$('pick').innerHTML=Object.entries(lessons).map(([k,l])=>`<option value="${k}">${l.n}</option>`).join('');$('pick').value=L};
+const openLesson=k=>{L=k;steps=lessons[k].steps;store.set('app.lesson',k);done=new Set(store.get(k+'.done',[]));cur=0;show(store.get(k+'.step',0));if(tab!=='lesson')open('lesson');setPick()};
+$('pick').onchange=e=>openLesson(e.target.value);
+
+/* ---------- oil log ---------- */
+let oils=store.get('oil.log',[]),oEdited=false;const of=['o-date','o-miles','o-kind','o-qt'],num=v=>parseFloat(String(v).replace(/[^\d.]/g,''));
+{const d=store.get('oil.draft',{});for(const f of of)if(d[f])$(f).value=d[f];if(d['o-date'])oEdited=true;else $('o-date').value=today()}
+$('oform').addEventListener('input',e=>{if(e.target.id==='o-date')oEdited=true;store.set('oil.draft',Object.fromEntries(of.map(f=>[f,$(f).value]).filter(([f])=>f!=='o-date'||oEdited)))});
+const oilRecs=()=>{oils.sort((a,b)=>b.miles-a.miles);const w=$('orecs');w.replaceChildren();oils.forEach((r,i)=>{const d=document.createElement('div');d.className='rec';const p=document.createElement('p');p.textContent=`${r.date}, ${r.miles.toLocaleString()} mi: ${r.kind==='change'?'oil change':'added'}${r.qt?' '+r.qt+' qt':''}`;const rm=document.createElement('button');rm.textContent='Delete';rm.onclick=()=>{if(rm.dataset.sure){oils.splice(i,1);store.set('oil.log',oils);oilRecs()}else{rm.dataset.sure=1;rm.textContent='Tap again to delete'}};d.append(p,rm);w.append(d)});
+ const c=oils.find(r=>r.kind==='change'),s=$('o-sum'),a=c?oils.filter(r=>r.kind==='add'&&r.miles>=c.miles):[],q=a.reduce((t,r)=>t+r.qt,0),mi=c&&a.length?a[0].miles-c.miles:0;s.hidden=!(q&&mi>0);if(!s.hidden)s.textContent=`Since the change at ${c.miles.toLocaleString()} mi: ${+q.toFixed(2)} qt added over ${mi.toLocaleString()} miles, about 1 quart every ${Math.round(mi/q).toLocaleString()} miles. This is accurate if you topped up to the same mark each time.`};
+$('oform').onsubmit=e=>{e.preventDefault();const miles=num($('o-miles').value),qt=num($('o-qt').value),kind=$('o-kind').value,msg=$('o-msg');if(!(miles>0)){msg.textContent='Enter the odometer reading.';return}if(kind==='add'&&!(qt>0)){msg.textContent='Enter how many quarts you added.';return}
+ oils.push({date:oEdited&&$('o-date').value||today(),miles,kind,qt:qt>0?qt:0});msg.textContent=store.set('oil.log',oils)?'Saved.':'This browser would not save it.';e.target.reset();oEdited=false;$('o-date').value=today();store.set('oil.draft',{});oilRecs()};
+
+pickCond('ok');recs();oilRecs();setPick();done=new Set(store.get(L+'.done',[]));show(store.get(L+'.step',0));open('lesson');
+if(store.get('terms',0)<TERMS){const g=$('gate'),a=$('app');g.hidden=false;a.inert=true;$('gt').focus();$('gok').onclick=()=>{store.set('terms',TERMS);g.hidden=true;a.inert=false}}
+}
+if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script>
+</body>
+</html>
