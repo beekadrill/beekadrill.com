@@ -1,0 +1,280 @@
+{
+ "app": "Beekashift",
+ "data": {
+  "emps": [
+   {
+    "id": "mgr",
+    "name": "Your N.",
+    "roles": [
+     "MANAGER"
+    ],
+    "status": "Full-time",
+    "max": 5,
+    "code": "1111",
+    "na": [],
+    "mgr": true
+   }
+  ],
+  "shifts": {},
+  "off": [],
+  "res": [],
+  "jobs": [
+   {
+    "k": "SERVER",
+    "name": "Server",
+    "area": "front",
+    "c": 0,
+    "alt": [
+     {
+      "k": "CLOSER",
+      "name": "Closer"
+     },
+     {
+      "k": "PATIO",
+      "name": "Patio"
+     }
+    ]
+   },
+   {
+    "k": "BAR",
+    "name": "Bartender",
+    "area": "front",
+    "c": 1,
+    "alt": []
+   },
+   {
+    "k": "EXPO",
+    "name": "Expo",
+    "area": "front",
+    "c": 2,
+    "alt": []
+   },
+   {
+    "k": "HOST",
+    "name": "Host",
+    "area": "front",
+    "c": 3,
+    "alt": []
+   },
+   {
+    "k": "BUSSER",
+    "name": "Busser",
+    "area": "front",
+    "c": 4,
+    "alt": []
+   },
+   {
+    "k": "DISH",
+    "name": "Dish",
+    "area": "back",
+    "c": 5,
+    "alt": []
+   },
+   {
+    "k": "MANAGER",
+    "name": "Manager",
+    "area": "front",
+    "c": 6,
+    "alt": []
+   }
+  ],
+  "open": [],
+  "pickup": [],
+  "rules": {
+   "per": 30,
+   "min": 3,
+   "big": 15,
+   "walk": [
+    0,
+    0,
+    0,
+    0,
+    0,
+    0,
+    0
+   ]
+  },
+  "closed": [
+   false,
+   false,
+   false,
+   false,
+   false,
+   false,
+   false
+  ],
+  "posted": {},
+  "postedAt": "",
+  "dirty": false,
+  "staffing": {
+   "0": {
+    "lunch": {
+     "SERVER": {
+      "n": 2
+     },
+     "BAR": {
+      "n": 1
+     }
+    },
+    "dinner": {
+     "SERVER": {
+      "auto": true
+     },
+     "BAR": {
+      "n": 1
+     },
+     "EXPO": {
+      "n": 1
+     },
+     "DISH": {
+      "n": 1
+     }
+    }
+   },
+   "1": {
+    "lunch": {
+     "SERVER": {
+      "n": 2
+     },
+     "BAR": {
+      "n": 1
+     }
+    },
+    "dinner": {
+     "SERVER": {
+      "auto": true
+     },
+     "BAR": {
+      "n": 1
+     },
+     "EXPO": {
+      "n": 1
+     },
+     "DISH": {
+      "n": 1
+     }
+    }
+   },
+   "2": {
+    "lunch": {
+     "SERVER": {
+      "n": 2
+     },
+     "BAR": {
+      "n": 1
+     }
+    },
+    "dinner": {
+     "SERVER": {
+      "auto": true
+     },
+     "BAR": {
+      "n": 1
+     },
+     "EXPO": {
+      "n": 1
+     },
+     "DISH": {
+      "n": 1
+     }
+    }
+   },
+   "3": {
+    "lunch": {
+     "SERVER": {
+      "n": 2
+     },
+     "BAR": {
+      "n": 1
+     }
+    },
+    "dinner": {
+     "SERVER": {
+      "auto": true
+     },
+     "BAR": {
+      "n": 1
+     },
+     "EXPO": {
+      "n": 1
+     },
+     "DISH": {
+      "n": 1
+     }
+    }
+   },
+   "4": {
+    "lunch": {
+     "SERVER": {
+      "n": 2
+     },
+     "BAR": {
+      "n": 1
+     }
+    },
+    "dinner": {
+     "SERVER": {
+      "auto": true
+     },
+     "BAR": {
+      "n": 2
+     },
+     "EXPO": {
+      "n": 1
+     },
+     "DISH": {
+      "n": 1
+     }
+    }
+   },
+   "5": {
+    "lunch": {
+     "SERVER": {
+      "n": 2
+     },
+     "BAR": {
+      "n": 1
+     }
+    },
+    "dinner": {
+     "SERVER": {
+      "auto": true
+     },
+     "BAR": {
+      "n": 2
+     },
+     "EXPO": {
+      "n": 1
+     },
+     "DISH": {
+      "n": 1
+     }
+    }
+   },
+   "6": {
+    "lunch": {
+     "SERVER": {
+      "n": 2
+     },
+     "BAR": {
+      "n": 1
+     }
+    },
+    "dinner": {
+     "SERVER": {
+      "auto": true
+     },
+     "BAR": {
+      "n": 2
+     },
+     "EXPO": {
+      "n": 1
+     },
+     "DISH": {
+      "n": 1
+     }
+    }
+   }
+  }
+ }
+}

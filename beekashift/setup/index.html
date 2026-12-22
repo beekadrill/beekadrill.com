@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Unlisted page: not linked from the site, not in sitemap.xml, and search engines are told to skip it. -->
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>Set up Beekashift · Beekadrill</title>
+<link rel="icon" href="../icon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<meta name="theme-color" content="#f6f1e7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+<style>
+:root{
+  --bg:#f6f1e7; --ink:#1d1a17; --mut:#6b635a; --card:#fffdf8; --line:#e6ddcd;
+  --acc:#b8780a; --accInk:#1d1a17; --honey:#f4b740; --teal:#0F6E66; --shadow:0 1px 2px rgba(40,30,10,.06),0 8px 24px rgba(40,30,10,.06);
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#16130f; --ink:#f3ede4; --mut:#a89f93; --card:#201c17; --line:#322c24;
+  --acc:#f4b740; --accInk:#16130f; --shadow:none;
+}}
+
+:root{--teal:#0F6E66;--tealInk:#fff;--warn:#9a3412}
+@media (prefers-color-scheme:dark){:root{--teal:#46BBAC;--tealInk:#10201d;--warn:#f5a97f}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-behavior:smooth;scroll-padding-top:16px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,20px)}
+header.wrap{padding-top:28px}
+.brand{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand img{width:34px;height:34px;border-radius:9px}
+h1{font-family:Georgia,"Iowan Old Style","Times New Roman",serif;font-size:clamp(36px,7vw,56px);line-height:1.05;letter-spacing:-.02em;margin:clamp(32px,7vw,56px) 0 12px}
+.lede{font-size:19px;color:var(--mut);margin:0 0 24px;max-width:52ch}
+h2{font-size:clamp(23px,4vw,28px);line-height:1.2;letter-spacing:-.015em;margin:56px 0 10px}
+h3{font-size:18px;margin:28px 0 6px}
+p{margin:0 0 14px}
+a{color:var(--teal)}
+ol,ul{margin:0 0 16px;padding-left:1.4em}
+li{margin:0 0 10px;padding-left:4px}
+li>ul{margin:8px 0 0}li>ul li{margin-bottom:4px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:20px 0;box-shadow:var(--shadow)}
+.box>:last-child{margin-bottom:0}
+.box.warn b:first-child{color:var(--warn)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:0 18px;border-radius:12px;font:inherit;font-weight:650;text-decoration:none;cursor:pointer;background:var(--teal);color:var(--tealInk);border:1px solid var(--teal)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:hover{filter:brightness(1.07)}
+a:focus-visible,.btn:focus-visible,summary:focus-visible{outline:3px solid var(--honey);outline-offset:3px;border-radius:6px}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0 4px}
+.said{font-size:15px;color:var(--mut);min-height:1.6em;margin:0}
+figure{margin:22px 0}
+figure img{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+figcaption{font-size:14px;color:var(--mut);margin-top:8px}
+details{border-top:1px solid var(--line);padding:14px 0}details:last-of-type{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:650}details p{margin:10px 0 0}
+code{font-size:.92em;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:1px 6px;overflow-wrap:anywhere}
+footer.wrap{margin-top:64px;border-top:1px solid var(--line);padding-top:24px;padding-bottom:40px;color:var(--mut);font-size:14px}footer a{color:inherit}
+</style>
+</head>
+<body>
+<header class="wrap"><span class="brand"><img src="../icon-120.webp" alt="">Beekashift</span></header>
+<main class="wrap">
+<h1>Set up Beekashift for your restaurant</h1>
+<p class="lede">Your schedule will live in your own Google Drive. You set it up once, then everyone signs in with their own 4-digit code.</p>
+
+<div class="box">
+<p><b>Before you start, you’ll need:</b></p>
+<ul>
+<li>A computer. After setup, managers can build the schedule on a computer or tablet, and staff can use their phones.</li>
+<li>A Google account to own the schedule. Pick one the business will keep, not one that belongs to someone who might leave.</li>
+<li>About 30 minutes. You don’t need to know how to code, but there’s one block of code to copy and paste.</li>
+</ul>
+<p>Want to look around first? <a href="../../shiftable/" target="_blank" rel="noopener">Open the demo</a> and sign in with <b>1111</b>. It uses made-up staff and saves only on your device.</p>
+</div>
+
+<ol>
+<li><a href="#script">Create your Google script</a></li>
+<li><a href="#connect">Connect Beekashift to it</a></li>
+<li><a href="#restaurant">Add your restaurant’s details</a></li>
+<li><a href="#invite">Invite your staff</a></li>
+</ol>
+
+<h2 id="script">1. Create your Google script</h2>
+<p>This small script saves the schedule in your Drive and checks sign-in codes. It runs in your Google account, not on a server of mine.</p>
+<ol>
+<li>Copy the script. You’ll paste it in a moment.
+<div class="row"><button class="btn" id="copy" type="button">Copy the script</button><a class="btn ghost" href="../../shiftable/apps-script/Code.gs" target="_blank" rel="noopener">View it instead</a></div>
+<p class="said" id="said" role="status"></p></li>
+<li>Go to <a href="https://script.google.com" target="_blank" rel="noopener">script.google.com</a> and sign in with the Google account that will own the schedule.</li>
+<li>Click <b>New project</b>. Click <b>Untitled project</b> at the top and rename it <b>Beekashift</b>.</li>
+<li>Delete everything in the editor, paste the script, and save it with the disk icon or Ctrl+S (⌘S on a Mac).</li>
+<li>Click <b>Deploy</b> at the top right, then <b>New deployment</b>.</li>
+<li>Click the gear next to <b>Select type</b> and choose <b>Web app</b>. Set it up like this:
+<ul>
+<li>Description: <b>Beekashift</b></li>
+<li>Execute as: <b>Me</b></li>
+<li>Who has access: <b>Anyone</b> (not “Anyone with Google account”)</li>
+</ul></li>
+<li>Click <b>Deploy</b>, then <b>Authorize access</b>, and pick your account.</li>
+<li>Google will say it hasn’t verified this app. That’s expected, because the script is now your own private project. Click <b>Advanced</b>, then <b>Go to Beekashift</b>, and allow access.</li>
+<li>Copy the <b>Web app URL</b>. It ends in <code>/exec</code>. Keep it somewhere safe for the next part.</li>
+</ol>
+<div class="box">
+<p><b>What you’re allowing.</b> Google’s screen describes broad access to your Drive, more than the script needs. It only uses the Beekashift files and folders it creates. It also asks to connect to an external service, which is only used for phone notifications.</p>
+<p><b>What “Anyone” means.</b> It lets your staff reach the script without a Google account. They still can’t see the schedule without a code, and too many wrong codes pauses sign-in for a few minutes.</p>
+</div>
+
+<h2 id="connect">2. Connect Beekashift to it</h2>
+<p>Do this right after part 1. Until it’s done, anyone who has your Web app URL could set it up before you do.</p>
+<ol>
+<li>Download the starter file. It’s a blank restaurant with one manager, so you don’t have to clear out made-up staff.
+<div class="row"><a class="btn" href="beekashift-starter.json" download="beekashift-starter.json">Download the starter file</a></div></li>
+<li><a href="../../shiftable/" target="_blank" rel="noopener">Open Beekashift</a> and click <b>Connect your workplace</b>, under the number pad.</li>
+<li>Paste your Web app URL and click <b>Connect</b>.
+<figure style="max-width:460px"><img src="img/connect.webp" width="920" height="536" loading="lazy" alt="The Connect your workplace window with a Web app URL pasted in and a Connect button"><figcaption>Paste the URL that ends in /exec.</figcaption></figure></li>
+<li>Under <b>Upload a backup file</b>, choose the starter file you downloaded.
+<figure style="max-width:420px"><img src="img/upload.webp" width="920" height="1060" loading="lazy" alt="The Set up your workplace window with two choices: upload a backup file, or start with sample data"><figcaption>Use the top box. “Start with sample data” adds made-up staff you’d have to remove.</figcaption></figure></li>
+<li>Sign in with <b>1111</b>. Beekashift asks you to pick your own 4-digit code right away. After that, 1111 stops working.</li>
+</ol>
+
+<h2 id="restaurant">3. Add your restaurant’s details</h2>
+<h3>Your name</h3>
+<p>Open <b>Staff</b>, click <b>Edit</b> next to “Your N.” and change it to your first name and last initial, like “Robin G.” If you also work shifts, check those roles too.</p>
+<h3>Job roles and hours</h3>
+<p>Open <b>Settings</b>. Add, rename or remove job roles, pick the day your week starts, and set when dinner shifts begin.</p>
+<h3>How many people you need</h3>
+<p>Open <b>Staffing needs</b>. The numbers there are only examples, so change them to fit. Set up one day, then use <b>Copy</b> to fill in the others. This is also where you close a day of the week.</p>
+<h3>Reservations</h3>
+<p>Open <b>Reservations</b> to set how many guests one server can handle and how many walk-ins you expect each day. Walk-ins start at zero. If you’d rather set server numbers yourself, uncheck <b>From reservations</b> in Staffing needs.</p>
+<h3>Your staff</h3>
+<ol>
+<li>In <b>Staff</b>, click <b>+ Add employee</b>.</li>
+<li>Enter their first name and last initial only, then their roles, shift limits and any days they can’t work.</li>
+<li>For another manager, check <b>Manager access</b>. It’s worth having at least two, in case one gets locked out.</li>
+<li>Click <b>Save</b>. You’ll see a temporary code. Write it down before you close the window, because it’s only shown once.</li>
+</ol>
+<figure style="max-width:460px"><img src="img/tempcode.webp" width="920" height="608" loading="lazy" alt="A window showing the temporary code 5896 for Sam R."><figcaption>Each person gets a temporary code, then picks their own the first time they sign in.</figcaption></figure>
+<p>Missed one? Click <b>Edit</b> next to their name, then <b>New temporary code</b>.</p>
+
+<h2 id="invite">4. Invite your staff</h2>
+<ol>
+<li>Build your first week in <b>Schedule</b>, then click <b>Post schedule</b>. Staff can’t see it until you post it.</li>
+<li>Open <b>Settings</b>. Under <b>Workplace connection</b>, click <b>Copy staff link</b>.
+<figure style="max-width:340px"><img src="img/stafflink.webp" width="582" height="582" loading="lazy" alt="The Workplace connection card with a Copy staff link button"><figcaption>The staff link is different from your Web app URL.</figcaption></figure></li>
+<li>Send the link to your staff, and give each person their own temporary code privately.</li>
+</ol>
+<div class="box">
+<p><b>A message you can send</b></p>
+<p id="msg">We’re using Beekashift for the schedule. Open this link on your phone: [paste staff link]. Sign in with the 4-digit code I give you, then pick your own. To keep it handy, open the link and add it to your Home Screen.</p>
+</div>
+<figure style="max-width:260px"><img src="img/phone.webp" width="780" height="1560" loading="lazy" alt="Beekashift on a phone, showing the sign-in number pad"><figcaption>What staff see when they open the link.</figcaption></figure>
+<p>The link only connects a phone to your restaurant. It doesn’t sign anyone in. Only share it with your team.</p>
+
+<h2>If something goes wrong</h2>
+<details><summary>“Couldn’t reach that script”</summary><p>Check that you copied the whole Web app URL and that it ends in <code>/exec</code>. Then, in your Google script, open <b>Deploy → Manage deployments</b> and make sure access is set to <b>Anyone</b>.</p></details>
+<details><summary>I don’t see “Anyone” as a choice</summary><p>Some work or school Google accounts block it. Ask whoever manages the account to allow it, or use a regular Gmail account for the business.</p></details>
+<details><summary>Someone forgot their code</summary><p>A manager opens <b>Staff</b>, clicks <b>Edit</b> next to their name, then <b>New temporary code</b>.</p></details>
+<details><summary>I’m the only manager and I’m locked out</summary><p>Open your Beekashift script at script.google.com. Near the top, put your name between the quotes on the <code>RESET_NAME</code> line, exactly as it appears in Beekashift, and save. Choose <b>resetCode</b> in the menu next to <b>Run</b>, then click <b>Run</b>. Your temporary code appears in the <b>Execution log</b>. Afterward, clear your name from that line and save again.</p></details>
+<details><summary>Can we get phone notifications?</summary><p>Not with this setup yet. They need an extra connection on my end. The schedule, requests and chat all work without them.</p></details>
+<details><summary>How do I get script updates?</summary><p>Copy the newest script from this page, paste it over the old one and save. Then go to <b>Deploy → Manage deployments</b>, click the pencil, set Version to <b>New version</b>, and click <b>Deploy</b>. Don’t create a new deployment, or your links will change.</p></details>
+
+<h2>Where your information is kept</h2>
+<p>The schedule is saved in your Google Drive as <b>Beekashift data.json</b>, with chat in its own file and automatic backups in a <b>Beekashift backups</b> folder. Don’t edit or delete these files. I don’t have a copy and can’t recover them for you.</p>
+<p>You’re responsible for who gets access and for following the work and privacy laws where you are. The full Privacy Policy and Terms of Use are at the bottom of every page in the app.</p>
+
+<div class="box"><p><b>Stuck, or have an idea?</b></p><p>Email <a href="mailto:beekadrill@gmail.com?subject=Beekashift%20setup">beekadrill@gmail.com</a> and tell me which step you’re on. Please don’t send your sign-in code or Web app URL.</p></div>
+</main>
+<footer class="wrap">© 2026 Beekadrill. All rights reserved. · <a href="../../privacy/">Privacy</a> · <a href="../../terms/">Terms of Use</a></footer>
+<script>
+(function(){
+  var btn=document.getElementById('copy'),said=document.getElementById('said'),code='';
+  var get=fetch('../../shiftable/apps-script/Code.gs',{cache:'no-cache'}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(t){code=t}).catch(function(){});
+  function fail(){said.textContent='Copying didn’t work here. Click “View it instead”, select everything on that page and copy it.'}
+  btn.onclick=function(){
+    if(!code||!navigator.clipboard){fail();return}
+    navigator.clipboard.writeText(code).then(function(){said.textContent='Copied. Now paste it into your Google script.'},fail);
+  };
+})();
+</script>
+</body>
+</html>
