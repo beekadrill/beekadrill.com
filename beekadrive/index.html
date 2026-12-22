@@ -1511,7 +1511,7 @@ $('m-card').onclick=e=>{const b=e.target.closest('[data-l]');if(b)openLesson(b.d
    One small Google AdSense banner at the very end of the "Read a plug" and "Specs" tabs, below everything there.
    Never in a lesson, the log or over the 3D view, so it can't be tapped by accident. Not shown in the installed app.
    To turn ads off, empty AD.slot. */
-const AD={client:'ca-pub-2496586681205247',slot:'7160252675',hosts:['beekadrill.com']},adDone={};
+const AD={client:'ca-pub-2496586681205247',slot:'8113223763',hosts:['beekadrill.com']},adDone={};
 const adFor=t=>{const box=$('ad-'+t);if(!box||adDone[t]||!AD.slot||location.protocol!=='https:'||!AD.hosts.includes(location.hostname.replace(/^www\./,''))||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||store.get('terms',0)<TERMS)return;adDone[t]=1;box.hidden=false;
  const w=300,h=250;box.setAttribute('aria-label','Advertisement');box.innerHTML=`<p>Advertisement</p><ins class="adsbygoogle" style="display:inline-block;width:${w}px;height:${h}px" data-ad-client="${AD.client}" data-ad-slot="${AD.slot}"></ins>`;
  const ins=box.querySelector('ins');new MutationObserver(()=>{if(ins.dataset.adStatus==='unfilled')box.hidden=true}).observe(ins,{attributes:true,attributeFilter:['data-ad-status']});
