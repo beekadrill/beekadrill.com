@@ -1,7 +1,7 @@
 {
   "name": "Beekadrill",
   "short_name": "Beekadrill",
-  "description": "Small apps made with AI and feedback from the people who use them.",
+  "description": "Free apps made with AI and feedback from the people who use them.",
   "start_url": "/",
   "scope": "/",
   "display": "browser",

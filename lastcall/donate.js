@@ -33,12 +33,12 @@
   sheet.className='sheet';sheet.id='donateSheet';sheet.hidden=true;
   sheet.innerHTML='<div class="panel" role="dialog" aria-modal="true" aria-labelledby="donateTitle">'+
     '<div class="dh">'+heart.replace('width="16" height="16"','')+'<h2 id="donateTitle" tabindex="-1" style="margin:0;outline:none">Support Last Call</h2></div>'+
-    '<p>Last Call is free to use, and it always will be. If it makes your nights a little easier, donations are always welcome and help keep it going. Thank you!</p>'+
+    '<p>Last Call is free to use. If it makes your nights a little easier, donations are always welcome and help keep it going. Thank you!</p>'+
     '<div class="pay">'+
       '<a class="btn" href="'+venmoUrl+'" target="_blank" rel="noopener">Venmo <span>@'+VENMO+'</span></a>'+
       '<a class="btn" href="'+cashUrl+'" target="_blank" rel="noopener">Cash App <span>$'+CASHAPP+'</span></a>'+
     '</div>'+
-    '<p class="muted" style="margin:0 0 12px">Opens Venmo or Cash App. Donations are completely optional and everything in Last Call stays free.</p>'+
+    '<p class="muted" style="margin:0 0 12px">Opens Venmo or Cash App. Donations are completely optional and never required to use Last Call.</p>'+
     '<button class="btn ghost" id="donateClose" type="button">Maybe later</button></div>';
   document.body.appendChild(sheet);
 
