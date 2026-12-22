@@ -3,10 +3,10 @@
      <aside class="site-ad" aria-label="Advertisement"></aside>
      <script src="/site-ads.js" defer></script>
    Keep it away from buttons and links. It takes up no space until Google actually fills it.
-   To turn these ads off everywhere, empty SLOT. */
+   SLOT is the AdSense ad unit named "Website". To turn these ads off everywhere, empty it. */
 (function(){
   'use strict';
-  var CLIENT='ca-pub-2496586681205247', SLOT='7160252675';
+  var CLIENT='ca-pub-2496586681205247', SLOT='5117706987';
   var box=document.querySelector('.site-ad');
   if(!box||!SLOT||location.protocol!=='https:'||location.hostname.replace(/^www\./,'')!=='beekadrill.com')return;
   if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches)return;
