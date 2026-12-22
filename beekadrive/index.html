@@ -663,7 +663,7 @@ const conds={
  worn:{n:'Worn out',c:'#a08d75',l:'Normal color, but rounded electrodes and a wide gap.',m:'High miles. The coil has to work harder to jump the gap.',d:'Replace all four together.'}};
 
 /* ---------- 3D ---------- */
-const T=window.THREE, hx=[-14.1,-4.7,4.7,14.1];
+const gl3=(()=>{try{const c=document.createElement('canvas');return!!(c.getContext('webgl2')||c.getContext('webgl'))}catch{return false}})(),T=gl3&&window.THREE, hx=[-14.1,-4.7,4.7,14.1];
 const FULL={oil:1,cool:1,resl:1,atl:1,wn0:1,wn1:1};let P={...FULL};for(const k of'lt tir str clp lnr lob loc nlo glo hib hic nhi ghi tus tub ntu gtu sms smb nsm gsm rst brs brb nbr gbr res reb nre gre rts rtb nrt grt crp scw Llo Lhi Ltu Lsm Lbr Lrt Lre Lcb tow wa0 wa1 wo0 wo1 wn0 wn1 wt0 wt1 shm arm dns dnb dmp newdm swb lkt lko newlk lbr lbf lao newla ubb uao newua bn brm hbp brg snp grd scr rc flip ram hin hide newbr newsn sns trn trs ubn ubs kof axm stk axn lkn lnk fkn fpb fk cot csn lca bjt kn axi pry newax newnt nring rear rl pbk cor ctn sqz whl wnut hb cbL cbU cal pdi pdo newpd kbL kbU brk rsc rot newrot newclip pist clamp cw bside tens bwr belt newbt spw spt rcap rdr rfl resv newk fan fat atd atp afl newat cut run cover tool dip cap car under chock jack lift stand tray drain flow filt newf wr oilnew fun pour pcvv pinch hose pcv newp qt ac0 ac1 ac2 lid af newa dash glove damp hang ctray cfil newc neg pos hn0 hn1 hold batt newb'.split(' '))P[k]=0; for(let i=0;i<4;i++)for(const k of['cb','cn','bt','co','pl','fr'])P[k+i]=0;
 let tw=[],dirty=true,cond='ok',tab='lesson',cur=0,done=new Set(),active=0,pose=()=>{},anchor=()=>null,cam,api=null;
 const to=(k,v,delay=0,ms=650)=>{tw=tw.filter(t=>t.k!==k||t.t0<performance.now()+delay&&t.seq);tw.push({k,v,t0:performance.now()+(calm?0:delay),ms:calm?1:ms,from:null,seq:true})};
@@ -1285,7 +1285,7 @@ const frame=(force)=>{const now=performance.now(),dt=Math.min(.05,(now-lt)/1000)
 api={mapBuild,mapFocus,mM,go,setTip,frame,last:()=>last,stop:()=>{stopped=true}};let stopped=false;
 const loop=()=>{if(!stopped){frame();requestAnimationFrame(loop)}};
 setTip();requestAnimationFrame(loop);$('load').remove();
-}else $('load').textContent='The 3D engine could not load. The written steps still work. Check your connection and reload.';
+}else $('load').textContent='The 3D view can\'t run in this browser. The written steps still work. Check your connection and reload, or try another browser.';
 
 /* ---------- lesson logic ---------- */
 let tq=0,held=false,tapped=new Set();
