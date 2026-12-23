@@ -83,6 +83,8 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .pad{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;width:min(340px,100%)}
 .pad button{height:72px;font-size:28px;font-weight:500;border-radius:16px}
 .pad .ghost{font-size:16px;color:var(--mut)}
+.foot .donl{color:var(--acc);font-weight:600}.foot .donl span{font-size:1.05em}
+.dpay{display:grid;gap:10px}.dpay a{display:flex;align-items:center;justify-content:space-between;min-height:48px;padding:0 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:650;text-decoration:none}.dpay a span{font-weight:500;opacity:.9}
 .ncard,.ccard{display:flex;flex-direction:column;gap:10px}
 .clist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}.clist li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 0;border-top:1px solid var(--line)}.clist li:first-child{border-top:0}.clist button{min-height:40px;white-space:nowrap}.ncard h2,.ccard h2{font-size:19px}.ncard summary{cursor:pointer;font-weight:600;font-size:14px;padding:4px 0}.nlist{display:flex;flex-direction:column;gap:2px;margin:6px 0}.ncard label.nrow{display:flex;flex-direction:row;justify-content:flex-start;text-align:left;gap:12px;align-items:center;font-size:15px;font-weight:400;color:var(--ink);min-height:44px;margin:0}.ncard label.nrow input{width:20px;height:20px;min-height:0;flex:none;margin:0;accent-color:var(--acc)}
 .team{max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:14px}
@@ -266,6 +268,7 @@ terms:{title:'Terms of Use',html:`
 <h3>12. Contact</h3>
 <p>Questions about these terms can be sent to the app's maker through beekadrill.com.</p>`}
 };
+const VENMO='beekadrill',CASHAPP='beekadrill';
 const FEEDBACK='https://forms.gle/7gmksLh3h1X3CMcJ9';
 const COPY='© 2026 Beekadrill. All rights reserved.';
 /* Google AdSense: paste your publisher ID (ca-pub-…) and one display ad unit's slot ID to turn ads on.
@@ -310,7 +313,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,pickMode=null;
-const APP_VER=55;
+const APP_VER=57;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -409,6 +412,7 @@ function phoneSettings(){
   ${notifCard()}
   <div class="card ccard"><h2>Sign-in codes</h2><div class="muted" style="font-size:13px">Give someone a new temporary code if they forget theirs. They'll pick their own the next time they sign in. Codes can't be looked up, not even by managers.</div>
   <ul class="clist">${L.map(e=>{const me=e.id===who,st=codeState(e);return `<li><div><b>${esc(e.name)}</b>${me?' <span class="ptag">You</span>':e.mgr?' <span class="ptag">Manager</span>':''}<div class="muted ${st==='none'?'warn':''}" style="font-size:12px">${me?'Only you know your code':CODE_TXT[st]}</div></div>${me?`<button data-act="chcode">Change my code</button>`:`<button data-act="asktmp" data-id="${esc(e.id)}">${st==='none'?'Give a code':'New code'}</button>`}</li>`}).join('')}</ul></div>
+  <div class="card ccard"><h2>Support Beekashift</h2><div class="muted" style="font-size:13px">Beekashift is made by one person. Donations help keep it going.</div><div class="row"><button data-act="donate"><span aria-hidden="true" style="color:var(--acc)">♥</span> Donate</button></div></div>
   <div class="card ccard"><h2>Backups</h2><div class="muted" style="font-size:13px">Saved copies of the schedule you can go back to.</div><div class="row"><button data-tab="backups">Open backups</button></div></div></div>`;
 }
 function codeCard(){return `<div class="card ccard"><h2>Sign-in code</h2><div class="muted" style="font-size:14px">Pick a new 4-digit code any time. Only you will know it.</div><div class="row"><button data-act="chcode">Change my code</button></div></div>`}
@@ -803,11 +807,11 @@ function mgrApp(){
   const p=pending();
   if(narrow.matches){
     if(!['today','req','team','me','mset','backups'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['mset','Settings']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='mset'?phoneSettings():tab==='backups'?`<div><button class="ghost" data-tab="mset" style="min-height:40px;padding:0 4px">‹ Settings</button></div>`+backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['mset','Settings']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='mset'?phoneSettings():tab==='backups'?`<div><button class="ghost" data-tab="mset" style="min-height:40px;padding:0 4px">‹ Settings</button></div>`+backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div style="margin-top:6px"><button data-act="donate" class="donl"><span aria-hidden="true">♥</span> Donate</button></div><div class="copy">${COPY}</div></div></main>`;
   }
   if(tab==='today')tab='sched';
   const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
-  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Chat',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Chat',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div style="margin-top:6px"><button data-act="donate" class="donl"><span aria-hidden="true">♥</span> Donate</button></div><div class="copy">${COPY}</div></div></main>`;
 }
 function coverage(){
   return `<section class="days" aria-label="Coverage by day">${DAYS.map((l,d)=>{
@@ -1028,6 +1032,7 @@ function settingsView(){
    <div class="muted" style="font-size:13px">Beekashift only stores each employee's first name and last initial, plus their work schedule details. Everyone can read these from the sign-in screen and the bottom of each page.</div>
    <button data-act="legal" data-id="privacy">Privacy Policy</button><button data-act="legal" data-id="terms">Terms of Use</button></div>
    <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Feedback</h2><div class="muted" style="font-size:13px">Found a bug or have an idea? Everyone can reach this form from the bottom of each page.</div><a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-weight:600;padding:10px 0">Open the feedback form ↗</a></div>
+   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Support Beekashift</h2><div class="muted" style="font-size:13px">Beekashift is made by one person. Donations help keep it going.</div><div class="row"><button data-act="donate"><span aria-hidden="true" style="color:var(--acc)">♥</span> Donate</button></div></div>
    ${notifCard()}${codeCard()}</aside></div>`;
 }
 function staffView(){
@@ -1047,7 +1052,7 @@ function empApp(){
   if(!['me','today','open','off','team'].includes(tab))tab='me';
   const opens=S.open.filter(o=>o.status==='open'&&o.from!==who&&!closedOn(o.date)&&o.date>=todayIso()).sort((a,b)=>a.date.localeCompare(b.date));
   const body=tab==='me'?myWeek(me)+notifCard()+codeCard():tab==='today'?todayView():tab==='open'?openView(me,opens):tab==='team'?teamView():offView(me);
-  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off'],['team','Chat',boardUnread()]])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div class="copy">${COPY}</div></div></main>`;
+  return topBar([['me','My shifts'],['today','Today'],['open','Open shifts',opens.filter(o=>!(o.denied||[]).includes(who)&&o.claim!==who).length],['off','Time off'],['team','Chat',boardUnread()]])+`<main style="max-width:720px">${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div style="margin-top:6px"><button data-act="donate" class="donl"><span aria-hidden="true">♥</span> Donate</button></div><div class="copy">${COPY}</div></div></main>`;
 }
 function myWeek(me){
   const draft=me.mgr,src=draft?S.shifts:S.posted,unposted=!S.postedAt||S.dirty;
@@ -1141,6 +1146,13 @@ function modalView(){
     <div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Start with sample data</b><div class="muted" style="font-size:13px">Sample staff to replace with your own. Sign in with 1111 to start, then change that code on the Staff tab.</div><button data-act="setupdemo">Start with sample data</button></div>
     ${modal.err?`<div class="warnl">${esc(modal.err)}</div>`:''}
     <div class="row" style="justify-content:flex-end"><button data-act="setupcancel">Cancel</button></div></div></div>`}
+  if(modal.type==='donate'){
+    return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Support Beekashift"><h2 style="font-size:22px"><span aria-hidden="true" style="color:var(--acc)">♥</span> Support Beekashift</h2>
+    <div style="font-size:15px">I make Beekashift on my own, with the help of AI and feedback from people like you. If it makes your work a little easier, donations are always welcome and help me keep building. Thank you!</div>
+    <div class="dpay"><a href="https://venmo.com/u/${encodeURIComponent(VENMO)}" target="_blank" rel="noopener">Venmo <span>@${VENMO}</span></a><a href="https://cash.app/$${encodeURIComponent(CASHAPP)}" target="_blank" rel="noopener">Cash App <span>$${CASHAPP}</span></a></div>
+    <div class="muted" style="font-size:13px">Opens Venmo or Cash App. Donations are completely optional and never required to use Beekashift.</div>
+    <div class="row" style="justify-content:flex-end"><button data-act="close">Maybe later</button></div></div></div>`;
+  }
   if(modal.type==='showcode'){
     return `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Temporary code"><h2 style="font-size:22px">Temporary code for ${esc(modal.name)}</h2>
     <div style="font-size:44px;font-weight:700;letter-spacing:.18em;text-align:center;font-variant-numeric:tabular-nums;background:var(--soft);border-radius:12px;padding:10px 0">${esc(modal.code)}</div>
@@ -1293,6 +1305,7 @@ app.addEventListener('click',ev=>{
     editemp(){modal={type:'emp',e:JSON.parse(JSON.stringify(emp(id)))};render()},
     tmpcode(){keepEmpForm();const e=modal.e;if(!e.name.trim()){toast('Add a name first');return}if(!e.roles.length){toast('Pick at least one role');return}
       S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id);if(i<0)S.emps.push(e);else S.emps[i]=e;modal=null;save();render();issueTmp(e.id)},
+    donate(){modal={type:'donate'};render()},
     asktmp(){const e=emp(id);if(!e)return;modal={type:'confirm',title:`New code for ${e.name}?`,body:codeState(e)==='none'?`You'll get a temporary code to give ${e.name}.`:`Their current code stops working right away. You'll get a temporary code to give them, and they'll pick their own when they sign in.`,act:'dotmp',btn:'Get code',pid:e.id};render()},
     dotmp(){const pid=modal?.pid;modal=null;render();issueTmp(pid)},
     chcode(){pickMode={step:1,first:'',why:'change',back:tab};code='';errMsg='';modal=null;render()},
