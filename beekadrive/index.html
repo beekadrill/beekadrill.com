@@ -1910,6 +1910,8 @@ const openLesson=k=>{L=k;steps=lessons[k].steps;store.set('app.lesson',k);done=n
 $('pick').onchange=e=>{if(e.target.value)openLesson(e.target.value);else open('map')};
 
 pickCond('ok');lgInit();setPick();done=new Set(store.get(L+'.done',[]));show(store.get(L+'.step',0));spInit();if(gdBack)setTimeout(()=>open('log'));open('map');
+/* ?lesson=plug in the address opens that lesson, for links from the written lesson pages */
+{const q=new URLSearchParams(location.search).get('lesson');if(!gdBack&&q&&Object.hasOwn(lessons,q))openLesson(q)}
 if(store.get('terms',0)<TERMS){const g=$('gate'),a=$('app');g.hidden=false;a.inert=true;$('gt').focus();$('gok').onclick=()=>{store.set('terms',TERMS);g.hidden=true;a.inert=false}}
 }
 if('serviceWorker'in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
