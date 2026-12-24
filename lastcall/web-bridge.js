@@ -1,5 +1,5 @@
 /* Last Call on the web (iPhone, iPad, any browser).
-   Stands in for the Android app's native bridge so the same Google Drive sync works here.
+   Provides the Google Drive sync bridge (its name, window.Android, is left over from the old Android app).
    Your entries stay on this device and in your own Google Drive. Requests go straight from this
    device to Google; the site that hosts these files never sees your data or your Google sign-in
    (Google returns it after the "#" in the address, which browsers never send to the server). */
