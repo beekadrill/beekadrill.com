@@ -100,7 +100,7 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
 <nav class="nav" aria-label="Site"><a href="../">Apps</a><a href="../articles/">Articles</a></nav></header>
 <main class="wrap"><article class="doc">
 <h1>Privacy</h1>
-<p class="muted">Last updated December 22, 2026</p>
+<p class="muted">Last updated December 24, 2026</p>
 
 <p>Beekadrill is one person who makes apps with the help of AI and feedback from the people who use them. This page covers
 beekadrill.com and the apps on it. The short version:</p>
@@ -120,6 +120,15 @@ beekadrill.com and the apps on it. The short version:</p>
 and is never sent to this website. You can remove the app's access any time in your
 <a href="https://myaccount.google.com/connections">Google Account</a>.</li>
 <li>Backups and exports are files you save yourself; they aren't uploaded anywhere.</li>
+<li><b>Bill reminders are optional and off until you turn them on</b>, one device at a time. Before anything is shared, the app lists exactly what will be.
+If you turn them on, Last Call's reminder server (run by Beekadrill on Google Apps Script) keeps only: a notification address for that device
+(a random ID from Google's Firebase Cloud Messaging, not your phone number), a fingerprint of a random key the device makes, the time of your next reminder
+rounded to the hour, and the day the device last checked in. It never gets bill names, amounts, due dates, how many bills you have, your time zone,
+your name or email, or anything else you enter. At the reminder time the server sends an empty alert, and your device writes the message from the bills saved on it.
+Google delivers the alerts (and Apple, on Apple devices); they see only an empty message. Like any website, Google sees your device's internet address when it contacts
+the server, which doesn't keep it. Beekadrill could see the stored addresses and times, but nothing says whose they are or what they're for.
+Turning reminders off deletes the device's entry right away, and entries for devices that haven't checked in for 60 days are deleted automatically.
+The server's code is public on <a href="https://github.com/beekadrill/beekadrill.com/tree/main/lastcall/apps-script">GitHub</a>.</li>
 <li>Last Call works the same way when you add it to your Home Screen or install it, and shows no ads there.</li>
 </ul>
 

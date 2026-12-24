@@ -2,7 +2,7 @@
    See README.txt, "Google Drive sync". */
 window.LASTCALL_GOOGLE_CLIENT_ID = '874649761458-27r2l0qs4ok0f0tu8spkkdce5io930m7.apps.googleusercontent.com';
 
-/* Ads (Google AdSense) - shown only on the website, never in the Windows or Android apps.
+/* Ads (Google AdSense) - shown in the browser, not in the installed Home Screen app.
    Leave client/slot empty to show no ads. See the AdSense steps in the chat / README. */
 window.LASTCALL_ADS = {
   client: 'ca-pub-2496586681205247',                  // your publisher ID, like 'ca-pub-1234567890123456'
@@ -13,3 +13,16 @@ window.LASTCALL_ADS = {
 
 /* Feedback: paste your Google Form's link between the quotes to show a "Send feedback" button. */
 window.LASTCALL_FEEDBACK_URL = 'https://forms.gle/DkipyvbNfPFGFJW27';
+
+/* Bill reminders (optional). Until all of these are filled in, reminders stay hidden.
+   See lastcall/apps-script/README.md for the setup steps. These values are public; no secrets go here. */
+window.LASTCALL_REMINDERS = {
+  server: '',            // the reminder server's web app address, ending in /exec
+  firebase: {            // from your "lastcall" Firebase project: Project settings > General > Your apps
+    apiKey: '',
+    projectId: '',
+    messagingSenderId: '',
+    appId: '',
+    vapidKey: ''         // Project settings > Cloud Messaging > Web Push certificates
+  }
+};

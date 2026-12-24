@@ -150,6 +150,7 @@ label.fl input,label.fl select{min-height:46px;border:1px solid var(--line);bord
 .shiftbox{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
 .shiftbox .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
 .acts{display:grid;gap:10px;margin-top:14px}
+.linkish{background:none;border:0;padding:0;font:inherit;color:var(--accT);text-decoration:underline;cursor:pointer}
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .empty{text-align:center;padding:26px 10px}
 .empty p{color:var(--mut);margin:6px 0 16px}
@@ -290,6 +291,7 @@ async function connect(){if(APP)return;loadTimer=setTimeout(()=>{if(!ready&&clou
   col=db.collection('data/users/'+uid);
   col.onSnapshot(onSnap,e=>{if(e&&NOWRITE.includes(e.code)){goDevice();return}cloud='error';clearTimeout(loadTimer);render()})}
 let tab='cal';try{tab=localStorage.getItem(KEY+'.tab')||'cal'}catch(e){}
+if(new URLSearchParams(location.search).get('tab')==='bills'){tab='bills';try{history.replaceState(null,'',location.pathname)}catch(e){}}   /* opened from a bill reminder */
 const now=new Date();let cy=now.getFullYear(),cm=now.getMonth(),yy=now.getFullYear();
 
 function toast(t){const el=$('toast');el.textContent=t;el.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>el.hidden=true,2200)}
@@ -549,6 +551,7 @@ function renderSettings(){const sc=S.settings.scheme||'ember',md=S.settings.mode
   <button class="btn ghost small" id="addJob">+ Add a job</button></div>
   <div class="card"><div class="f">${sel('dueDays','Warn me about bills due within',[['0','Off'],['1','1 day'],['3','3 days'],['5','5 days'],['7','7 days']],String(dueLead()),'full')}</div>
   <p class="muted" style="margin:8px 0 0">Unpaid bills show up at the top of the Calendar and Bills screens, with a Paid button. Bills set to autopay are left out.</p></div>
+  <div class="card" id="remindBox" hidden></div>
   <h2>Your data</h2><div class="card"><p style="margin-top:0" id="dataMsg">${APP?dataMsg():cloud==='device'?"<b>Saved on this device only.</b> Your entries stay in this browser. For best results, add it to your Home Screen (steps below) and always open it from there. Clearing your browser's website data erases it, so save a backup now and then.":cloud==='ok'?"<b>Saved to your Claude account.</b> Only you can see it, and it's there on any phone or computer where you open this app.":'<b>Not connected to your account right now.</b> Entries may not be kept after you close the app.'}${cloud==='ok'?' A backup file is still a good idea now and then.':''}</p>
   <div id="driveBox"></div>
   <div class="acts"><button class="btn" id="exp">Save a backup file</button><button class="btn ghost" id="csv">Export shifts for Google Sheets (CSV)</button>
@@ -682,6 +685,7 @@ function bindSettings(){document.querySelectorAll('[data-sc]').forEach(b=>b.oncl
     ask.hidden=false;ask.innerHTML=`<b>Remove ${esc(jobName(j))}?</b> ${n?(n>1?`${n} shifts tagged with it keep their numbers but will use your main wage.`:'1 shift tagged with it keeps its numbers but will use your main wage.'):''}<div class="two" style="margin-top:8px"><button class="btn danger small" id="jobYes">Remove</button><button class="btn ghost small" id="jobNo">Keep</button></div>`;
     $('jobNo').onclick=()=>{ask.hidden=true};$('jobYes').onclick=()=>{S.settings.jobs=jobs().filter(x=>x.id!==j.id);save();render();toast('Job removed')}});
   $('addJob').onclick=()=>{S.settings.jobs=[...jobs(),{id:uid(),name:'',wage:''}];save();render();const n=[...document.querySelectorAll('[id^="jn-"]')].pop();n&&n.focus()};
+  drawRemind();
   $('dueDays').onchange=()=>{S.settings.dueDays=v('dueDays');save();toast(v('dueDays')==='0'?'Bill warnings off':'Bill warnings on')};
   drawDrive();
   const stamp=key(new Date());
@@ -836,9 +840,103 @@ function render(){if(!VIEWS[tab])tab='cal';pendingRender=false;applyLook(S.setti
   curJF=(tab==='cal'||tab==='year')&&jobs().length?jf:'all';
   $('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button data-tab="${id}"${id===tab?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;try{localStorage.setItem(KEY+'.tab',tab)}catch(e){}render();window.scrollTo(0,0)});
-  $('app').innerHTML=VIEWS[tab][0]();VIEWS[tab][1]();
+  $('app').innerHTML=VIEWS[tab][0]();VIEWS[tab][1]();remindSoon();
   document.querySelectorAll('[data-jf]').forEach(b=>b.onclick=()=>{jf=b.dataset.jf;try{localStorage.setItem(KEY+'.jf',jf)}catch(e){}render()});
   document.querySelectorAll('[data-paid]').forEach(b=>b.onclick=()=>{const mk=b.dataset.mk,id=b.dataset.paid,bl=S.bills.find(x=>x.id===id)||S.yearly.find(x=>x.id===id)||{};S.paid[mk]=S.paid[mk]||{};S.paid[mk][id]=num(bl.amt);save();render();toast('Marked paid')});$('dnOk')&&($('dnOk').onclick=()=>{lsSet('dn',1);render()});$('migrate')&&($('migrate').onclick=()=>{cloudSave();render();toast('Saved to your account')})}
+/* ---------- bill reminders: opt-in, one device at a time ----------
+   The reminder server (apps-script/Code.gs) only ever gets this device's notification address, a random key
+   and the next time to remind, rounded to the hour. At that time it sends an empty wake-up; sw.js then writes
+   the alert from the bills saved here and reports the next time. Bill names, amounts and dates stay here. */
+const RC=window.LASTCALL_REMINDERS||{},RFB=RC.firebase||{},FBJS='https://www.gstatic.com/firebasejs/10.12.2/';
+const RSRV=(u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u)?u:'')(String(RC.server||'').trim());
+const RON=!!(RSRV&&RFB.apiKey&&RFB.projectId&&RFB.appId&&RFB.messagingSenderId&&RFB.vapidKey)&&window.isSecureContext;
+const RKEY=KEY+'.remind',rIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1);
+const rStandalone=()=>navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
+const rCan=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+let R={on:false};try{R=JSON.parse(localStorage.getItem(RKEY))||R}catch(e){}
+const rKeep=()=>{try{localStorage.setItem(RKEY,JSON.stringify(R))}catch(e){}};
+const rPerm=async()=>{try{const q=await navigator.permissions.query({name:'notifications'});if(q&&q.state)return q.state==='prompt'?'default':q.state}catch(e){}return Notification.permission};
+const rLead=()=>R.lead===undefined?1:R.lead,rHour=()=>R.hour===undefined?9:R.hour;
+const rRand=n=>btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(n)))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+/* the store sw.js reads (this device only) */
+const rDb=()=>new Promise((ok,no)=>{const q=indexedDB.open('lastcall-remind',1);q.onupgradeneeded=()=>q.result.createObjectStore('kv');q.onsuccess=()=>ok(q.result);q.onerror=()=>no(q.error)});
+async function rGet(){try{const db=await rDb();return await new Promise(ok=>{const q=db.transaction('kv').objectStore('kv').get('s');q.onsuccess=()=>ok(q.result||null);q.onerror=()=>ok(null)})}catch(e){return null}}
+async function rPut(v){try{const db=await rDb();return await new Promise(ok=>{const tx=db.transaction('kv','readwrite'),o=tx.objectStore('kv');v?o.put(v,'s'):o.delete('s');tx.oncomplete=()=>ok(true);tx.onerror=()=>ok(false)})}catch(e){return false}}
+/* upcoming reminder times for unpaid, non-autopay bills over the next 4 months: [{at, due:{'YYYY-MM-DD':count}}] */
+function remindPlan(nowMs){const lead=rLead(),hr=rHour(),t=new Date(nowMs),by={};
+  for(let off=0;off<4;off++){const y=t.getFullYear()+Math.floor((t.getMonth()+off)/12),m=(t.getMonth()+off)%12,dim=new Date(y,m+1,0).getDate();
+    for(const b of billsFor(y,m)){if(b.paid||!has(b.day)||b.auto==='Yes')continue;
+      const d=Math.min(Math.max(1,Math.round(num(b.day))),dim),at=Math.floor(new Date(y,m,d-lead,hr).getTime()/36e5)*36e5;
+      if(at<=nowMs)continue;const due=key(new Date(y,m,d));(by[at]=by[at]||{at,due:{}}).due[due]=(by[at].due[due]||0)+1}}
+  return Object.values(by).sort((a,b)=>a.at-b.at)}
+async function rApi(body){const r=await fetch(RSRV,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}
+const rLoad=src=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=no;document.head.append(x)});
+/* this device's notification address, from Google's Firebase (its code loads only for reminders) */
+async function rToken(){if(!window.firebase?.messaging){await rLoad(FBJS+'firebase-app-compat.js');await rLoad(FBJS+'firebase-messaging-compat.js')}
+  const app=firebase.apps.find(a=>a.name==='lastcall')||firebase.initializeApp({apiKey:RFB.apiKey,projectId:RFB.projectId,messagingSenderId:RFB.messagingSenderId,appId:RFB.appId},'lastcall');
+  const reg=await navigator.serviceWorker.register('sw.js');await navigator.serviceWorker.ready;
+  const tok=await firebase.messaging(app).getToken({vapidKey:RFB.vapidKey,serviceWorkerRegistration:reg});if(!tok)throw new Error('no token');return tok}
+let rTimer=null,rBusy=false;
+function remindSoon(){if(!RON||!R.on&&!R.del)return;clearTimeout(rTimer);rTimer=setTimeout(remindRefresh,1200)}
+/* recompute the plan; tell the server only when the next time changes (or once a week, so it isn't deleted as unused) */
+async function remindRefresh(){if(rBusy){remindSoon();return}rBusy=true;
+  try{if(R.del){const r=await rApi({a:'del',id:R.del.id,sec:R.del.sec});if(r.ok||r.err==='key'){delete R.del;rKeep()}return}
+    if(!R.on)return;const now=Date.now(),plan=remindPlan(now),next=plan.length?plan[0].at:0,old=await rGet()||{};
+    const st={...old,plan,id:R.id,sec:R.sec,srv:RSRV,shown:(old.shown||[]).filter(a=>a>now-7*864e5)};
+    const week=7*864e5,fresh=now-(R.seen||0)<week;let tok;
+    if(now-(R.tokAt||0)>week&&await rPerm()==='granted')try{tok=await rToken()}catch(e){}
+    if(st.sent===next&&fresh&&!(tok&&tok!==R.tok)){await rPut(st);return}
+    const body={a:'set',id:R.id,sec:R.sec,at:next};if(tok&&tok!==R.tok)body.tok=tok;
+    let r=await rApi(body);
+    if(!r.ok&&r.err==='new'){tok=tok||await rToken();r=await rApi({...body,tok})}
+    if(r.ok){st.sent=next;R.seen=now;if(tok){R.tok=tok;R.tokAt=now}rKeep()}
+    await rPut(st)}
+  catch(e){}finally{rBusy=false;if($('remindBox')&&!$('remindBox').hidden&&!editing())drawRemind()}}
+function rWhen(ms){const d=new Date(ms),h=d.getHours();return `${DOW[d.getDay()]}, ${short(d)} at ${h%12||12} ${h<12?'AM':'PM'}`}
+function remindInfo(){return `<h2 id="rTitle">Here's the information used to send reminders</h2>
+  <p>Bill reminders are optional. If you turn them on, this device shares only these with Last Call's reminder server:</p>
+  <ul style="padding-left:1.2em;margin:8px 0"><li><b>A notification address for this device.</b> It's a random ID from Google's Firebase that lets Google deliver alerts here. It isn't your phone number or any account.</li>
+  <li><b>A random key made by this device,</b> so only this device can change or delete its reminders. The server keeps only a fingerprint of it.</li>
+  <li><b>The time of your next reminder,</b> rounded to the hour. Nothing says what it's for.</li>
+  <li><b>The day this device last checked in,</b> so entries for devices nobody uses are deleted after 60 days.</li></ul>
+  <p><b>Never shared:</b> bill names, amounts, due dates or how many bills you have, your time zone, shifts, tips, paychecks or anything else in Last Call, and your name or email. You don't sign in for reminders.</p>
+  <p><b>How it works:</b> at that time the server sends this device an empty alert. Last Call then writes the message itself from the bills saved here, like "2 bills are due tomorrow", and tells the server the next time.</p>
+  <p><b>Who handles it:</b> the server is run by Last Call's maker on Google's servers. The maker could see the addresses and times above, nothing more. Google delivers the alerts (and Apple, on iPhone and iPad); they see only an empty message. Like any website, Google sees this device's internet address when it contacts the server; the server doesn't keep it.</p>
+  <p><b>Turning reminders off</b> deletes this device's entry from the server right away. Each phone or computer is turned on separately.</p>
+  <p class="muted">The server's code is public: <a href="https://github.com/beekadrill/beekadrill.com/tree/main/lastcall/apps-script" target="_blank" rel="noopener">see it on GitHub</a>.</p>`}
+function drawRemind(){const el=$('remindBox');if(!el)return;if(!RON){el.hidden=true;return}el.hidden=false;
+  if(!rCan()){el.innerHTML=`<b>Bill reminders</b><p class="muted" style="margin:4px 0 0">${rIOS&&!rStandalone()?'To get bill reminders on iPhone or iPad, add Last Call to your Home Screen first (steps below), then open it from there. Needs iOS 16.4 or later.':"This browser can't show reminders. Try Chrome, Edge, Firefox or Safari."}</p>`;return}
+  const opts=[[0,'On the due date'],[1,'1 day before'],[2,'2 days before'],[3,'3 days before'],[7,'1 week before']];
+  const hours=[];for(let h=5;h<=22;h++)hours.push([h,`${h%12||12}:00 ${h<12?'AM':'PM'}`]);
+  const plan=R.on?remindPlan(Date.now()):[];
+  el.innerHTML=`<label class="toggle" for="rOn"><input type="checkbox" class="chk" id="rOn"${R.on?' checked':''}> Remind me when bills are due</label>
+  ${R.on?`<div class="warn" id="rBlocked" role="status" style="margin:6px 0 8px" hidden><b>Notifications are blocked for Last Call.</b> Allow them in your browser or phone settings to get reminders.</div>
+  <div class="f">${sel('rLead','Remind me',opts,rLead())}${sel('rHour','At',hours,rHour())}</div>
+  <p class="muted" role="status" style="margin:8px 0 0">${plan.length?'Next reminder: '+esc(rWhen(plan[0].at))+'.':'No reminders coming up.'} Autopay bills are left out. Reminders use the bills saved on this device, so open Last Call now and then to keep them current.</p>
+  <div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn ghost small" id="rTest">Send a test</button><button class="btn ghost small" id="rWhat">What's shared</button></div>`
+  :`<p class="muted" style="margin:4px 0 0">Get a notification on this device before a bill is due. Off until you turn it on. <button class="linkish" id="rWhat">What's shared</button></p>`}`;
+  $('rOn').onchange=e=>{if(e.target.checked){e.target.checked=false;remindAsk()}else remindOff()};
+  $('rWhat').onclick=()=>openSheet(`${remindInfo()}<div class="acts"><button class="btn" id="rClose">Close</button></div>`,()=>{$('rClose').onclick=closeSheet});
+  if(R.on){rPerm().then(p=>{const w=$('rBlocked');if(w)w.hidden=p!=='denied'});$('rLead').onchange=()=>{R.lead=+v('rLead');rKeep();drawRemind();remindSoon()};$('rHour').onchange=()=>{R.hour=+v('rHour');rKeep();drawRemind();remindSoon()};
+    $('rTest').onclick=async()=>{try{const r=await rApi({a:'test',id:R.id,sec:R.sec});toast(r.ok?'Test sent. It should arrive in a minute.':r.err==='slow'?'Too many tests. Try again later.':"The test didn't go through")}catch(e){toast("Couldn't reach the reminder server")}}}}
+function remindAsk(){openSheet(`${remindInfo()}<div class="acts"><button class="btn" id="rYes">Turn on reminders</button><button class="btn ghost" id="rNo">Cancel</button></div><p class="muted" id="rMsg" role="status"></p>`,()=>{
+  $('rNo').onclick=closeSheet;
+  $('rYes').onclick=async()=>{const msg=t=>{$('rMsg').innerHTML=t},btn=$('rYes');btn.disabled=true;msg('Turning on…');
+    let perm;try{perm=await Notification.requestPermission()}catch(e){perm=Notification.permission}
+    if(perm!=='granted'){btn.disabled=false;msg(perm==='denied'?'Notifications are blocked for this site. Allow them in your browser or phone settings, then try again.':'Notifications weren\'t allowed, so reminders are still off.');return}
+    try{const tok=await rToken(),id=rRand(16),sec=rRand(32),now=Date.now();
+      R={on:true,id,sec,lead:rLead(),hour:rHour()};const plan=remindPlan(now),next=plan.length?plan[0].at:0;
+      const r=await rApi({a:'set',id,sec,tok,at:next});
+      if(!r.ok)throw new Error(r.err);
+      R.tok=tok;R.tokAt=now;R.seen=now;rKeep();await rPut({plan,id,sec,srv:RSRV,sent:next,shown:[]});
+      closeSheet();drawRemind();toast('Bill reminders are on')}
+    catch(e){R={on:false};rKeep();btn.disabled=false;msg(e&&e.message==='full'?'The reminder server is full right now. Try again later.':"Couldn't turn on reminders. Check your connection and try again.")}}})}
+async function remindOff(){const was={id:R.id,sec:R.sec};R={on:false,lead:R.lead,hour:R.hour};
+  if(was.id){R.del=was}rKeep();await rPut(null);
+  try{const reg=await navigator.serviceWorker.getRegistration();const sub=reg&&await reg.pushManager.getSubscription();sub&&await sub.unsubscribe()}catch(e){}
+  try{if(R.del){const r=await rApi({a:'del',id:was.id,sec:was.sec});if(r.ok||r.err==='key'){delete R.del;rKeep()}}}catch(e){}
+  drawRemind();toast(R.del?"Reminders off. They'll be deleted from the server when you're back online.":'Reminders off and deleted from the server')}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.lc==='bills'){closeSheet();tab='bills';try{localStorage.setItem(KEY+'.tab',tab)}catch(x){}render();window.scrollTo(0,0)}});
 window.__back=()=>{if(!$('sheet').hidden){closeSheet();return true}if(tab!=='cal'){tab='cal';render();window.scrollTo(0,0);return true}return false};
 /* hook for the website's first-run welcome (welcome.js) */
 window.__lc={get S(){return S},get Y(){return Y},hasData,save,render,syncOn,SCHEMES,HS,detectBrowser,lsGet,lsSet,DRIVE};
