@@ -17,12 +17,12 @@ window.LASTCALL_FEEDBACK_URL = 'https://forms.gle/DkipyvbNfPFGFJW27';
 /* Bill reminders (optional). Until all of these are filled in, reminders stay hidden.
    See lastcall/apps-script/README.md for the setup steps. These values are public; no secrets go here. */
 window.LASTCALL_REMINDERS = {
-  server: '',            // the reminder server's web app address, ending in /exec
+  server: 'https://script.google.com/macros/s/AKfycbx7_GMEKPmFlJ6-5wPaZzJT_AT0dLalyqF-M4Zv8e0EKuQoUM2ZwYweKiCfg3HSl6Vp/exec',            // the reminder server's web app address, ending in /exec
   firebase: {            // from your "lastcall" Firebase project: Project settings > General > Your apps
-    apiKey: '',
-    projectId: '',
-    messagingSenderId: '',
-    appId: '',
-    vapidKey: ''         // Project settings > Cloud Messaging > Web Push certificates
+    apiKey: 'AIzaSyCkNPJ1l1BWr7FGcp6dLSBbPk9LSaIVw3Q',
+    projectId: 'lastcall-4ffbe',
+    messagingSenderId: '174107296973',
+    appId: '1:174107296973:web:e06c1b2d4b10751dbd1584',
+    vapidKey: 'BGmlv1cFvNF_LZDNNYzsiwGkPS8p1gwxmiI7sq-6NqGwuMsfGFjGyCClVnLCmNTXVQFEu0X2V0ecRj7egD90hUY'         // Project settings > Cloud Messaging > Web Push certificates
   }
 };
