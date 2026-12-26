@@ -172,7 +172,7 @@ details{border:1px solid var(--line);background:var(--card);border-radius:14px;p
 <ul>
 <li><b>Tip-out calculator:</b> enter tonight's sales and tips to see what you owe each person. Set up who you tip out and how (a % of sales, food, bar or tips, or a flat amount). The same rules power the tip-out button when you log a shift.</li>
 <li><b>Drawer:</b> count your cash drawer by bills, coins and rolls. It shows your total, what to drop after your starting bank, and whether you're over or short.</li>
-<li><b>Settings:</b> colors, light or dark mode, how you enter tips, wages and jobs, bill warnings and reminders, sync and backups.</li>
+<li><b>Settings:</b> colors, light or dark mode, how you enter tips, wages and jobs, bill warnings and reminders, sync and backups, and Tell a coworker.</li>
 </ul>
 
 <h2 id="sync">Google Drive sync</h2>
@@ -202,6 +202,14 @@ details{border:1px solid var(--line);background:var(--card);border-radius:14px;p
 <details><summary>My numbers look wrong after changing my wage.</summary><p>Estimated wages always use your current wage (or job wage). Paychecks you've entered keep their own numbers.</p></details>
 <details><summary>How do I start over?</summary><p>Tools → Settings → Erase everything. If sync is on, this erases this device only and turns sync off here; your Google Drive copy and other devices keep everything.</p></details>
 <details><summary>Can I use it on Android or my computer?</summary><p>Yes. Open beekadrill.com/lastcall in Chrome or Edge and install it, or just bookmark it. Turn on Google Drive sync to keep everything together.</p></details>
+
+<h2 id="share">Share Last Call</h2>
+<p>Know someone who'd use it? Last Call is free, and sharing it is the best way to help it grow. In the app, <b>Tools → Settings → Tell a coworker</b> shows a QR code they can scan.</p>
+<p><button class="btn" id="shareLC" type="button">Share Last Call</button> <span class="muted" id="shareMsg" role="status"></span></p>
+<script>
+document.getElementById('shareLC').onclick=function(){var t="I use Last Call to keep track of my tips, bills and shifts. It's free and private.\n\nTrack your tips free with Last Call: https://beekadrill.com/lastcall/s/help/",m=document.getElementById('shareMsg');
+  if(navigator.share){navigator.share({title:'Last Call',text:t}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(t).then(function(){m.textContent='Link copied. Paste it anywhere.'})}else{m.textContent='beekadrill.com/lastcall'}};
+</script>
 
 <div class="fb" id="fb" hidden><h2>Still stuck, or have an idea?</h2><p>We'd love to hear from you.</p><a class="btn" id="fbLink" href="#" target="_blank" rel="noopener">Send feedback</a></div>
 
