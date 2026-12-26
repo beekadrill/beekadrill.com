@@ -1,19 +1,19 @@
 <!DOCTYPE html>
-<!-- New Year's Countdown © 2026 Beekadrill (beekadrill.com). Fonts: Shrikhand and Outfit (OFL). -->
+<!-- Beeka's NYE © 2026 Beekadrill (beekadrill.com). Fonts: Shrikhand and Outfit (OFL). -->
 <html lang="en"><head><meta charset="utf-8">
-<title>New Year’s Eve Countdown · Live timer with animated party scenes</title>
+<title>Beeka’s NYE · New Year’s Eve countdown with animated party scenes</title>
 <meta name="description" content="A free live countdown to midnight on New Year’s Eve, with animated party scenes scrolling behind it, building sound and a midnight show. Works on phones, tablets and computers.">
 <link rel="canonical" href="https://beekadrill.com/countdown/">
 <meta name="theme-color" content="#12263f">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Beekadrill">
-<meta property="og:title" content="New Year’s Eve Countdown"><meta property="og:description" content="A free live countdown to midnight on New Year’s Eve, with animated party scenes scrolling behind it, building sound and a midnight show. Works on phones, tablets and computers.">
+<meta property="og:title" content="Beeka’s NYE · New Year’s Eve countdown"><meta property="og:description" content="A free live countdown to midnight on New Year’s Eve, with animated party scenes scrolling behind it, building sound and a midnight show. Works on phones, tablets and computers.">
 <meta property="og:url" content="https://beekadrill.com/countdown/"><meta property="og:image" content="https://beekadrill.com/countdown/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:image:alt" content="A New Year’s Eve block party under a clock tower, with a cat DJ and dancers">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Countdown">
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"New Year’s Countdown","url":"https://beekadrill.com/countdown/","description":"A free live countdown to midnight on New Year’s Eve, with animated party scenes scrolling behind it, building sound and a midnight show. Works on phones, tablets and computers.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://beekadrill.com/#org"}}</script>
+<meta name="apple-mobile-web-app-title" content="Beeka’s NYE">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Beeka’s NYE","url":"https://beekadrill.com/countdown/","description":"A free live countdown to midnight on New Year’s Eve, with animated party scenes scrolling behind it, building sound and a midnight show. Works on phones, tablets and computers.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://beekadrill.com/#org"}}</script>
 <script defer src="https://www.rampify.dev/tracker.js" data-site-id="0902f5ed-6639-47b0-b678-95fb769066db"></script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <style>
@@ -26,7 +26,7 @@ html,body{height:100%}
 body{margin:0;background:#12263f;color:var(--ink);font:500 16px/1.4 Outfit,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
 #top{position:fixed;inset:0 0 auto;padding:calc(env(safe-area-inset-top,0px) + clamp(12px,4.5vh,48px)) 16px 0;text-align:center;pointer-events:none}
-h1{font:400 clamp(20px,min(5.6vw,5vh),40px)/1.05 Shrikhand,Georgia,serif;margin:0}
+h1{font:400 clamp(26px,min(7.5vw,6vh),50px)/1.05 Shrikhand,Georgia,serif;margin:0}
 #clock{display:flex;justify-content:center;gap:clamp(10px,2.6vw,38px);margin:clamp(4px,1.6vh,16px) 0 0}
 #clock b{display:flex;justify-content:center;font:400 clamp(44px,min(14.5vw,17vh),150px)/1 Shrikhand,Georgia,serif;text-shadow:0 .045em 0 #0b2233}
 #clock i{font-style:normal;width:.68em;text-align:center}
@@ -47,7 +47,7 @@ button[aria-pressed=true]{background:var(--ink);color:#12263f}
 </style></head><body>
 <canvas id="cv" role="img" aria-label="A night world scrolling by: city block party, harbor, beach bonfire, desert, dinosaur valley and snowy pond, each full of partygoers"></canvas>
 <div id="top">
-  <h1 id="ttl">Countdown to the new year</h1>
+  <h1 id="ttl">Beeka’s NYE</h1>
   <div id="clock" role="timer"><div><b id="d"></b><span>days</span></div><div><b id="h"></b><span>hours</span></div><div><b id="m"></b><span>minutes</span></div><div><b id="s"></b><span>seconds</span></div></div>
   <div id="big" hidden></div>
   <div id="hny" aria-live="polite" hidden></div>
@@ -88,7 +88,6 @@ function tick(){
   if(sec===lastSec)return;
   const was=party;party=left<=0;const ten=!party&&sec<=10;
   $('clock').hidden=party||ten;$('big').hidden=!ten;$('hny').hidden=!party;$('ttl').hidden=party||ten;
-  $('ttl').textContent='Countdown to '+year;
   if(!party){cells($('d'),floor(sec/86400));cells($('h'),floor(sec/3600)%24);cells($('m'),floor(sec/60)%60);cells($('s'),sec%60)}
   if(ten)$('big').textContent=sec;
   if(!party&&sec<=60)thump(ten?$('big'):$('s'),sec);
@@ -107,7 +106,7 @@ function note(){
   const there=ZONES.filter(z=>z[0]&&z[0]!==tz&&newYear(year,z[0])<=now()).map(z=>z[1]);
   if(there.length)return $('note').textContent=`Already ${year} in ${there.slice(-3).join(', ')}`;
   const day=new Intl.DateTimeFormat('en-US',{timeZone:tz||undefined,weekday:'long'}).format(target-36e5);
-  $('note').textContent=`${day} at midnight${place?' in '+place:''}`;
+  $('note').textContent=`Countdown to ${year} · ${day} at midnight${place?' in '+place:''}`;
 }
 function live(){shift=0;$('prev').textContent='Preview midnight';lastSec=null;party=false;conf.length=0;hush();aim();left=target-now()}
 
