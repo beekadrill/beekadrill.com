@@ -313,9 +313,14 @@ function estFor(b,y,m){if(!b.vary)return{amt:num(b.amt)};const mk=mkey(y,m),h=pa
   if(two.length===1)return r(two[0][1],'same as '+mon3(two[0][0]));
   return r(num(b.amt),'your usual amount')}
 const typAmt=b=>{const t=new Date();return estFor(b,t.getFullYear(),t.getMonth()).amt};   /* today's best guess, for totals */
-function billsFor(y,m){const mk=mkey(y,m),p=S.paid[mk]||{};
-  const list=[...S.bills.filter(b=>b.name).map(b=>({...b,yearly:false})),...S.yearly.filter(b=>b.name&&+b.month===m+1).map(b=>({...b,yearly:true}))];
-  return list.map(b=>{const paid=Object.prototype.hasOwnProperty.call(p,b.id),e=paid?null:estFor(b,y,m);return{...b,paid,amount:paid?num(p[b.id]):e.amt,est:e&&e.est?e:null}}).sort((a,b)=>num(a.day)-num(b.day))}
+/* a stopped bill has end = the first month it no longer applies ("YYYY-MM"); months before that keep it */
+const prevMk=mk=>{const [y,m]=mk.split('-').map(Number);return m===1?mkey(y-1,11):mkey(y,m-2)};
+const curMk=()=>{const t=new Date();return mkey(t.getFullYear(),t.getMonth())},inUse=(b,mk)=>!b.end||mk<b.end,live=b=>inUse(b,curMk());
+function billsFor(y,m){const mk=mkey(y,m),p=S.paid[mk]||{},hasP=id=>Object.prototype.hasOwnProperty.call(p,id);
+  const list=[...S.bills.filter(b=>b.name&&(inUse(b,mk)||hasP(b.id))).map(b=>({...b,yearly:false})),...S.yearly.filter(b=>b.name&&+b.month===m+1&&(inUse(b,mk)||hasP(b.id))).map(b=>({...b,yearly:true}))];
+  /* payments for bills deleted before Last Call kept stopped bills: the name wasn't saved, but the amount still counts */
+  const known=new Set([...S.bills,...S.yearly].map(b=>b.id));for(const id in p)if(!known.has(id))list.push({id,name:'Removed bill',gone:true,yearly:false,day:''});
+  return list.map(b=>{const paid=Object.prototype.hasOwnProperty.call(p,b.id),e=paid?null:estFor(b,y,m);return{...b,paid,amount:paid?num(p[b.id]):e.amt,est:e&&e.est?e:null}}).sort((a,b)=>(!!a.gone-!!b.gone)||num(a.day)-num(b.day))}
 function wageOf(c){return has(c.wage)?num(c.wage):num(S.settings.wage)}
 /* jobs: S.settings.jobs=[{id,name,wage}], each shift may have job:id. A job's wage is used for its shifts; blank falls back to the main wage. */
 const jobs=()=>Array.isArray(S.settings.jobs)?S.settings.jobs.filter(j=>j&&j.id):[];
@@ -459,38 +464,40 @@ function billsMonth(){const {y:by,m:bm}=billsYM(),st=monthStats(by,bm),bl=st.bl,
   <div style="margin-top:8px;font-size:14px">${money(st.billsPaid)} paid of ${money(st.bills)} · ${bl.filter(b=>b.paid).length} of ${bl.length} bills</div></section>
   ${bl.length&&bl.every(b=>b.paid)?`<div class="card alldone"><b>✓ Every ${MONTHS[bm]} bill is paid.</b><button class="btn" id="billsDone" style="margin-top:10px">Done with ${MONTHS[bm]}, go to ${MONTHS[(bm+1)%12]}</button></div>`:''}
   ${bl.length?`<div class="card">${bl.map(b=>`<label class="li${b.paid?' paid':''}" for="pb-${esc(b.id)}"><input type="checkbox" class="chk" id="pb-${esc(b.id)}" data-id="${esc(b.id)}"${b.paid?' checked':''}>
-    <span class="main"><b>${esc(b.name)}${b.yearly?'<span class="tag">yearly</span>':''}</b><span class="muted">${has(b.day)?'Due the '+ord(num(b.day)):'No due day'}${dueTag(b)}${b.auto==='Yes'?' · autopay':''}${b.cat&&!b.yearly?' · '+esc(b.cat):''}${b.est?' · estimate, '+esc(b.est.how):''}</span></span><span class="amt">${b.est?'≈ ':''}${money(b.amount)}</span></label>`).join('')}</div>`
+    <span class="main"><b>${esc(b.name)}${b.yearly?'<span class="tag">yearly</span>':''}${b.end&&!b.gone?'<span class="tag">stopped</span>':''}</b><span class="muted">${b.gone?'Deleted before names were kept':has(b.day)?'Due the '+ord(num(b.day)):'No due day'}${dueTag(b)}${b.auto==='Yes'?' · autopay':''}${b.cat&&!b.yearly?' · '+esc(b.cat):''}${b.est?' · estimate, '+esc(b.est.how):''}</span></span><span class="amt">${b.est?'≈ ':''}${money(b.amount)}</span></label>`).join('')}</div>`
   :`<div class="card empty"><b>No bills ${S.bills.length||S.yearly.length?'this month':'yet'}</b><p>${S.bills.length||S.yearly.length?'Nothing is due in '+MONTHS[bm]+'.':"Add the bills you pay every month. They'll show up here each month to tick off."}</p>${S.bills.length?'':'<button class="btn" id="goList" style="margin-top:10px">Add your bills</button>'}</div>`}`}
 const SORTS=[['due','Due date'],['amt','Amount'],['name','Name'],['cat','Category']];
 const bSort=()=>SORTS.some(x=>x[0]===S.settings.billSort)?S.settings.billSort:'due';
-function billsList(){const mt=S.bills.reduce((s,b)=>s+typAmt(b),0),yt=S.yearly.reduce((s,b)=>s+num(b.amt),0),so=bSort();
+function billsList(){const mt=S.bills.filter(live).reduce((s,b)=>s+typAmt(b),0),yt=S.yearly.filter(live).reduce((s,b)=>s+num(b.amt),0),so=bSort(),stopped=[...S.bills,...S.yearly].filter(b=>b.name&&!live(b));
   const cmp={due:(a,b)=>num(a.day)-num(b.day),amt:(a,b)=>typAmt(b)-typAmt(a),name:(a,b)=>a.name.localeCompare(b.name),cat:(a,b)=>(CATS.indexOf(a.cat)+1||99)-(CATS.indexOf(b.cat)+1||99)||num(a.day)-num(b.day)}[so];
-  const list=S.bills.filter(b=>b.name).slice().sort(cmp);let lastCat=null;
+  const list=S.bills.filter(b=>b.name&&live(b)).slice().sort(cmp);let lastCat=null;
   const item=b=>{let hd='';if(so==='cat'){const c=CATS.includes(b.cat)?b.cat:'No category';if(c!==lastCat){hd=`<div class="muted" style="font-weight:700;font-size:13px;margin:${lastCat===null?'0':'12px'} 0 0">${esc(c)}</div>`;lastCat=c}}
     return hd+`<button class="tap li" data-eb="${esc(b.id)}"><span class="main"><b>${esc(b.name)}</b><span class="muted">${[has(b.day)?'Due the '+ord(num(b.day)):'',so!=='cat'&&b.cat?esc(b.cat):'',b.auto==='Yes'?'autopay':'',b.vary?'varies':''].filter(Boolean).join(' · ')}</span></span><span class="amt">${b.vary?'≈ ':''}${money(typAmt(b))}</span></button>`};
   return `<h2>Monthly bills${list.length?` · ${money0(mt)} a month`:''}</h2><p class="muted" style="margin-top:-6px">Every month uses this list. Tap a bill to see what you've paid or to edit it.</p>
   ${list.length>1?`<div class="f" style="margin:0 0 10px">${sel('bSort','Sort by',SORTS,so,'full')}</div>`:''}
   <div class="card">${list.length?list.map(item).join(''):'<p class="muted">None yet.</p>'}
   <button class="btn ghost small" id="addBill" style="margin-top:8px">+ Add monthly bill</button></div>
-  <h2>Yearly bills${S.yearly.length?` · ${money0(yt)} a year`:''}</h2><p class="muted" style="margin-top:-6px">Once-a-year bills appear only in the month they're due.</p>
-  <div class="card">${S.yearly.length?S.yearly.map(b=>`<button class="tap li" data-ey="${esc(b.id)}"><span class="main"><b>${esc(b.name)}</b><span class="muted">Due ${MONTHS[num(b.month)-1]||'?'} ${has(b.day)?num(b.day):''}</span></span><span class="amt">${money(num(b.amt))}</span></button>`).join(''):'<p class="muted">None yet.</p>'}
+  <h2>Yearly bills${S.yearly.some(live)?` · ${money0(yt)} a year`:''}</h2><p class="muted" style="margin-top:-6px">Once-a-year bills appear only in the month they're due.</p>
+  <div class="card">${S.yearly.some(live)?S.yearly.filter(live).map(b=>`<button class="tap li" data-ey="${esc(b.id)}"><span class="main"><b>${esc(b.name)}</b><span class="muted">Due ${MONTHS[num(b.month)-1]||'?'} ${has(b.day)?num(b.day):''}</span></span><span class="amt">${money(num(b.amt))}</span></button>`).join(''):'<p class="muted">None yet.</p>'}
   <button class="btn ghost small" id="addYearly" style="margin-top:8px">+ Add yearly bill</button></div>
+  ${stopped.length?`<details class="card"><summary><b>Stopped bills</b> <span class="muted">(${stopped.length})</span></summary><p class="muted" style="margin:6px 0 0">These stay in the months you paid them. Tap one to see its history or start it again.</p>
+  ${stopped.map(b=>`<button class="tap li" data-${S.yearly.includes(b)?'ey':'eb'}="${esc(b.id)}"><span class="main"><b>${esc(b.name)}</b><span class="muted">Last month: ${esc(mon3(prevMk(b.end)))}</span></span><span class="amt">${money(num(b.amt))}</span></button>`).join('')}</details>`:''}
   ${S.bills.some(b=>b.vary)?'<p class="muted">≈ is an estimate for bills that vary, based on what you paid before.</p>':''}
   <div class="card"><b>Warnings and reminders</b><p class="muted" style="margin:4px 0 8px">Choose when Last Call warns you about bills due soon, and turn on reminder notifications.</p><button class="btn ghost small" id="goBillSettings">Open bill settings</button></div>`}
-function billsBreakdown(){const named=S.bills.filter(b=>b.name),mt=named.reduce((s,b)=>s+typAmt(b),0),yt=S.yearly.reduce((s,b)=>s+num(b.amt),0);
-  if(!named.length&&!S.yearly.length)return `<div class="card empty"><b>Nothing to break down yet</b><p>Add your bills and you'll see what they cost by month, year and category.</p><button class="btn" id="goList" style="margin-top:10px">Add your bills</button></div>`;
+function billsBreakdown(){const named=S.bills.filter(b=>b.name&&live(b)),mt=named.reduce((s,b)=>s+typAmt(b),0),yt=S.yearly.filter(live).reduce((s,b)=>s+num(b.amt),0);
+  if(!named.length&&!S.yearly.some(live))return `<div class="card empty"><b>Nothing to break down yet</b><p>Add your bills and you'll see what they cost by month, year and category.</p><button class="btn" id="goList" style="margin-top:10px">Add your bills</button></div>`;
   const cats=CATS.map(c=>[c,named.filter(b=>b.cat===c).reduce((s,b)=>s+typAmt(b),0)]).filter(x=>x[1]>0),unc=mt-cats.reduce((s,x)=>s+x[1],0);if(unc>0.005)cats.push(['No category',unc]);
   const mx=Math.max(1,...cats.map(x=>x[1])),auto=named.filter(b=>b.auto==='Yes'),self=named.filter(b=>b.auto!=='Yes'),at=auto.reduce((s,b)=>s+typAmt(b),0),stt=mt-at;
   const row=(l,v,sub)=>`<div class="li"><span class="main"><b>${l}</b>${sub?`<span class="muted">${sub}</span>`:''}</span><span class="amt">${v}</span></div>`,n=(k,w)=>k+' '+w+(k===1?'':'s');
   return `<h2>What your bills cost</h2><div class="card">
   ${row('Monthly bills',money(mt)+' a month',n(named.length,'bill')+(named.some(b=>b.vary)?' · includes estimates for bills that vary':''))}
-  ${row('Yearly bills',money(yt)+' a year',n(S.yearly.length,'bill'))}
+  ${row('Yearly bills',money(yt)+' a year',n(S.yearly.filter(live).length,'bill'))}
   ${row('All together',money(mt+yt/12)+' a month',`Yearly bills spread over 12 months · ${money0(mt*12+yt)} a year`)}</div>
   ${cats.length?`<h2>Monthly bills by category</h2><p class="muted" style="margin-top:-6px">Tap a category to see its bills.</p><div class="card">${cats.map(([c,a])=>`<button class="brow tap" data-cat="${esc(c)}" aria-label="${esc(c)}: ${money0(a)} a month. See these bills"><span>${esc(c)}</span><div class="bar"><i style="width:${(a/mx*100).toFixed(1)}%"></i></div><span class="v">${money0(a)} <span aria-hidden="true" class="muted">›</span></span></button>`).join('')}</div>`:''}
   ${named.length?`<h2>Autopay or pay yourself</h2><div class="card">${[['Autopay',at,auto.length],['Pay yourself',stt,self.length]].map(([l,a,k])=>`<div class="brow"><span>${l}</span><div class="bar"><i style="width:${(mt>0?a/mt*100:0).toFixed(1)}%"></i></div><span class="v">${money0(a)}</span></div>`).join('')}
   <p class="muted" style="margin:8px 0 0">${n(self.length,'monthly bill')} to pay yourself${self.some(b=>!b.auto)?', including any not marked either way':''}.</p></div>`:''}`}
 /* the bills in one category, from Breakdown */
-function catSheet(c){const named=S.bills.filter(b=>b.name),mt=named.reduce((s,b)=>s+typAmt(b),0),
+function catSheet(c){const named=S.bills.filter(b=>b.name&&live(b)),mt=named.reduce((s,b)=>s+typAmt(b),0),
     list=named.filter(b=>c==='No category'?!CATS.includes(b.cat):b.cat===c),t=list.reduce((s,b)=>s+typAmt(b),0);
   openSheet(`<h2>${esc(c)}</h2><p class="muted" style="margin-top:-4px">${list.length} ${list.length===1?'bill':'bills'} · ${money(t)} a month${mt>0?` · ${Math.round(t/mt*100)}% of your monthly bills`:''}</p>
   <div class="card" style="margin:12px 0 0">${list.map(b=>`<button class="tap li" data-cb="${esc(b.id)}"><span class="main"><b>${esc(b.name)}</b><span class="muted">${[has(b.day)?'Due the '+ord(num(b.day)):'',b.auto==='Yes'?'autopay':'',b.vary?'varies':''].filter(Boolean).join(' · ')}</span></span><span class="amt">${b.vary?'≈ ':''}${money(typAmt(b))}</span></button>`).join('')||'<p class="muted">No bills here.</p>'}</div>
@@ -508,7 +515,7 @@ function billHist(id){const b=S.bills.find(x=>x.id===id)||S.yearly.find(x=>x.id=
   const h=paidHist(id).slice(0,24),last12=h.slice(0,12),avg=last12.length?last12.reduce((s,x)=>s+x[1],0)/last12.length:0;
   const t=new Date(),e=estFor(b,t.getFullYear(),t.getMonth()),hi=last12.length?Math.max(...last12.map(x=>x[1])):0,lo=last12.length?Math.min(...last12.map(x=>x[1])):0;
   const row=([mk,a],i)=>{const prev=h[i+1],d=prev?a-prev[1]:0;return`<button class="tap li" data-hm="${mk}"><span class="main"><b>${MONTHS[+mk.slice(5)-1]} ${mk.slice(0,4)}</b>${!yearly&&prev&&Math.abs(d)>=0.01?`<span class="muted">${d>0?'Up':'Down'} ${money(Math.abs(d))} from ${mon3(prev[0])}</span>`:''}</span><span class="amt">${money(a)}</span></button>`};
-  openSheet(`<h2>${esc(b.name)}</h2><p class="muted" style="margin-top:-4px">${yearly?'Yearly · due '+(MONTHS[num(b.month)-1]||'?')+(has(b.day)?' '+num(b.day):''):[has(b.day)?'Due the '+ord(num(b.day)):'',b.cat?esc(b.cat):'',b.auto==='Yes'?'autopay':'',b.vary?'amount varies':''].filter(Boolean).join(' · ')}</p>
+  openSheet(`<h2>${esc(b.name)}</h2><p class="muted" style="margin-top:-4px">${yearly?'Yearly · due '+(MONTHS[num(b.month)-1]||'?')+(has(b.day)?' '+num(b.day):''):[has(b.day)?'Due the '+ord(num(b.day)):'',b.cat?esc(b.cat):'',b.auto==='Yes'?'autopay':'',b.vary?'amount varies':''].filter(Boolean).join(' · ')}${b.end?` · <b>stopped</b>, last month ${esc(mon3(prevMk(b.end)))}`:''}</p>
   ${b.vary?`<div class="card" style="margin:12px 0 0"><div class="li"><span class="main"><b>This month's estimate</b><span class="muted">${esc(e.how)}${e.ly!=null?` · ${e.lyLabel}: ${money(e.ly)}`:''}</span></span><span class="amt">${money(e.amt)}</span></div></div>`:''}
   ${last12.length>1?`<div class="card" style="margin:12px 0 0"><div class="li"><span class="main"><b>Average</b><span class="muted">last ${last12.length} payments · low ${money(lo)} · high ${money(hi)}</span></span><span class="amt">${money(avg)}</span></div></div>`:''}
   <h2 style="font-size:17px">Payment history</h2>${h.length?`<div class="card" style="margin:0">${h.map(row).join('')}</div><p class="muted" style="margin:8px 0 0">Tap a month to change what you paid.</p>`:`<p class="muted">Nothing paid yet. Tick it off on the This month screen and it'll show up here.</p>`}
@@ -531,19 +538,29 @@ function bindBills(){document.querySelectorAll('[data-bsub]').forEach(b=>b.oncli
   if(bsub==='list'){$('addBill').onclick=()=>editBill();$('addYearly').onclick=()=>editYearly();
     document.querySelectorAll('[data-eb]').forEach(b=>b.onclick=()=>billHist(b.dataset.eb));document.querySelectorAll('[data-ey]').forEach(b=>b.onclick=()=>billHist(b.dataset.ey));
     $('bSort')&&($('bSort').onchange=()=>{S.settings.billSort=v('bSort');save();render()})}}
+/* Delete asks: stop it from now on (keeps paid months) or delete everywhere */
+function removeBill(id){const b=S.bills.find(x=>x.id===id)||S.yearly.find(x=>x.id===id);if(!b)return;const yr=S.yearly.includes(b),n=paidHist(id).length;
+  const wipe=()=>{if(yr)S.yearly=S.yearly.filter(x=>x.id!==id);else S.bills=S.bills.filter(x=>x.id!==id);for(const mk in S.paid)if(S.paid[mk])delete S.paid[mk][id];save();closeSheet();render();toast(b.name+' deleted')};
+  if(!n){wipe();return}
+  const cm_=curMk(),paidNow=S.paid[cm_]&&Object.prototype.hasOwnProperty.call(S.paid[cm_],id),[cy_,cmo]=cm_.split('-').map(Number),end=paidNow?(cmo===12?mkey(cy_+1,0):mkey(cy_,cmo)):cm_;
+  openSheet(`<h2>Remove ${esc(b.name)}?</h2><p class="muted" style="margin-top:-4px">You've marked it paid ${n} ${n===1?'time':'times'}.</p>
+  <div class="acts"><button class="btn" id="rmStop">Stop it from now on</button><p class="muted" style="margin:-4px 0 4px">It won't show up from ${MONTHS[+end.slice(5)-1]} on, but stays in months you already paid, so your totals and history stay right. You can start it again later.</p>
+  <button class="btn danger" id="rmAll">Delete everywhere</button><p class="muted" style="margin:-4px 0 4px">Removes it and its ${n} ${n===1?'payment':'payments'} from every month. Use this for a bill added by mistake.</p>
+  <button class="btn ghost" id="rmNo">Cancel</button></div>`,()=>{
+    $('rmNo').onclick=closeSheet;$('rmAll').onclick=wipe;$('rmStop').onclick=()=>{b.end=end;save();closeSheet();render();toast(b.name+' stopped. Past months keep it.')}})}
 function editBill(id){const b=S.bills.find(x=>x.id===id)||{};
-  openSheet(`<h2>${id?'Edit':'Add'} monthly bill</h2><div class="f">${fld('bn','Name',b.name,'text','full')}${fld('ba',b.vary?'Usual amount':'Amount',b.amt)}${fld('bd','Due day (1–31)',b.day)}${sel('bc','Category',[['','Choose…'],...CATS],b.cat)}${sel('bp','Autopay?',[['','—'],'Yes','No'],b.auto)}
+  openSheet(`<h2>${id?'Edit':'Add'} monthly bill</h2>${b.end?`<div class="warn" style="margin:0 0 10px"><b>Stopped.</b> Last month: ${esc(mon3(prevMk(b.end)))}. <button class="linkish" id="bStart">Start it again</button></div>`:''}<div class="f">${fld('bn','Name',b.name,'text','full')}${fld('ba',b.vary?'Usual amount':'Amount',b.amt)}${fld('bd','Due day (1–31)',b.day)}${sel('bc','Category',[['','Choose…'],...CATS],b.cat)}${sel('bp','Autopay?',[['','—'],'Yes','No'],b.auto)}
   ${sel('bv','Amount changes month to month?',[['','No, same every month'],['1','Yes, estimate it']],b.vary?'1':'','full')}<div id="beBox" class="full"${b.vary?'':' hidden'}>${sel('be','Estimate from',[['avg','The last 2 payments (average)'],['year','The same month last year']],b.est||'avg','full')}
   <p class="muted" style="margin:6px 0 0">Until there's history, the usual amount is used. When you tick it paid, you'll enter what it actually was.</p></div></div>
   <div class="acts"><button class="btn" id="bs">Save</button><div class="two">${id?'<button class="btn danger" id="bx">Delete</button>':''}<button class="btn ghost" id="cancel"${id?'':' style="grid-column:1/-1"'}>Cancel</button></div></div>`,()=>{
-    $('cancel').onclick=closeSheet;$('bv').onchange=()=>{$('beBox').hidden=!v('bv')};$('bx')&&($('bx').onclick=()=>{S.bills=S.bills.filter(x=>x.id!==id);save();closeSheet();render()});
-    $('bs').onclick=()=>{if(!v('bn').trim()){$('bn').focus();return}const o={id:id||uid(),name:v('bn').trim(),amt:v('ba'),day:v('bd'),cat:v('bc'),auto:v('bp')};if(v('bv')){o.vary=true;o.est=v('be')}
+    $('cancel').onclick=closeSheet;$('bv').onchange=()=>{$('beBox').hidden=!v('bv')};$('bx')&&($('bx').onclick=()=>removeBill(id));$('bStart')&&($('bStart').onclick=()=>{delete b.end;save();closeSheet();render();toast(b.name+' is back on your list')});
+    $('bs').onclick=()=>{if(!v('bn').trim()){$('bn').focus();return}const o={id:id||uid(),name:v('bn').trim(),amt:v('ba'),day:v('bd'),cat:v('bc'),auto:v('bp')};if(v('bv')){o.vary=true;o.est=v('be')}if(b.end)o.end=b.end;
       if(id)S.bills=S.bills.map(x=>x.id===id?o:x);else S.bills.push(o);S.bills.sort((a,b)=>num(a.day)-num(b.day));save();closeSheet();render()}})}
 function editYearly(id){const b=S.yearly.find(x=>x.id===id)||{};
-  openSheet(`<h2>${id?'Edit':'Add'} yearly bill</h2><div class="f">${fld('yn','Name',b.name,'text','full')}${fld('ya','Amount',b.amt,'number','full')}${sel('ym','Due month',MONTHS.map((m,i)=>[i+1,m]),b.month||cm+1)}${fld('yd','Due day',b.day)}</div>
+  openSheet(`<h2>${id?'Edit':'Add'} yearly bill</h2>${b.end?`<div class="warn" style="margin:0 0 10px"><b>Stopped.</b> Last month: ${esc(mon3(prevMk(b.end)))}. <button class="linkish" id="bStart">Start it again</button></div>`:''}<div class="f">${fld('yn','Name',b.name,'text','full')}${fld('ya','Amount',b.amt,'number','full')}${sel('ym','Due month',MONTHS.map((m,i)=>[i+1,m]),b.month||cm+1)}${fld('yd','Due day',b.day)}</div>
   <div class="acts"><button class="btn" id="ys">Save</button><div class="two">${id?'<button class="btn danger" id="yx">Delete</button>':''}<button class="btn ghost" id="cancel"${id?'':' style="grid-column:1/-1"'}>Cancel</button></div></div>`,()=>{
-    $('cancel').onclick=closeSheet;$('yx')&&($('yx').onclick=()=>{S.yearly=S.yearly.filter(x=>x.id!==id);save();closeSheet();render()});
-    $('ys').onclick=()=>{if(!v('yn').trim()){$('yn').focus();return}const o={id:id||uid(),name:v('yn').trim(),amt:v('ya'),month:v('ym'),day:v('yd')};
+    $('cancel').onclick=closeSheet;$('yx')&&($('yx').onclick=()=>removeBill(id));$('bStart')&&($('bStart').onclick=()=>{delete b.end;save();closeSheet();render();toast(b.name+' is back on your list')});
+    $('ys').onclick=()=>{if(!v('yn').trim()){$('yn').focus();return}const o={id:id||uid(),name:v('yn').trim(),amt:v('ya'),month:v('ym'),day:v('yd')};if(b.end)o.end=b.end;
       if(id)S.yearly=S.yearly.map(x=>x.id===id?o:x);else S.yearly.push(o);save();closeSheet();render()}})}
 
 /* ---------- MONEY ---------- */
