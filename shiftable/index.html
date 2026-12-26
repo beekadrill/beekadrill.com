@@ -313,7 +313,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,pickMode=null;
-const APP_VER=59;
+const APP_VER=60;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -918,10 +918,31 @@ function reqView(){
   </div><aside class="side card"><b>Recent time-off decisions</b><div class="list">${done.map(o=>`<div><span style="font-size:14px">${esc(emp(o.emp)?.name)} · ${dLabel(o.date)} · ${offWhen(o)}</span><span class="${o.status==='approved'?'ok':'muted'}" style="font-size:13px">${o.status==='approved'?'Off approved':'Denied'}</span></div>`).join('')||'<div class="muted">None yet</div>'}</div></aside></div>`;
 }
 let dayAt=null;
+/* ---------- posting from a phone ---------- */
+let draftView=false;
+function wkData(k){return k===S.wk?{shifts:S.shifts,posted:S.posted,dirty:S.dirty,postedAt:S.postedAt}:S.weeks[k]}
+const sameSched=(a,b)=>{const ka=Object.keys(a||{}).filter(k=>(a[k]||[]).length),kb=Object.keys(b||{}).filter(k=>(b[k]||[]).length);return ka.length===kb.length&&ka.every(k=>JSON.stringify(a[k])===JSON.stringify((b||{})[k]))};
+// a week needs posting when what staff see differs from the draft (an empty, never-posted week doesn't)
+function weekHasDraft(k){const w=wkData(k);if(!w)return false;const has=Object.values(w.shifts||{}).some(l=>(l||[]).length);if(!has&&!w.postedAt)return false;return !sameSched(w.shifts,w.posted)}
+function draftWeeks(){const t=wkOf(todayIso());return [...new Set([S.wk,...Object.keys(S.weeks)])].filter(k=>k>=t&&weekHasDraft(k)).sort()}
+const wkRange=k=>`${mdLabel(k)} – ${mdLabel(addD(k,6))}`;
+function postWeek(k){
+  stash();const w=S.weeks[k];if(!w)return;
+  w.posted=JSON.parse(JSON.stringify(w.shifts||{}));const n=new Date();
+  w.postedAt=n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});w.dirty=false;
+  if(k===S.wk){S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=false}
+  save();
+}
+function unpostedCard(){
+  const W=draftWeeks();if(!W.length)return '';
+  return `<div class="card ccard" style="border-color:var(--warn)"><h2>Schedule not posted</h2>${W.map(k=>{const w=wkData(k),n=Object.values(w.shifts||{}).reduce((a,l)=>a+(l||[]).length,0);
+    return `<div class="row" style="justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);padding-top:10px"><div><b>Week of ${esc(wkRange(k))}</b><div class="muted" style="font-size:12px">${(()=>{const pn_=Object.values(w.posted||{}).reduce((a,l)=>a+(l||[]).length,0);return !n&&pn_?`cleared, but staff still see the old ${pn_} shift${pn_===1?'':'s'}`:`${n} shift${n===1?'':'s'} · ${w.postedAt?'changed since it was last posted':'not posted yet'}`})()}</div></div>
+    <div class="row" style="gap:6px;flex-wrap:nowrap"><button data-act="seedraft" data-id="${k}" style="min-height:40px;padding:0 10px">See draft</button><button class="pri" data-act="askpost" data-id="${k}" style="min-height:40px;padding:0 12px">Post</button></div></div>`}).join('')}</div>`;
+}
 function todayView(){
   const t=todayIso(),date=dayAt||t;
   if(wkOf(date)!==S.wk)viewWeek(wkOf(date));
-  const d=DATES.indexOf(date),me=emp(who),mgr=!!me?.mgr,src=S.posted,posted=!!S.postedAt;
+  const d=DATES.indexOf(date),me=emp(who),mgr=!!me?.mgr,hasDraft=mgr&&weekHasDraft(S.wk),showDraft=hasDraft&&draftView,src=showDraft?S.shifts:S.posted,posted=!!S.postedAt||showDraft;
   const rel=date===t?'Today':date===addD(t,1)?'Tomorrow':date===addD(t,-1)?'Yesterday':'Week of '+wkLabel();
   const on=staff().flatMap(e=>sh(src,e.id,d).map(x=>({e,x}))).sort((a,b)=>tmin(a.x.t)-tmin(b.x.t)||a.e.name.localeCompare(b.e.name));
   const mine=on.filter(o=>o.e.id===who),myOff=offOfDate(who,date);
@@ -934,7 +955,8 @@ function todayView(){
   else body=`${mgr?'':`<div class="card" style="font-size:15px">${mine.length?`You work <b>${mine.map(o=>esc(o.x.t)+' '+esc(pn(o.x.p))).join(' and ')}</b>.`:myOff&&myOff.status==='approved'?`You're off${offAll(myOff)?'':' for '+offWhen(myOff)}.`:"You're not on the schedule."}</div>`}
   ${mgr?`<div class="card"><div style="display:flex;flex-direction:column;gap:4px;font-size:14px">${dayLines(d,src)}</div></div>`:''}
   ${PER.map(([p,pl])=>{const l=on.filter(o=>perOf(o.x.t)===p);return l.length?`<div class="card" style="padding:12px 16px"><h2 style="font-size:17px">${pl} <span class="muted" style="font-weight:400;font-size:14px">· ${l.length} ${l.length===1?'person':'people'}</span></h2><div class="list" style="margin-top:4px">${l.map(row).join('')}</div></div>`:''}).join('')||'<div class="card muted">Nobody is on the posted schedule this day.</div>'}`;
-  return `<div><div class="sub">${rel}</div><h1 style="font-size:28px">${dLong(date)}</h1></div>${nav}${body}
+  const dnote=hasDraft?(showDraft?`<div class="notice" style="display:flex;flex-direction:column;gap:8px"><span><b>Draft.</b> Staff can't see this version of the week of ${wkLabel()} yet.</span><div class="row" style="gap:6px"><button class="pri" data-act="askpost" data-id="${S.wk}" style="min-height:40px">Post this week</button><button data-act="hidedraft" style="min-height:40px">Show what staff see</button></div></div>`:`<div class="notice">This week has changes staff can't see yet. <button class="ghost" data-act="seedraft" data-id="${S.wk}" style="min-height:32px;padding:0 4px;color:inherit;text-decoration:underline">See the draft</button></div>`):'';
+  return `${mgr&&narrow.matches&&!showDraft?unpostedCard():''}<div><div class="sub">${rel}${showDraft?' · draft':''}</div><h1 style="font-size:28px">${dLong(date)}</h1></div>${nav}${dnote}${body}
   ${mgr?`<div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button class="pri" data-tab="req">Review requests</button></div></div>`:''}`;
 }
 function floorView(){
@@ -1107,7 +1129,7 @@ function myWeek(me){
   const giving=S.open.filter(o=>o.from===who&&o.status!=='filled');
   return `<div><div class="sub">Hi, ${esc(me.name.split(' ')[0])} · ${S.postedAt?`posted ${esc(S.postedAt)}`:'this week\'s schedule isn\'t posted yet'}</div><h1 style="font-size:30px">My shifts</h1><div class="sub" style="margin-top:4px">Week of ${wkLabel()}</div></div>
   ${weekNav()}
-  ${draft&&unposted?`<div class="notice">You're seeing the schedule as you've built it so far. Staff can't see ${S.postedAt?'your latest changes':'it'} until you post it.${narrow.matches?'':` <button class="ghost" data-act="post" style="min-height:32px;padding:0 4px;color:inherit;text-decoration:underline">Post schedule now</button>`}</div>`:''}
+  ${draft&&unposted?`<div class="notice">You're seeing the schedule as you've built it so far. Staff can't see ${S.postedAt?'your latest changes':'it'} until you post it.${` <button class="ghost" data-act="post" style="min-height:32px;padding:0 4px;color:inherit;text-decoration:underline">Post schedule now</button>`}</div>`:''}
   ${!draft&&!S.postedAt?`<div class="notice">Your manager hasn't posted this week's schedule yet. Your shifts will show up here once they do.</div>`:''}
   <div class="card" style="padding:4px 16px"><div class="list">${mine.map(({d,list,o})=>`<div><span><b>${DLONG[d]}</b>${isClosed(d)?'<br><span class="muted" style="font-size:13px">Closed</span>':''}${o?`<br><span class="${o.status==='approved'?'offc':'pendc'}">${o.status==='approved'?'OFF':'Off requested'}${offAll(o)?'':' · '+offWhen(o)}</span>`:''}</span>
    <span style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">${list.map((x,i)=>{const g=giving.find(o=>o.date===DATES[d]&&o.t===x.t&&o.p===x.p);return `<span class="row" style="justify-content:flex-end"><span class="chip ${pcls(x.p)}">${esc(x.t)} <small>${esc(posName(x.p).toUpperCase())}</small></span>${g?`<span class="pendc">${g.status==='claimed'?'Someone asked for it':'Posted for coworkers'}</span><button data-act="cancelgive" data-id="${g.id}" style="min-height:36px;font-size:13px;padding:0 10px">Keep it</button>`:isPosted(d,x)&&DATES[d]<todayIso()?'':isPosted(d,x)?`<button data-act="give" data-day="${d}" data-t="${esc(x.t)}" data-p="${esc(x.p)}">Give away</button>`:'<span class="pendc">Not posted</span>'}</span>`}).join('')||(isClosed(d)||o?'':'<span class="muted">—</span>')}</span></div>`).join('')}</div></div>
@@ -1364,6 +1386,10 @@ app.addEventListener('click',ev=>{
       S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id);if(i<0)S.emps.push(e);else S.emps[i]=e;modal=null;save();render();issueTmp(e.id)},
     async wkexport(){const f=weekFile();try{await saveFile(`beekashift-week-${f.wk}.json`,JSON.stringify(f,null,1),'application/json');toast('Week saved as a file')}catch(e){toast("Couldn't save the file.")}},
     wkapply(){const P=modal?.P;modal=null;if(!P){render();return}applyWeek(P);tab=narrow.matches?tab:'sched';toast(`Imported ${P.n} shift${P.n===1?'':'s'}. Review the week, then tap Post schedule.`);render()},
+    seedraft(){const k=id,t=todayIso();draftView=true;dayAt=(t>=k&&t<=addD(k,6))?t:k;tab='today';render();window.scrollTo(0,0)},
+    hidedraft(){draftView=false;render()},
+    askpost(){const k=id;modal={type:'confirm',title:`Post week of ${wkRange(k)}?`,body:`Everyone will see this week's schedule${pushShow()?'. Staff with notifications on will get one':''}.`,act:'dopost',btn:'Post',pid:k};render()},
+    dopost(){const k=modal?.pid;modal=null;if(!k){render();return}postWeek(k);draftView=false;toast(`Week of ${wkRange(k)} is posted. Staff can see it now.`);render()},
     donate(){modal={type:'donate'};render()},
     asktmp(){const e=emp(id);if(!e)return;modal={type:'confirm',title:`New code for ${e.name}?`,body:codeState(e)==='none'?`You'll get a temporary code to give ${e.name}.`:`Their current code stops working right away. You'll get a temporary code to give them, and they'll pick their own when they sign in.`,act:'dotmp',btn:'Get code',pid:e.id};render()},
     dotmp(){const pid=modal?.pid;modal=null;render();issueTmp(pid)},
