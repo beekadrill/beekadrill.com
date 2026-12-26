@@ -582,6 +582,8 @@ function editOther(id){const o=S.other.find(x=>x.id===id)||{date:defaultDate()};
       if(id)S.other=S.other.map(x=>x.id===id?n:x);else S.other.push(n);save();closeSheet();render()}})}
 
 /* ---------- YEAR ---------- */
+/* Year has three sections, like Bills and Tools */
+let ysub='over';try{ysub=localStorage.getItem(KEY+'.ysub')||'over'}catch(e){}
 function renderYear(){const ms=MONTHS.map((_,i)=>monthStats(yy,i)),T=k=>ms.reduce((s,m)=>s+m[k],0);
   const h=T('h'),th=T('th'),pay=T('pay'),tt=T('tt'),s=T('s'),n=T('n');const t=new Date();
   let proj='';
@@ -592,21 +594,29 @@ function renderYear(){const ms=MONTHS.map((_,i)=>monthStats(yy,i)),T=k=>ms.reduc
   const wd=DAYS.map((d,i)=>{let days=0,sum=0,hh=0,ss=0,sd=0;for(const k in S.shifts){if(!k.startsWith(yy+'-'))continue;const dt=parse(k);if(dt.getDay()!==i)continue;const a=dayAgg(k);if(!a.n)continue;days++;sum+=a.th;hh+=a.h;if(a.s>0){ss+=a.s;sd++}}return{d,days,avg:days?sum/days:0,ph:hh?sum/hh:0,savg:sd?ss/sd:0}});
   const smx=Math.max(1,...ms.map(m=>m.s)),bestM=ms.reduce((a,m,i)=>m.s>ms[a].s?i:a,0),wsmx=Math.max(1,...wd.map(x=>x.savg)),bestS=wd.reduce((a,b)=>b.savg>a.savg?b:a,wd[0]);
   const wmx=Math.max(1,...wd.map(x=>x.avg)),best=wd.reduce((a,b)=>b.avg>a.avg?b:a,wd[0]);
-  return banners()+`<div class="nav"><button class="ib" id="yprev" aria-label="Previous year">‹</button><h1>${yy}</h1><button class="ib" id="ynext" aria-label="Next year">›</button></div>${jobChips()}
+  const segs=[['over','Overview'],['months','Months'],['days','Patterns']];
+  const top=banners()+`<div class="nav"><button class="ib" id="yprev" aria-label="Previous year">‹</button><h1>${yy}</h1><button class="ib" id="ynext" aria-label="Next year">›</button></div>${jobChips()}
+  <div class="seg" role="group" aria-label="Year">${segs.map(([id,l])=>`<button data-ysub="${id}" aria-pressed="${ysub===id}">${l}</button>`).join('')}</div>`;
+  const over=`
   <section class="hero"><div class="lbl">Take-home tips in ${yy}</div><div class="big">${money(th)}</div>
   <div class="row"><div><b>${money0(pay)}</b>total pay</div><div><b>${Math.round(h).toLocaleString('en-US')}</b>hours</div><div><b>${s>0?pct(tt/s):'–'}</b>tip %</div><div><b>${h>0?money0(th/h):'–'}</b>tips / hr</div></div></section>
   ${proj}
-  ${jobBreakdown(MONTHS.flatMap((_,i)=>monthKeys(yy,i)),'By job in '+yy)}
-  <h2>Take-home tips by month</h2><div class="card">${ms.map((m,i)=>`<div class="brow"><span>${MONTHS[i].slice(0,3)}</span><div class="bar"><i style="width:${(Math.max(0,m.th)/mx*100).toFixed(1)}%"></i></div><span class="v">${money0(m.th)}</span></div>`).join('')}</div>
   <h2>Sales</h2><div class="kpis"><div><b>${money0(s)}</b><span>total sales in ${yy}</span></div><div><b>${n&&s?money0(s/n):'–'}</b><span>average per shift</span></div><div><b>${h&&s?money0(s/h):'–'}</b><span>sales per hour</span></div><div><b>${s>0?pct(tt/s):'–'}</b><span>tips as % of sales</span></div></div>
-  <div class="card">${s>0?`<p class="muted" style="margin:0 0 6px">Sales by month — ${MONTHS[bestM]} was your biggest month.</p>`:'<p class="muted" style="margin:0 0 6px">Sales by month. Add sales when you log shifts to fill this in.</p>'}${ms.map((m,i)=>`<div class="brow"><span>${MONTHS[i].slice(0,3)}</span><div class="bar"><i style="width:${(Math.max(0,m.s)/smx*100).toFixed(1)}%"></i></div><span class="v">${m.s?money0(m.s):'–'}</span></div>`).join('')}</div>
-  ${s>0?`<div class="card"><p class="muted" style="margin:0 0 6px">Average sales per shift by day — ${bestS.d}s bring in the most.</p>${wd.map(x=>`<div class="brow"><span>${x.d.slice(0,3)}</span><div class="bar"><i style="width:${(x.savg/wsmx*100).toFixed(1)}%"></i></div><span class="v">${x.savg?money0(x.savg):'–'}</span></div>`).join('')}</div>`:''}
-  <h2>Best days of the week</h2><p class="muted" style="margin-top:-6px">Average take-home tips for each day you worked${n&&best.avg?` — ${best.d}s pay best so far`:''}.</p>
-  <div class="card">${wd.map(x=>`<div class="brow"><span>${x.d.slice(0,3)} <span class="muted">(${x.days})</span></span><div class="bar ok"><i style="width:${(x.avg/wmx*100).toFixed(1)}%"></i></div><span class="v">${x.days?money0(x.avg):'–'}</span></div>`).join('')}</div>
+  ${jobBreakdown(MONTHS.flatMap((_,i)=>monthKeys(yy,i)),'By job in '+yy)}`;
+  const months=`
+  <h2 style="margin-top:4px">Take-home tips by month</h2><div class="card">${ms.map((m,i)=>`<div class="brow"><span>${MONTHS[i].slice(0,3)}</span><div class="bar"><i style="width:${(Math.max(0,m.th)/mx*100).toFixed(1)}%"></i></div><span class="v">${money0(m.th)}</span></div>`).join('')}</div>
+  <h2>Sales by month</h2><div class="card">${s>0?`<p class="muted" style="margin:0 0 6px">Sales by month — ${MONTHS[bestM]} was your biggest month.</p>`:'<p class="muted" style="margin:0 0 6px">Sales by month. Add sales when you log shifts to fill this in.</p>'}${ms.map((m,i)=>`<div class="brow"><span>${MONTHS[i].slice(0,3)}</span><div class="bar"><i style="width:${(Math.max(0,m.s)/smx*100).toFixed(1)}%"></i></div><span class="v">${m.s?money0(m.s):'–'}</span></div>`).join('')}</div>
   <h2>Month by month</h2><div class="card scroll"><table class="tight"><thead><tr><th>Month</th><th>Hours</th><th>Sales</th><th>Take-home</th><th>Total pay</th></tr></thead><tbody>
   ${ms.map((m,i)=>`<tr><td>${MONTHS[i].slice(0,3)}</td><td>${m.h?Math.round(m.h):'–'}</td><td>${m.s?money0(m.s):'–'}</td><td>${m.th?money0(m.th):'–'}</td><td>${m.pay?money0(m.pay):'–'}</td></tr>`).join('')}
-  <tr><td><b>Year</b></td><td><b>${Math.round(h).toLocaleString('en-US')}</b></td><td><b>${money0(s)}</b></td><td><b>${money0(th)}</b></td><td><b>${money0(pay)}</b></td></tr></tbody></table></div>`}
-function bindYear(){$('yprev').onclick=()=>{yy--;render()};$('ynext').onclick=()=>{yy++;render()}}
+  <tr><td><b>Year</b></td><td><b>${Math.round(h).toLocaleString('en-US')}</b></td><td><b>${money0(s)}</b></td><td><b>${money0(th)}</b></td><td><b>${money0(pay)}</b></td></tr></tbody></table></div>`;
+  const days=`${n?'':`<div class="card empty"><b>No shifts in ${yy} yet</b><p>Once you log shifts, you'll see which days of the week pay best.</p></div>`}
+  <h2 style="margin-top:4px">Best days of the week</h2><p class="muted" style="margin-top:-6px">Average take-home tips for each day you worked${n&&best.avg?` — ${best.d}s pay best so far`:''}.</p>
+  <div class="card">${wd.map(x=>`<div class="brow"><span>${x.d.slice(0,3)} <span class="muted">(${x.days})</span></span><div class="bar ok"><i style="width:${(x.avg/wmx*100).toFixed(1)}%"></i></div><span class="v">${x.days?money0(x.avg):'–'}</span></div>`).join('')}</div>
+  ${s>0?`<h2>Sales by day of the week</h2><div class="card"><p class="muted" style="margin:0 0 6px">Average sales per shift by day — ${bestS.d}s bring in the most.</p>${wd.map(x=>`<div class="brow"><span>${x.d.slice(0,3)}</span><div class="bar"><i style="width:${(x.savg/wsmx*100).toFixed(1)}%"></i></div><span class="v">${x.savg?money0(x.savg):'–'}</span></div>`).join('')}</div>`:''}
+`;
+  return top+(ysub==='months'?months:ysub==='days'?days:over)}
+function bindYear(){$('yprev').onclick=()=>{yy--;render()};$('ynext').onclick=()=>{yy++;render()};
+  document.querySelectorAll('[data-ysub]').forEach(b=>b.onclick=()=>{ysub=b.dataset.ysub;try{localStorage.setItem(KEY+'.ysub',ysub)}catch(e){}render();window.scrollTo(0,0)})}
 
 /* ---------- MORE ---------- */
 function renderSettings(){const sc=S.settings.scheme||'ember',md=S.settings.mode||'auto';return `
