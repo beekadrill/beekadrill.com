@@ -161,13 +161,20 @@ label.fl input,label.fl select{min-height:46px;border:1px solid var(--line);bord
 .achBadge.on{border:0;background:var(--acc);color:#fff}
 .achSh{float:right;width:36px;height:36px;margin:-6px -4px 0 4px;border:0;background:none;color:var(--accT);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
 .achBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.achBar i{display:block;height:100%;background:var(--accT)}
-.achNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:448px;z-index:55;background:#111;color:#fff;border-radius:18px;padding:12px 12px 12px 14px;box-sizing:border-box;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:achPop .5s cubic-bezier(.2,1.4,.4,1) both;font-size:15px}
+.achNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:448px;z-index:55;background:var(--rcD);color:#fff;border-radius:18px;padding:12px 12px 12px 14px;box-sizing:border-box;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:achPop .5s cubic-bezier(.2,1.4,.4,1) both;font-size:15px}
 .achNote .muted2{font-size:12px;color:#cfc8c1}
 @keyframes achPop{from{opacity:0;transform:translate(-50%,24px) scale(.95)}}
 @media (prefers-reduced-motion:reduce){.achNote{animation:none}}
 .seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:520px){.seg.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+:root{--rcA:#c3330f;--rcH:#ff8a63;--rcD:#120d0b}
+:root[data-scheme=ocean]{--rcA:#1c5fc0;--rcH:#7cb2ff;--rcD:#0a1018}
+:root[data-scheme=plum]{--rcA:#8a2f9e;--rcH:#e0a3f0;--rcD:#120c15}
+:root[data-scheme=rose]{--rcA:#c0185a;--rcH:#ff8fb8;--rcD:#140b0f}
+:root[data-scheme=slate]{--rcA:#36557a;--rcH:#a9c4e6;--rcD:#0c1116}
+:root[data-scheme=graphite]{--rcA:#2b2f36;--rcH:#e4e6ea;--rcD:#0f1011}
+:root{--rcL:color-mix(in srgb,var(--rcA) 7%,#fbfaf9);--rcG:color-mix(in srgb,var(--rcD) 55%,#555);--rcT2:color-mix(in srgb,var(--rcD) 45%,#333);--rcM:color-mix(in srgb,var(--rcH) 18%,#a8a8a8);--rcS:color-mix(in srgb,var(--rcH) 12%,#d8d8d8)}
 .rcWrap{position:fixed;inset:0;z-index:60;background:#000;display:flex;justify-content:center;outline:none}
 .rcBox{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;overflow:hidden;color:#fff;font-family:"Instrument Sans",system-ui,sans-serif}.rcBox.light{color:#111}
 .rcBars{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;gap:4px;z-index:3}.rcBars span{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.light .rcBars span{background:rgba(0,0,0,.15)}.rcBars i{display:block;height:100%;background:currentColor}
@@ -177,27 +184,27 @@ label.fl input,label.fl select{min-height:46px;border:1px solid var(--line);bord
 .rcBody{position:absolute;inset:0;padding:calc(100px + env(safe-area-inset-top,0px)) 28px calc(36px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
 .rcBig{max-width:100%;overflow:hidden;font-family:"Sofia Sans Condensed","Arial Narrow","Roboto Condensed",sans-serif-condensed,sans-serif;font-weight:800;line-height:.92;margin:0;letter-spacing:-.01em}
 .rcL{font-size:15px;font-weight:700;letter-spacing:.12em}.rcMsg{margin:auto 0 0;padding-top:16px;font-size:21px;line-height:1.4;font-weight:600}
-.rcIco{width:120px;height:120px;border-radius:50%;background:#c3330f;display:flex;align-items:center;justify-content:center;margin-top:12px}
+.rcIco{width:120px;height:120px;border-radius:50%;background:var(--rcA);display:flex;align-items:center;justify-content:center;margin-top:12px}
 .rcGrid{margin-top:24px;display:grid;grid-template-columns:repeat(20,minmax(0,1fr));gap:3px}.rcGrid i{aspect-ratio:1/1;border-radius:2px;background:#fff}
 .rcChip{margin-top:24px;align-self:flex-start;background:#13301f;color:#4cc27f;border-radius:999px;padding:10px 16px;font-size:18px;font-weight:700}
 .rcMini{flex:1;background:#fff;border-radius:16px;padding:12px 14px;display:flex;flex-direction:column}.rcMini span{font-size:13px;color:#66615c}.rcMini b{font-size:22px}
-.rcRow{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px;font-weight:600}.rcTrack{height:14px;border-radius:7px;background:#2e2a28;overflow:hidden}.rcTrack i{display:block;height:100%;border-radius:7px}
+.rcRow{display:grid;grid-template-columns:44px minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:15px;font-weight:600}.rcTrack{height:14px;border-radius:7px;background:var(--rcT2);overflow:hidden}.rcTrack i{display:block;height:100%;border-radius:7px}
 .rcLine{display:flex;justify-content:space-between;font-size:18px}
-.rcCard{margin-top:12px;background:#c3330f;color:#fff;border-radius:24px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px}
+.rcCard{margin-top:12px;background:var(--rcA);color:#fff;border-radius:24px;padding:20px 20px 16px;display:flex;flex-direction:column;gap:14px}
 .rcBrand{font-size:13px;font-weight:700;letter-spacing:.1em;opacity:.9;display:flex;align-items:center;gap:6px}
 .rcStats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.rcStats div{background:rgba(0,0,0,.18);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column}.rcStats b{font-size:28px;line-height:1.05}.rcStats span{font-size:13px;opacity:.92}
 .rcFoot{display:flex;justify-content:space-between;font-size:12px;opacity:.85}
-.rcActs{position:relative;z-index:4;display:flex;flex-direction:column;gap:10px;margin-top:14px}.rcTog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.rcTog input{width:22px;height:22px;accent-color:#c3330f}
-.rcShare{min-height:54px;border-radius:14px;border:0;background:#fff;color:#c3330f;font:700 17px "Instrument Sans",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.rcGhost{min-height:50px;border-radius:14px;border:1px solid #4a413b;background:transparent;color:#f3efea;font:600 16px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
-.rcGo{min-height:50px;border-radius:14px;border:0;background:#c3330f;color:#fff;font:700 17px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.rcActs{position:relative;z-index:4;display:flex;flex-direction:column;gap:10px;margin-top:14px}.rcTog{display:flex;align-items:center;gap:10px;min-height:44px;font-size:16px;cursor:pointer}.rcTog input{width:22px;height:22px;accent-color:var(--rcA)}
+.rcShare{min-height:54px;border-radius:14px;border:0;background:#fff;color:var(--rcA);font:700 17px "Instrument Sans",system-ui,sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
+.rcGhost{min-height:50px;border-radius:14px;border:1px solid var(--rcG);background:transparent;color:#f3efea;font:600 16px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
+.rcGo{min-height:50px;border-radius:14px;border:0;background:var(--rcA);color:#fff;font:700 17px "Instrument Sans",system-ui,sans-serif;cursor:pointer}
 .rcPromptWrap{position:fixed;inset:0;z-index:55;display:flex;align-items:flex-end;justify-content:center}.rcScrim{position:absolute;inset:0;background:rgba(18,13,11,.55)}
-.rcPrompt{position:relative;width:calc(100% - 32px);max-width:448px;margin-bottom:calc(24px + env(safe-area-inset-bottom,0px));background:#120d0b;color:#f3efea;border-radius:28px;padding:28px 24px 22px;display:flex;flex-direction:column;gap:14px;overflow:hidden;box-sizing:border-box;animation:rcUp .5s cubic-bezier(.2,.7,.2,1) both}
+.rcPrompt{position:relative;width:calc(100% - 32px);max-width:448px;margin-bottom:calc(24px + env(safe-area-inset-bottom,0px));background:var(--rcD);color:#f3efea;border-radius:28px;padding:28px 24px 22px;display:flex;flex-direction:column;gap:14px;overflow:hidden;box-sizing:border-box;animation:rcUp .5s cubic-bezier(.2,.7,.2,1) both}
 .rcSpark{position:absolute;right:-4px;top:-4px}
-.rcNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:448px;z-index:55;background:#111;color:#fff;border-radius:16px;padding:14px 16px 6px;box-sizing:border-box;font-size:15px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
-.rcLink{min-height:44px;background:none;border:0;color:#ff8a63;font:700 15px "Instrument Sans",system-ui,sans-serif;cursor:pointer;padding:0 4px}
-.rcYear{width:100%;background:#120d0b;color:#f3efea;border:0;border-radius:22px;padding:16px;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;margin:0 0 14px;font:inherit}
-.rcYear .ic{width:52px;height:52px;border-radius:50%;background:#c3330f;display:flex;align-items:center;justify-content:center;flex:none;color:#f3efea}
+.rcNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:448px;z-index:55;background:var(--rcD);color:#fff;border-radius:16px;padding:14px 16px 6px;box-sizing:border-box;font-size:15px;line-height:1.4;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.rcLink{min-height:44px;background:none;border:0;color:var(--rcH);font:700 15px "Instrument Sans",system-ui,sans-serif;cursor:pointer;padding:0 4px}
+.rcYear{width:100%;background:var(--rcD);color:#f3efea;border:1px solid color-mix(in srgb,var(--rcH) 28%,transparent);border-radius:22px;padding:16px;display:flex;align-items:center;gap:14px;text-align:left;cursor:pointer;margin:0 0 14px;font:inherit}
+.rcYear .ic{width:52px;height:52px;border-radius:50%;background:var(--rcA);display:flex;align-items:center;justify-content:center;flex:none;color:#f3efea}
 @keyframes rcRise{from{opacity:0;transform:translateY(28px)}}@keyframes rcPop{from{opacity:0;transform:scale(.6)}}@keyframes rcGrow{from{transform:scaleX(0)}}@keyframes rcTall{from{transform:scaleY(0)}}@keyframes rcSpin{from{opacity:0;transform:rotate(-40deg) scale(.4)}}@keyframes rcUp{from{opacity:0;transform:translateY(40px)}}
 .rcBody .r{animation:rcRise .7s cubic-bezier(.2,.7,.2,1) both}.rcBody .p{animation:rcPop .6s cubic-bezier(.2,1.4,.4,1) both}.rcBody .s{animation:rcSpin .8s cubic-bezier(.2,1.2,.4,1) both}.rcBody .g{transform-origin:left center;animation:rcGrow .9s cubic-bezier(.2,.7,.2,1) both}.rcBody .t{transform-origin:bottom center;animation:rcTall .8s cubic-bezier(.2,.7,.2,1) both}
 .rcBody .d1{animation-delay:.15s}.rcBody .d2{animation-delay:.45s}.rcBody .d3{animation-delay:.8s}.rcBody .d4{animation-delay:1.2s}
@@ -687,7 +694,7 @@ function renderYear(){const ms=MONTHS.map((_,i)=>monthStats(yy,i)),T=k=>ms.reduc
   const top=banners()+`<div class="nav"><button class="ib" id="yprev" aria-label="Previous year">‹</button><h1>${yy}</h1><button class="ib" id="ynext" aria-label="Next year">›</button></div>${jobChips()}
   <div class="seg" role="group" aria-label="Year">${segs.map(([id,l])=>`<button data-ysub="${id}" aria-pressed="${ysub===id}">${l}</button>`).join('')}</div>`;
   const canRecap=yy<t.getFullYear()&&(()=>{const D=recapData(yy);return D&&D.n>0})();
-  const over=`${canRecap?`<button class="rcYear" id="rcWatch"><span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 120 120">${RCI}</svg></span><span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><b style="font-size:17px;color:#fff">Watch your ${yy} recap</b><span style="font-size:14px;color:#d8d1ca">Your year, cashed out</span></span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="none" stroke="#ff8a63" stroke-width="2"></circle><path d="M11 9 L19 14 L11 19 Z" fill="#ff8a63"></path></svg></button>`:''}
+  const over=`${canRecap?`<button class="rcYear" id="rcWatch"><span class="ic"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 120 120">${RCI}</svg></span><span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><b style="font-size:17px;color:#fff">Watch your ${yy} recap</b><span style="font-size:14px;color:var(--rcS)">Your year, cashed out</span></span><svg aria-hidden="true" width="28" height="28" viewBox="0 0 28 28"><circle cx="14" cy="14" r="13" fill="none" stroke="var(--rcH)" stroke-width="2"></circle><path d="M11 9 L19 14 L11 19 Z" fill="var(--rcH)"></path></svg></button>`:''}
   <section class="hero"><div class="lbl">Take-home tips in ${yy}</div><div class="big">${money(th)}</div>
   <div class="row"><div><b>${money0(pay)}</b>total pay</div><div><b>${Math.round(h).toLocaleString('en-US')}</b>hours</div><div><b>${s>0?pct(tt/s):'–'}</b>tip %</div><div><b>${h>0?money0(th/h):'–'}</b>tips / hr</div></div></section>
   ${proj}
@@ -1137,6 +1144,8 @@ async function remindOff(){const was={id:R.id,sec:R.sec};R={on:false,lead:R.lead
   try{if(R.del){const r=await rApi({a:'del',id:was.id,sec:was.sec});if(r.ok||r.err==='key'){delete R.del;rKeep()}}}catch(e){}
   drawRemind();toast(R.del?"Reminders off. They'll be deleted from the server when you're back online.":'Reminders off and deleted from the server')}
 if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.lc==='bills'){closeSheet();tab='bills';setBsub('month');try{localStorage.setItem(KEY+'.tab',tab)}catch(x){}render();window.scrollTo(0,0)}});
+/* the recap, achievements and share pictures use the person's color scheme (CSS --rcA/--rcH/--rcD; canvas needs the hex) */
+const themeHex=()=>{const x=SCHEMES.find(z=>z[0]===(S.settings.scheme||'ember'))||SCHEMES[0];return{a:x[2],h:x[3],d:x[4]}};
 /* ---------- year recap: "Your 2026, cashed out" ----------
    Jan 1–7, a one-time prompt offers last year's story. Everything is worked out on this device from the person's own data;
    the share picture is made here too and only leaves when they choose to share or save it. */
@@ -1155,45 +1164,45 @@ const rcPct=x=>(x*100).toFixed(1)+'%',rcUp=x=>Math.round(x*100)+'%';
 function recapSlides(D,money){const L=[],Y=D.Y,lab=c=>`<div class="rcL r"${c?` style="color:${c}"`:''}>${c===''?'':''}`;
   const big=(t,size,c,cls='p d1')=>`<div class="rcBig ${cls}" style="font-size:${size}px${c?';color:'+c:''}">${t}</div>`;
   const msg=t=>`<p class="rcMsg r d4">${t}</p>`;
-  L.push({bg:'#120d0b',html:`<span class="rcIco s" aria-hidden="true"><svg viewBox="0 0 120 120" width="60" height="60" style="color:#f3efea">${RCI}</svg></span>
-    <h2 class="rcBig r d1" style="font-size:92px;margin:34px 0 0">Your ${Y},</h2><div class="rcBig r d2" style="font-size:60px;color:#ff8a63">cashed out.</div>
-    <p class="r d3" style="margin:26px 0 0;font-size:19px;line-height:1.45;color:#d8d1ca">You put in the work this year. Let's look at what you did with it.</p><div class="r d4" style="margin-top:auto;font-size:16px;font-weight:600;color:#a9a29b">Tap to start →</div>`,intro:true});
+  L.push({bg:'var(--rcD)',html:`<span class="rcIco s" aria-hidden="true"><svg viewBox="0 0 120 120" width="60" height="60" style="color:#f3efea">${RCI}</svg></span>
+    <h2 class="rcBig r d1" style="font-size:92px;margin:34px 0 0">Your ${Y},</h2><div class="rcBig r d2" style="font-size:60px;color:var(--rcH)">cashed out.</div>
+    <p class="r d3" style="margin:26px 0 0;font-size:19px;line-height:1.45;color:var(--rcS)">You put in the work this year. Let's look at what you did with it.</p><div class="r d4" style="margin-top:auto;font-size:16px;font-weight:600;color:var(--rcM)">Tap to start →</div>`,intro:true});
   const cells=Math.min(D.n,300),days=Math.round(D.h/24);
-  L.push({bg:'#c3330f',html:`<div class="rcL r">YOU SHOWED UP</div>${big(D.n.toLocaleString('en-US'),D.n>999?120:160)}<div class="rcBig r d1" style="font-size:42px">${D.n===1?'shift':'shifts'} worked</div>
+  L.push({bg:'var(--rcA)',html:`<div class="rcL r">YOU SHOWED UP</div>${big(D.n.toLocaleString('en-US'),D.n>999?120:160)}<div class="rcBig r d1" style="font-size:42px">${D.n===1?'shift':'shifts'} worked</div>
     ${D.h?`<div class="r d2" style="margin-top:22px;display:flex;align-items:baseline;gap:10px"><span class="rcBig" style="font-size:60px">${Math.round(D.h).toLocaleString('en-US')}</span><span style="font-size:19px;font-weight:600">hours on your feet</span></div>`:''}
     <div class="rcGrid r d3" aria-hidden="true">${'<i></i>'.repeat(cells)}</div>
     ${msg(days>=2?`That's ${days} full days of hustle. Your regulars noticed.`:'Every one of those shifts counted.')}`});
   if(D.th>0){const mx=Math.max(1,...D.months),mi=D.months.indexOf(Math.max(...D.months));
-    L.push({bg:'#120d0b',html:`<div class="rcL r" style="color:#ff8a63">YOU TOOK HOME</div><div class="rcBig r d1" id="rcCount" data-v="${Math.round(D.th)}" style="font-size:${D.th>=1e5?78:92}px;margin-top:20px;font-variant-numeric:tabular-nums">${money0(D.th)}</div>
+    L.push({bg:'var(--rcD)',html:`<div class="rcL r" style="color:var(--rcH)">YOU TOOK HOME</div><div class="rcBig r d1" id="rcCount" data-v="${Math.round(D.th)}" style="font-size:${D.th>=1e5?78:92}px;margin-top:20px;font-variant-numeric:tabular-nums">${money0(D.th)}</div>
       <div class="r d1" style="font-size:19px;font-weight:600">in tips this year</div>${D.up!=null?`<div class="rcChip p d3">▲ ${rcUp(D.up)} more than ${Y-1}</div>`:''}
-      <div aria-hidden="true" style="margin-top:28px"><div style="display:flex;align-items:flex-end;gap:6px;height:120px">${D.months.map((v,i)=>`<i class="t d2" style="flex:1;height:${(v/mx*100).toFixed(1)}%;min-height:${v>0?3:0}px;background:${i===mi?'#ff8a63':'#4a413b'};border-radius:5px 5px 2px 2px"></i>`).join('')}</div>
-      <div style="display:flex;gap:6px;margin-top:6px">${'JFMAMJJASOND'.split('').map(c=>`<span style="flex:1;text-align:center;font-size:12px;color:#a9a29b">${c}</span>`).join('')}</div></div>
+      <div aria-hidden="true" style="margin-top:28px"><div style="display:flex;align-items:flex-end;gap:6px;height:120px">${D.months.map((v,i)=>`<i class="t d2" style="flex:1;height:${(v/mx*100).toFixed(1)}%;min-height:${v>0?3:0}px;background:${i===mi?'var(--rcH)':'var(--rcG)'};border-radius:5px 5px 2px 2px"></i>`).join('')}</div>
+      <div style="display:flex;gap:6px;margin-top:6px">${'JFMAMJJASOND'.split('').map(c=>`<span style="flex:1;text-align:center;font-size:12px;color:var(--rcM)">${c}</span>`).join('')}</div></div>
       ${msg('Every dollar of it earned, one shift at a time.')}`})}
   if(D.R&&D.R.night&&D.R.night[1].th>0){const [k,a]=D.R.night;
-    L.push({bg:'#f3efea',light:true,html:`<div class="rcL r" style="color:#c3330f">YOUR BIGGEST SHIFT</div><div class="rcBig r d1" style="font-size:48px;margin-top:20px">${esc(rcLong(k))}</div>${big(money0(a.th),a.th>=1e4?100:140,'#c3330f','p d2')}
+    L.push({bg:'var(--rcL)',light:true,html:`<div class="rcL r" style="color:var(--rcA)">YOUR BIGGEST SHIFT</div><div class="rcBig r d1" style="font-size:48px;margin-top:20px">${esc(rcLong(k))}</div>${big(money0(a.th),a.th>=1e4?100:140,'var(--rcA)','p d2')}
       <div class="r d2" style="font-size:19px;font-weight:600">taken home in one shift</div>
       <div class="r d3" style="margin-top:22px;display:flex;gap:10px">${a.s>0?`<div class="rcMini"><span>Sales</span><b>${money0(a.s)}</b></div>`:''}${a.h>0?`<div class="rcMini"><span>Per hour</span><b>${money0(a.th/a.h)}</b></div>`:''}</div>
       ${msg('Whatever you did that day, you were on.')}`})}
   if(D.best){const mx=Math.max(1,...D.wd.map(w=>w.avg)),order=[1,2,3,4,5,6,0];
-    L.push({bg:'#120d0b',html:`<div class="rcL r" style="color:#ff8a63">YOUR BEST DAY OF THE WEEK</div><div class="rcBig r d1" style="font-size:80px;margin-top:18px">${D.best.d}s.</div>
-      <div style="margin-top:24px;display:flex;flex-direction:column;gap:9px">${order.map(i=>{const w=D.wd[i],on=w===D.best;return`<div class="rcRow"><span${on?' style="color:#ff8a63"':''}>${w.d.slice(0,3)}</span><div class="rcTrack"><i class="g d2" style="width:${(w.avg/mx*100).toFixed(1)}%;background:${on?'#ff8a63':'#a9a29b'}"></i></div><span style="text-align:right${on?';color:#ff8a63':''}">${w.n?money0(w.avg):'–'}</span></div>`}).join('')}</div>
+    L.push({bg:'var(--rcD)',html:`<div class="rcL r" style="color:var(--rcH)">YOUR BEST DAY OF THE WEEK</div><div class="rcBig r d1" style="font-size:80px;margin-top:18px">${D.best.d}s.</div>
+      <div style="margin-top:24px;display:flex;flex-direction:column;gap:9px">${order.map(i=>{const w=D.wd[i],on=w===D.best;return`<div class="rcRow"><span${on?' style="color:var(--rcH)"':''}>${w.d.slice(0,3)}</span><div class="rcTrack"><i class="g d2" style="width:${(w.avg/mx*100).toFixed(1)}%;background:${on?'var(--rcH)':'var(--rcM)'}"></i></div><span style="text-align:right${on?';color:var(--rcH)':''}">${w.n?money0(w.avg):'–'}</span></div>`}).join('')}</div>
       ${msg(`${money0(D.best.avg)} a ${D.best.d}, on average. You know how to work a rush.`)}`})}
   if(D.s>0&&D.tt>0){const avg=D.tt/D.s,bt=D.R&&D.R.tip&&D.R.tip[1].tt/D.R.tip[1].s>avg?D.R.tip:null;
-    L.push({bg:'#c3330f',html:`<div class="rcL r">PEOPLE NOTICED</div>${big(rcPct(avg),140)}<div class="r d1" style="font-size:19px;font-weight:600">average tip, on ${money0(D.s)} in sales</div>
+    L.push({bg:'var(--rcA)',html:`<div class="rcL r">PEOPLE NOTICED</div>${big(rcPct(avg),140)}<div class="r d1" style="font-size:19px;font-weight:600">average tip, on ${money0(D.s)} in sales</div>
       ${bt?`<div class="r d3" style="margin-top:24px;background:rgba(255,255,255,.14);border-radius:16px;padding:14px 16px;font-size:17px;line-height:1.4">Best day for tips: <b>${rcPct(bt[1].tt/bt[1].s)}</b> on ${esc(rcShortDay(bt[0]))}</div>`:''}
       ${msg("People don't tip like that for just anybody.")}`})}
   if(D.billsN>0){const share=D.earned>0?Math.min(1,D.billsAmt/D.earned):null;
-    L.push({bg:'#120d0b',html:`<div class="rcL r" style="color:#ff8a63">TAKING CARE OF BUSINESS</div><div class="rcBig r d1" style="font-size:70px;margin-top:20px">${D.billsN} ${D.billsN===1?'bill':'bills'}<br>paid.</div>
+    L.push({bg:'var(--rcD)',html:`<div class="rcL r" style="color:var(--rcH)">TAKING CARE OF BUSINESS</div><div class="rcBig r d1" style="font-size:70px;margin-top:20px">${D.billsN} ${D.billsN===1?'bill':'bills'}<br>paid.</div>
       <div class="r d2" style="margin-top:24px;display:flex;flex-direction:column;gap:12px">${D.earned>0?`<div class="rcLine"><span>You earned</span><b>${money0(D.earned)}</b></div>`:''}<div class="rcLine"><span>Bills paid</span><b>−${money0(D.billsAmt).replace('−','')}</b></div>
-      ${D.left>0?`<div style="height:1px;background:#2e2a28"></div><div class="rcLine" style="align-items:baseline"><span>Left over</span><b class="rcBig p d3" style="font-size:50px;color:#4cc27f">${money0(D.left)}</b></div>`:''}</div>
-      ${share!=null&&D.left>0?`<div class="r d3" style="margin-top:24px"><div style="height:14px;border-radius:7px;background:#13301f;overflow:hidden"><i class="g d3" style="display:block;height:100%;width:${(share*100).toFixed(1)}%;background:#ff8a63"></i></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:#a9a29b"><span>Bills: ${Math.round(share*100)}%</span><span>Yours to keep: ${100-Math.round(share*100)}%</span></div></div>`:''}
+      ${D.left>0?`<div style="height:1px;background:var(--rcT2)"></div><div class="rcLine" style="align-items:baseline"><span>Left over</span><b class="rcBig p d3" style="font-size:50px;color:#4cc27f">${money0(D.left)}</b></div>`:''}</div>
+      ${share!=null&&D.left>0?`<div class="r d3" style="margin-top:24px"><div style="height:14px;border-radius:7px;background:#13301f;overflow:hidden"><i class="g d3" style="display:block;height:100%;width:${(share*100).toFixed(1)}%;background:var(--rcH)"></i></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:var(--rcM)"><span>Bills: ${Math.round(share*100)}%</span><span>Yours to keep: ${100-Math.round(share*100)}%</span></div></div>`:''}
       ${msg(D.left>0?'You covered everything and still came out ahead.':'You kept everything covered. That takes work.')}`})}
   {const got=achCompute().A.filter(a=>a.date&&a.date.startsWith(Y+'-')&&a.cat!=='rec');if(got.length){const top=got.slice().sort((a,b)=>(b.prog?b.prog[1]:0)-(a.prog?a.prog[1]:0)).slice(0,4);
-    L.push({bg:'#120d0b',html:`<div class="rcL r" style="color:#ff8a63">YOU UNLOCKED</div><div class="rcBig p d1" style="font-size:150px;margin-top:16px">${got.length}</div><div class="rcBig r d1" style="font-size:42px">achievement${got.length>1?'s':''}</div>
+    L.push({bg:'var(--rcD)',html:`<div class="rcL r" style="color:var(--rcH)">YOU UNLOCKED</div><div class="rcBig p d1" style="font-size:150px;margin-top:16px">${got.length}</div><div class="rcBig r d1" style="font-size:42px">achievement${got.length>1?'s':''}</div>
       <div class="r d2" style="margin-top:24px;display:flex;flex-direction:column;gap:10px">${top.map(a=>`<div style="display:flex;align-items:center;gap:12px"><span class="achBadge on" style="width:40px;height:40px;font-size:12px">${esc(a.short)}</span><b style="font-size:18px">${esc(a.name)}</b></div>`).join('')}</div>
       <p class="rcMsg r d4">Every one of them, earned.</p>`})}}
-  L.push({bg:'#c3330f',html:`<div class="rcL r">HERE'S TO ${Y+1}</div>${big('Cheers.',118,'','p d1')}<p class="r d2" style="margin:24px 0 0;font-size:20px;line-height:1.45">Thanks for keeping track with Last Call. Here's to more good shifts.</p><div class="r d4" style="margin-top:auto;font-size:16px;font-weight:600">Tap for your recap →</div>`});
-  L.push({bg:'#120d0b',recap:true,html:`<div class="rcL r" style="color:#ff8a63">YOUR ${Y} RECAP</div><div class="rcCard p d1" id="rcCard">${recapCard(D,money)}</div>
+  L.push({bg:'var(--rcA)',html:`<div class="rcL r">HERE'S TO ${Y+1}</div>${big('Cheers.',118,'','p d1')}<p class="r d2" style="margin:24px 0 0;font-size:20px;line-height:1.45">Thanks for keeping track with Last Call. Here's to more good shifts.</p><div class="r d4" style="margin-top:auto;font-size:16px;font-weight:600">Tap for your recap →</div>`});
+  L.push({bg:'var(--rcD)',recap:true,html:`<div class="rcL r" style="color:var(--rcH)">YOUR ${Y} RECAP</div><div class="rcCard p d1" id="rcCard">${recapCard(D,money)}</div>
     <div class="rcActs r d2"><label class="rcTog"><input type="checkbox" id="rcMoney"${money?' checked':''}> Show dollar amounts</label>
     <button class="rcShare" id="rcShare"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20"><path d="M10 13 V3 M6 7 L10 3 L14 7 M4 11 V16 H16 V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg>Share my recap</button>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px"><button class="rcGhost" id="rcDone">Done</button><button class="rcGhost" id="rcAgain">Watch again</button></div></div>`});
@@ -1209,8 +1218,8 @@ function recapStats(D,money){const out=[],add=(v,l)=>out.push({v,l});
 function recapCard(D,money,title){return`<div class="rcBrand"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 120 120" style="color:#fff">${RCI}</svg>LAST CALL</div><div class="rcBig" style="font-size:38px;line-height:1">${esc(title||`My ${D.Y}, cashed out`)}</div>
   <div class="rcStats">${recapStats(D,money).map(x=>`<div><b class="rcBig"${x.v.length>8?' style="font-size:22px"':''}>${esc(x.v)}</b><span>${esc(x.l)}</span></div>`).join('')}</div><div class="rcFoot"><span>Tracked with Last Call</span><span>beekadrill.com/lastcall</span></div>`}
 /* the share picture, drawn here so nothing is uploaded */
-function recapPng(D,money,title){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=w=>`${w} ${RCF.replace(/'/g,'"')}`,P='"Instrument Sans",system-ui,sans-serif';
-  g.fillStyle='#c3330f';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=`700 34px ${P}`;g.fillText('★  LAST CALL',80,130);
+function recapPng(D,money,title){const T=themeHex(),W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=w=>`${w} ${RCF.replace(/'/g,'"')}`,P='"Instrument Sans",system-ui,sans-serif';
+  g.fillStyle=T.a;g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=`700 34px ${P}`;g.fillText('★  LAST CALL',80,130);
   g.font=`800 120px ${F('')}`;const words=(title||`My ${D.Y}, cashed out`).split(' ');let line='',y=270;const lines=[];for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>W-160&&line){lines.push(line);line=w}else line=t}lines.push(line);
   lines.forEach((l,i)=>g.fillText(l,80,y+i*118));y+=lines.length*118+30;
   const st=recapStats(D,money),bw=(W-160-30)/2,bh=196;y=Math.min(y,H-170-3*bh-2*24);st.forEach((x,i)=>{const bx=80+(i%2)*(bw+30),by=y+Math.floor(i/2)*(bh+24);g.fillStyle='rgba(0,0,0,.18)';
@@ -1245,16 +1254,16 @@ function recapMarkSeen(Y){S.settings.recapSeen={...(S.settings.recapSeen||{}),[Y
 function recapMaybe(){const t=new Date();if(t.getMonth()!==0||t.getDate()>7||S.sample)return;const Y=t.getFullYear()-1;if((S.settings.recapSeen||{})[Y])return;
   const w=document.getElementById('welcome');if(w&&!w.hidden)return;const D=recapData(Y);if(!D||D.n<3)return;
   const el=document.createElement('div');el.id='rcPrompt';el.className='rcPromptWrap';el.innerHTML=`<div class="rcScrim"></div><div class="rcPrompt" role="dialog" aria-modal="true" aria-labelledby="rcPT">
-    <svg aria-hidden="true" class="rcSpark" width="120" height="90" viewBox="0 0 150 120"><circle cx="110" cy="38" r="5" fill="#ff8a63"></circle><circle cx="138" cy="70" r="3" fill="#f3efea"></circle><circle cx="80" cy="18" r="3" fill="#4cc27f"></circle><path d="M128 18 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 z" fill="#ff8a63"></path><path d="M92 60 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5 z" fill="#f3efea"></path></svg>
-    <div class="rcL" style="color:#ff8a63">LAST CALL · ${Y}</div><h2 id="rcPT" class="rcBig" style="font-size:44px;line-height:1;margin:0;padding-right:56px">Your ${Y}, cashed out</h2>
-    <p style="margin:0;font-size:16px;line-height:1.45;color:#d8d1ca">Take a minute to look back at ${Y}: your shifts, your tips, your best days. You earned this one.</p>
+    <svg aria-hidden="true" class="rcSpark" width="120" height="90" viewBox="0 0 150 120"><circle cx="110" cy="38" r="5" fill="var(--rcH)"></circle><circle cx="138" cy="70" r="3" fill="#f3efea"></circle><circle cx="80" cy="18" r="3" fill="#4cc27f"></circle><path d="M128 18 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 z" fill="var(--rcH)"></path><path d="M92 60 l2.5 6 l6 2.5 l-6 2.5 l-2.5 6 l-2.5 -6 l-6 -2.5 l6 -2.5 z" fill="#f3efea"></path></svg>
+    <div class="rcL" style="color:var(--rcH)">LAST CALL · ${Y}</div><h2 id="rcPT" class="rcBig" style="font-size:44px;line-height:1;margin:0;padding-right:56px">Your ${Y}, cashed out</h2>
+    <p style="margin:0;font-size:16px;line-height:1.45;color:var(--rcS)">Take a minute to look back at ${Y}: your shifts, your tips, your best days. You earned this one.</p>
     <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:6px"><button class="rcGhost" id="rcNo">Dismiss</button><button class="rcGo" id="rcYes">View</button></div>
-    <p style="margin:0;font-size:13px;color:#a9a29b;text-align:center">Either way, you can watch it later from the Year tab.</p></div>`;
+    <p style="margin:0;font-size:13px;color:var(--rcM);text-align:center">Either way, you can watch it later from the Year tab.</p></div>`;
   document.body.append(el);$('rcYes').focus({preventScroll:true});
   $('rcYes').onclick=()=>{recapMarkSeen(Y);recapOpen(Y)};
   $('rcNo').onclick=()=>{recapMarkSeen(Y);recapPromptClose();recapNote(Y)}}
 function recapNote(Y){const old=$('rcNote');old&&old.remove();const n=document.createElement('div');n.id='rcNote';n.className='rcNote';n.setAttribute('role','status');
-  n.innerHTML=`<div><b>No problem.</b> You can watch your ${Y} recap anytime: go to <b>Year</b>, pick <b>${Y}</b>, and tap <b>Watch your recap</b>.</div><div style="display:flex;justify-content:space-between;align-items:center"><button class="rcLink" id="rcShow">Show me</button><button class="rcLink" id="rcNoteX" style="color:#a9a29b">Close</button></div>`;
+  n.innerHTML=`<div><b>No problem.</b> You can watch your ${Y} recap anytime: go to <b>Year</b>, pick <b>${Y}</b>, and tap <b>Watch your recap</b>.</div><div style="display:flex;justify-content:space-between;align-items:center"><button class="rcLink" id="rcShow">Show me</button><button class="rcLink" id="rcNoteX" style="color:var(--rcM)">Close</button></div>`;
   document.body.append(n);const x=()=>n.remove();$('rcNoteX').onclick=x;$('rcShow').onclick=()=>{x();tab='year';yy=Y;ysub='over';try{localStorage.setItem(KEY+'.tab',tab);localStorage.setItem(KEY+'.ysub',ysub)}catch(e){}render();window.scrollTo(0,0)};setTimeout(x,12000)}
 /* ---------- achievements (Tools → Achievements) ----------
    Worked out on this device from the person's own data. Earned dates come from the data itself (the shift that did it);
@@ -1351,7 +1360,7 @@ function achToast(o){const old=$('achNote');old&&old.remove();const n=document.c
   n.innerHTML=o.intro?`<div class="achBadge on" aria-hidden="true">★</div><div style="flex:1;min-width:0"><b>You've already earned ${o.intro} achievement${o.intro>1?'s':''}</b><div class="muted2">Find them in Tools → Achievements.</div></div>`
     :`<div class="achBadge on" aria-hidden="true">${esc(a.short)}</div><div style="flex:1;min-width:0"><div class="muted2" style="font-weight:700;letter-spacing:.06em">${a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED'}</div><b>${esc(a.name)}</b>${o.list.length>1?`<div class="muted2">and ${o.list.length-1} more</div>`:''}</div>`;
   const canShare=!o.intro&&achShareable(a);
-  n.innerHTML+=`<div style="display:flex;flex-direction:column;gap:2px">${canShare?'<button class="rcLink" id="achShare">Share</button>':''}<button class="rcLink" id="achSee">See all</button><button class="rcLink" id="achX" style="color:#a9a29b">Close</button></div>`;
+  n.innerHTML+=`<div style="display:flex;flex-direction:column;gap:2px">${canShare?'<button class="rcLink" id="achShare">Share</button>':''}<button class="rcLink" id="achSee">See all</button><button class="rcLink" id="achX" style="color:var(--rcM)">Close</button></div>`;
   document.body.append(n);const x=()=>n.remove();$('achX').onclick=x;if(canShare)$('achShare').onclick=()=>{x();badgeSheet(a)};$('achSee').onclick=()=>{x();tab='more';sub='ach';try{localStorage.setItem(KEY+'.tab',tab);localStorage.setItem(KEY+'.sub',sub)}catch(e){}render();window.scrollTo(0,0)};setTimeout(x,9000)}
 /* the Achievements screen */
 function renderAch(){const {A}=achCompute(),Y0=new Date().getFullYear(),earnedAll=A.filter(a=>a.date&&(a.cat!=='year'||a.year===Y0)),shown=A.filter(a=>a.cat!=='year'||a.year===Y0);
@@ -1394,14 +1403,14 @@ function achPub(a,money){if(money)return a.name;const base=a.id.split('-')[0];
   if(ACH_WORD[base])return ACH_WORD[base];if(/^yt/.test(base))return'Yearly tip milestone';if(/^ys/.test(base))return'Yearly sales milestone';if(base==='lt100k')return'Lifetime tip milestone';
   if(base==='beat')return a.name;if(a.cat==='rec')return a.name.replace(/:.*$/,'')+': '+a.name.split(': ')[1];return a.name}
 const achPubShort=(a,money)=>money||!/\$/.test(a.short)?a.short:'★';
-function badgePng(a,money){const W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),P='"Instrument Sans",system-ui,sans-serif',C='"Sofia Sans Condensed","Arial Narrow",sans-serif';
-  g.fillStyle='#120d0b';g.fillRect(0,0,W,H);g.fillStyle='#c3330f';g.beginPath();g.arc(W/2,400,190,0,Math.PI*2);g.fill();
+function badgePng(a,money){const T=themeHex(),W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),P='"Instrument Sans",system-ui,sans-serif',C='"Sofia Sans Condensed","Arial Narrow",sans-serif';
+  g.fillStyle=T.d;g.fillRect(0,0,W,H);g.fillStyle=T.a;g.beginPath();g.arc(W/2,400,190,0,Math.PI*2);g.fill();
   g.fillStyle='#fff';g.textAlign='center';let sh=achPubShort(a,money);g.font=`800 120px ${C}`;while(g.measureText(sh).width>320&&sh.length>1)sh=sh.slice(0,-1);g.fillText(sh,W/2,440);
-  g.fillStyle='#ff8a63';g.font=`700 36px ${P}`;g.fillText(a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED',W/2,700);
+  g.fillStyle=T.h;g.font=`700 36px ${P}`;g.fillText(a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED',W/2,700);
   g.fillStyle='#fff';g.font=`800 84px ${C}`;let t=achPub(a,money);while(g.measureText(t).width>W-140&&t.length>3)t=t.slice(0,-1);g.fillText(t,W/2,800);
   g.globalAlpha=.75;g.font=`500 32px ${P}`;g.fillText('Tracked with Last Call · beekadrill.com/lastcall',W/2,H-70);g.globalAlpha=1;return new Promise(ok=>c.toBlob(ok,'image/png'))}
-function badgeSheet(a){let money=false;const draw=()=>{$('bgPrev').innerHTML=`<div class="achBadge on" style="width:72px;height:72px;font-size:18px;margin:0 auto">${esc(achPubShort(a,money))}</div><div style="color:#ff8a63;font-size:12px;font-weight:700;letter-spacing:.08em;margin-top:12px">${a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED'}</div><div style="font:800 28px/1.1 'Sofia Sans Condensed','Arial Narrow',sans-serif;margin-top:4px">${esc(achPub(a,money))}</div>`};
-  openSheet(`<h2>Share this achievement</h2><div id="bgPrev" style="background:#120d0b;color:#fff;border-radius:20px;padding:24px;text-align:center"></div>
+function badgeSheet(a){let money=false;const draw=()=>{$('bgPrev').innerHTML=`<div class="achBadge on" style="width:72px;height:72px;font-size:18px;margin:0 auto">${esc(achPubShort(a,money))}</div><div style="color:var(--rcH);font-size:12px;font-weight:700;letter-spacing:.08em;margin-top:12px">${a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED'}</div><div style="font:800 28px/1.1 'Sofia Sans Condensed','Arial Narrow',sans-serif;margin-top:4px">${esc(achPub(a,money))}</div>`};
+  openSheet(`<h2>Share this achievement</h2><div id="bgPrev" style="background:var(--rcD);color:#fff;border-radius:20px;padding:24px;text-align:center"></div>
   <label class="toggle" for="bgMoney"><input type="checkbox" class="chk" id="bgMoney"> Show dollar amounts</label>
   <div class="acts"><button class="btn" id="bgShare">Share</button><button class="btn ghost" id="bgClose">Close</button></div>`,()=>{draw();
     $('bgMoney').onchange=e=>{money=e.target.checked;draw()};$('bgClose').onclick=closeSheet;
@@ -1415,7 +1424,7 @@ function yearShareSheet(Y){const D=recapData(Y);if(!D)return;let money=false;con
 /* one gentle ask, after 10 shifts, never again */
 function shareAskMaybe(){if(S.sample||S.settings.askedShare)return;if(RCX||$('rcPrompt')||$('achNote')||$('rcNote')||!$('sheet').hidden){clearTimeout(shareAskMaybe.t);shareAskMaybe.t=setTimeout(shareAskMaybe,15000);return}let n=0;for(const k in S.shifts)n+=(S.shifts[k]||[]).length;if(n<10)return;
   S.settings.askedShare=key(new Date());save();const el=document.createElement('div');el.id='askNote';el.className='rcNote';el.setAttribute('role','status');
-  el.innerHTML=`<div><b>Know someone who'd use Last Call?</b> It's free, and sharing it is the best way to help it grow.</div><div style="display:flex;justify-content:space-between;align-items:center"><button class="rcLink" id="askYes">Share it</button><button class="rcLink" id="askNo" style="color:#a9a29b">No thanks</button></div>`;
+  el.innerHTML=`<div><b>Know someone who'd use Last Call?</b> It's free, and sharing it is the best way to help it grow.</div><div style="display:flex;justify-content:space-between;align-items:center"><button class="rcLink" id="askYes">Share it</button><button class="rcLink" id="askNo" style="color:var(--rcM)">No thanks</button></div>`;
   document.body.append(el);const x=()=>el.remove();$('askNo').onclick=x;$('askYes').onclick=()=>{x();lcShare('ask',{text:"I use Last Call to keep track of my tips, bills and shifts. It's free and private."})}}
 window.__back=()=>{if(RCX){RCX.close();return true}if($('rcPrompt')){$('rcNo').click();return true}if(!$('sheet').hidden){closeSheet();return true}if(tab!=='cal'){tab='cal';render();window.scrollTo(0,0);return true}return false};
 /* hook for the website's first-run welcome (welcome.js) */
