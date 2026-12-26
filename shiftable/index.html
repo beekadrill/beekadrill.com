@@ -313,7 +313,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,pickMode=null;
-const APP_VER=58;
+const APP_VER=59;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -643,6 +643,47 @@ async function initWith(d){
   catch(e){modal.err='Couldn\'t reach your Google script.'}
   render();
 }
+/* ---------- move one week between copies of the app (by name, never touching people or other weeks) ---------- */
+const mdLabel=iso=>{const x=dOf(iso);return x.toLocaleDateString('en-US',{month:'short'})+' '+x.getDate()};
+const nkey=n=>String(n||'').trim().toLowerCase().replace(/\s+/g,' ');
+function weekFile(){
+  stash();const k=S.wk,w=S.weeks[k]||{shifts:{},posted:{}},names={};S.emps.forEach(e=>names[e.id]=e.name);
+  const conv=o=>{const out={};for(const [key,v] of Object.entries(o||{})){const [id,d]=key.split('|');if(names[id])out[names[id]+'|'+d]=v}return out};
+  const dates=[0,1,2,3,4,5,6].map(i=>addD(k,i));
+  return {app:'Beekashift',kind:'week',v:1,wk:k,dates,jobs:S.jobs.map(j=>({k:j.k,name:j.name,alt:j.alt||[]})),
+    shifts:conv(w.shifts),off:S.off.filter(o=>dates.includes(o.date)&&names[o.emp]&&o.status!=='denied').map(o=>({name:names[o.emp],date:o.date,periods:o.periods,status:o.status}))};
+}
+function jobFor(p){return S.jobs.find(j=>j.k===p||(j.alt||[]).some(a=>a.k===p))}
+// Work out what an imported week would do, without changing anything yet
+function planWeek(f){
+  if(!f||f.app!=='Beekashift'||f.kind!=='week'||!Array.isArray(f.dates)||f.dates.length!==7)return {err:"That isn't a Beekashift week file."};
+  const byName={};S.emps.forEach(e=>byName[nkey(e.name)]=e);
+  const missing=new Set(),badRole=new Set(),addAlt=[],cells={};let n=0;
+  for(const [key,list] of Object.entries(f.shifts||{})){
+    const i=key.lastIndexOf('|'),nm=key.slice(0,i),d=+key.slice(i+1),e=byName[nkey(nm)],date=f.dates[d];
+    if(!e){missing.add(nm);continue}if(!date)continue;
+    const keep=[];for(const x of list||[]){
+      if(!jobFor(x.p)){const fj=(f.jobs||[]).find(j=>(j.alt||[]).some(a=>a.k===x.p));const host=fj&&S.jobs.find(j=>j.k===fj.k);
+        if(host){if(!addAlt.some(a=>a.k===x.p))addAlt.push({host:host.k,k:x.p,name:(fj.alt.find(a=>a.k===x.p)||{}).name||x.p})}else{badRole.add(x.p);continue}}
+      keep.push({p:String(x.p),t:String(x.t||'').slice(0,12)})}
+    if(!keep.length)continue;const tw=wkOf(date),td=Math.round((dOf(date)-dOf(tw))/864e5);
+    (cells[tw]=cells[tw]||{})[e.id+'|'+td]=keep;n+=keep.length}
+  const off=[];for(const o of f.off||[]){const e=byName[nkey(o.name)];if(!e){missing.add(o.name);continue}
+    if(!/^\d{4}-\d{2}-\d{2}$/.test(o.date||''))continue;if(S.off.some(x=>x.emp===e.id&&x.date===o.date))continue;
+    off.push({emp:e.id,date:o.date,periods:Array.isArray(o.periods)&&o.periods.length?o.periods:['lunch','dinner'],status:o.status==='pending'?'pending':'approved'})}
+  const weeks=Object.keys(cells).sort(),cut=archCut();
+  if(weeks.some(k=>k<cut))return {err:'That week is more than a year old, so it would go straight to the archive.'};
+  const existing=weeks.reduce((a,k)=>a+Object.values((S.weeks[k]||{}).shifts||{}).reduce((b,l)=>b+(l||[]).length,0),0);
+  return {f,cells,off,n,weeks,missing:[...missing],badRole:[...badRole],addAlt,existing,label:`${mdLabel(f.dates[0])} – ${mdLabel(f.dates[6])}`};
+}
+function applyWeek(P){
+  stash();
+  for(const a of P.addAlt){const j=S.jobs.find(x=>x.k===a.host);if(j&&!jobFor(a.k))(j.alt=j.alt||[]).push({k:a.k,name:a.name})}
+  for(const k of P.weeks){const w=S.weeks[k]||(S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false});w.shifts=JSON.parse(JSON.stringify(P.cells[k]));w.dirty=true}
+  for(const o of P.off)S.off.push({id:uid(),emp:o.emp,date:o.date,day:0,wk:wkOf(o.date),status:o.status,periods:o.periods});
+  syncDays(S);if(typeof refreshJobs==='function')refreshJobs();
+  const go=P.weeks[0]||S.wk;viewWeek(go);save();
+}
 async function saveFile(name,text,type){
   if(dl){await dl.save({filename:name,data:text});return}
   const u=URL.createObjectURL(new Blob([text],{type}));const a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);
@@ -969,6 +1010,7 @@ function findBackup(j){if(!j||typeof j!=='object')return null;if(Array.isArray(j
 async function restoreText(txt){
   let j=null;const s=String(txt||'').replace(/^\uFEFF/,'').trim();
   try{j=JSON.parse(s)}catch(e){const a=s.indexOf('{'),b=s.lastIndexOf('}');if(a>=0&&b>a){try{j=JSON.parse(s.slice(a,b+1))}catch(e2){}}}
+  if(j&&j.kind==='week'){const P=planWeek(j);if(P.err){toast(P.err);return}modal={type:'wkimport',P};render();return}   // a single week, not a whole backup
   const d=findBackup(j);
   if(!d){toast(j?"That file doesn't look like a Beekashift backup.":"That file couldn't be read as a backup. It may have been changed when it was saved. Try Paste backup text instead.");return false}
   try{await makeBackup('Automatic: before restoring a backup');S=migrate(JSON.parse(JSON.stringify(d)));save();modal=null;if(!emp(who)){who=null;code="";toast(`Restored: ${bkMeta(S)}. Sign in with a code from that data.`)}else toast(`Restored: ${bkMeta(S)}`);render();return true}
@@ -988,6 +1030,10 @@ function backupView(){
    ${dl||!inClaude?`<button data-act="export">Download backup file</button>`:''}<button data-act="copybk">Copy backup as text</button>
    <label>Restore from a file<input type="file" id="importf"></label>
    <label>Or paste backup text<textarea id="pastebk" rows="3" placeholder="Paste the text of a backup here"></textarea></label><button data-act="pastebk">Restore pasted text</button></div>
+  ${emp(who)?.mgr?`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Move one week</h2>
+   <div class="muted" style="font-size:13px">Copy a single week's shifts and time off from one copy of Beekashift to another. People are matched by name. Nobody's settings, codes or other weeks change.</div>
+   <button data-act="wkexport">Export week of ${esc(mdLabel(S.wk))}</button>
+   <label>Import a week<input type="file" id="importwk" accept=".json,application/json"></label></div>`:''}
   ${emp(who)?.mgr&&archAvail()?`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Past schedules</h2>
    <div class="muted" style="font-size:13px">Weeks older than about a year move to the archive${remote?' (a "Beekashift archive" folder in your Google Drive)':''}, so the app stays fast. You can still open and print them.</div>
    <label>Week of<input type="date" id="archd" max="${todayIso()}"></label><button data-act="archgo">Open that week</button></div>`:''}</aside></div>`;
@@ -1146,6 +1192,17 @@ function modalView(){
     <div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Start with sample data</b><div class="muted" style="font-size:13px">Sample staff to replace with your own. Sign in with 1111 to start, then change that code on the Staff tab.</div><button data-act="setupdemo">Start with sample data</button></div>
     ${modal.err?`<div class="warnl">${esc(modal.err)}</div>`:''}
     <div class="row" style="justify-content:flex-end"><button data-act="setupcancel">Cancel</button></div></div></div>`}
+  if(modal.type==='wkimport'){const P=modal.P;
+    return `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Import a week"><h2 style="font-size:22px">Import week of ${esc(P.label)}?</h2>
+    <ul style="margin:0;padding-left:20px;font-size:15px;display:flex;flex-direction:column;gap:4px">
+     <li><b>${P.n}</b> shift${P.n===1?'':'s'} and <b>${P.off.length}</b> day${P.off.length===1?'':'s'} off</li>
+     ${P.existing?`<li style="color:var(--warn)">This week already has ${P.existing} shift${P.existing===1?'':'s'} in your schedule. Importing replaces them.</li>`:''}
+     ${P.addAlt.length?`<li>Adds shift type${P.addAlt.length>1?'s':''}: ${P.addAlt.map(a=>esc(a.name)).join(', ')}</li>`:''}
+     ${P.missing.length?`<li>Skipped, no one by this name here: ${P.missing.map(esc).join(', ')}</li>`:''}
+     ${P.badRole.length?`<li>Skipped, role not set up here: ${P.badRole.map(esc).join(', ')}</li>`:''}
+     ${P.n||P.off.length?'<li>It comes in as a draft. Nothing changes for staff until you post it.</li>':'<li><b>Nothing to import.</b> No one in this file matches the people in this copy of Beekashift.</li>'}</ul>
+    <div class="row" style="justify-content:flex-end"><button data-act="close">${P.n||P.off.length?'Cancel':'Close'}</button>${P.n||P.off.length?'<button class="pri" data-act="wkapply">Import</button>':''}</div></div></div>`;
+  }
   if(modal.type==='donate'){
     return `<div class="overlay" data-act="close"><div class="modal" role="dialog" aria-modal="true" aria-label="Support Beekashift"><h2 style="font-size:22px"><span aria-hidden="true" style="color:var(--acc)">♥</span> Support Beekashift</h2>
     <div style="font-size:15px">I make Beekashift on my own, with the help of AI and feedback from people like you. If it makes your work a little easier, donations are always welcome and help me keep building. Thank you!</div>
@@ -1305,6 +1362,8 @@ app.addEventListener('click',ev=>{
     editemp(){modal={type:'emp',e:JSON.parse(JSON.stringify(emp(id)))};render()},
     tmpcode(){keepEmpForm();const e=modal.e;if(!e.name.trim()){toast('Add a name first');return}if(!e.roles.length){toast('Pick at least one role');return}
       S.pickup=S.pickup.filter(x=>x!==e.id);if(modal.pick)S.pickup.push(e.id);const i=S.emps.findIndex(x=>x.id===e.id);if(i<0)S.emps.push(e);else S.emps[i]=e;modal=null;save();render();issueTmp(e.id)},
+    async wkexport(){const f=weekFile();try{await saveFile(`beekashift-week-${f.wk}.json`,JSON.stringify(f,null,1),'application/json');toast('Week saved as a file')}catch(e){toast("Couldn't save the file.")}},
+    wkapply(){const P=modal?.P;modal=null;if(!P){render();return}applyWeek(P);tab=narrow.matches?tab:'sched';toast(`Imported ${P.n} shift${P.n===1?'':'s'}. Review the week, then tap Post schedule.`);render()},
     donate(){modal={type:'donate'};render()},
     asktmp(){const e=emp(id);if(!e)return;modal={type:'confirm',title:`New code for ${e.name}?`,body:codeState(e)==='none'?`You'll get a temporary code to give ${e.name}.`:`Their current code stops working right away. You'll get a temporary code to give them, and they'll pick their own when they sign in.`,act:'dotmp',btn:'Get code',pid:e.id};render()},
     dotmp(){const pid=modal?.pid;modal=null;render();issueTmp(pid)},
@@ -1342,6 +1401,7 @@ app.addEventListener('change',async ev=>{
   if(t.dataset.ap!==undefined&&modal?.type==='auto'){modal.plan[+t.dataset.ap].on=t.checked;const b=document.querySelector('[data-act=applyauto]');const n=modal.plan.filter(x=>x.on).length;if(b){b.textContent=`Add ${n} shift${n===1?'':'s'}`;b.disabled=!n}return}
   if(t.id==='addpick'&&t.value&&emp(who)?.mgr){S.pickup.push(t.value);save();toast(emp(t.value).name+' added to the pickup list');render();return}
   if(t.id==='setupf'&&t.files?.[0]){let d=null;try{const txt=await t.files[0].text();const s2=txt.replace(/^\uFEFF/,'').trim();let j=null;try{j=JSON.parse(s2)}catch(e){const a=s2.indexOf('{'),b=s2.lastIndexOf('}');if(a>=0&&b>a)j=JSON.parse(s2.slice(a,b+1))}d=findBackup(j)}catch(e){}if(!d){modal.err="That file isn't a Beekashift backup.";render();return}await initWith(scrub(migrate(JSON.parse(JSON.stringify(d)))));return}
+  if(t.id==='importwk'&&t.files?.[0]){let txt='';try{txt=await t.files[0].text()}catch(e){toast("Couldn't open that file.");return}t.value='';let f=null;try{f=JSON.parse(txt)}catch(e){}const P=planWeek(f);if(P.err){toast(P.err);return}modal={type:'wkimport',P};render();return}
   if(t.id==='importf'&&t.files?.[0]){let txt='';try{txt=await t.files[0].text()}catch(e){toast("Couldn't open that file. Try Paste backup text instead.");return}await restoreText(txt);t.value='';return}
   if(t.dataset.job&&who&&emp(who)?.mgr){const [f,k]=t.dataset.job.split('|'),j=S.jobs.find(x=>x.k===k);if(!j)return;
     if(f==='name'){const v=t.value.trim().replace(/\s+/g,' ');if(!v||S.jobs.some(x=>x!==j&&x.name.toLowerCase()===v.toLowerCase())){toast(v?`There's already a ${v} role`:'A role needs a name');t.value=j.name;return}j.name=v}
