@@ -152,6 +152,18 @@ label.fl input,label.fl select{min-height:46px;border:1px solid var(--line);bord
 .shiftbox{border:1px solid var(--line);border-radius:16px;padding:12px;margin-bottom:10px}
 .shiftbox .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-weight:700}
 .acts{display:grid;gap:10px;margin-top:14px}
+.achGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px;margin-bottom:6px}
+.achItem{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
+.achBadge{flex:none;width:48px;height:48px;border-radius:50%;border:2px dashed var(--dis);color:var(--mut);display:flex;align-items:center;justify-content:center;font:800 13px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;text-align:center;padding:2px;box-sizing:border-box;overflow:hidden}
+.achBadge.on{border:0;background:var(--acc);color:#fff}
+.achBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.achBar i{display:block;height:100%;background:var(--accT)}
+.achNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:448px;z-index:55;background:#111;color:#fff;border-radius:18px;padding:12px 12px 12px 14px;box-sizing:border-box;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:achPop .5s cubic-bezier(.2,1.4,.4,1) both;font-size:15px}
+.achNote .muted2{font-size:12px;color:#cfc8c1}
+@keyframes achPop{from{opacity:0;transform:translate(-50%,24px) scale(.95)}}
+@media (prefers-reduced-motion:reduce){.achNote{animation:none}}
+.seg.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:520px){.seg.four{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
 .rcWrap{position:fixed;inset:0;z-index:60;background:#000;display:flex;justify-content:center;outline:none}
 .rcBox{position:relative;width:100%;max-width:480px;height:100%;height:100dvh;overflow:hidden;color:#fff;font-family:"Instrument Sans",system-ui,sans-serif}.rcBox.light{color:#111}
 .rcBars{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));left:14px;right:14px;display:flex;gap:4px;z-index:3}.rcBars span{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.3);overflow:hidden}.light .rcBars span{background:rgba(0,0,0,.15)}.rcBars i{display:block;height:100%;background:currentColor}
@@ -908,12 +920,12 @@ let sub='tip';try{sub=localStorage.getItem(KEY+'.sub')||'tip'}catch(e){}
 const lsGet=(k,d)=>{try{return JSON.parse(localStorage.getItem(KEY+'.'+k))||d}catch(e){return d}};
 const lsSet=(k,o)=>{try{localStorage.setItem(KEY+'.'+k,JSON.stringify(o))}catch(e){}};
 let setT;const saveSettingsSoon=()=>{saveLocal();clearTimeout(setT);setT=setTimeout(cloudSave,700)};
-function renderMore(){const segs=[['tip','Tip-out'],['drawer','Drawer'],['settings','Settings']];
+function renderMore(){const segs=[['tip','Tip-out'],['drawer','Drawer'],['ach','Achievements'],['settings','Settings']];
   return banners()+`<div class="nav"><h1 style="text-align:left">Tools</h1></div>
-  <div class="seg" role="group" aria-label="Tools">${segs.map(([id,l])=>`<button data-sub="${id}" aria-pressed="${sub===id}">${l}</button>`).join('')}</div>
-  ${sub==='tip'?renderTip():sub==='drawer'?renderDrawer():renderSettings()}`}
+  <div class="seg four" role="group" aria-label="Tools">${segs.map(([id,l])=>`<button data-sub="${id}" aria-pressed="${sub===id}">${l}</button>`).join('')}</div>
+  ${sub==='tip'?renderTip():sub==='drawer'?renderDrawer():sub==='ach'?renderAch():renderSettings()}`}
 function bindMore(){document.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{sub=b.dataset.sub;try{localStorage.setItem(KEY+'.sub',sub)}catch(e){}render()});
-  if(sub==='tip')bindTip();else if(sub==='drawer')bindDrawer();else bindSettings()}
+  if(sub==='tip')bindTip();else if(sub==='drawer')bindDrawer();else if(sub==='ach')bindAch();else{bindSettings();$('exp')&&$('exp').addEventListener('click',()=>achNote('safe'))}}
 
 /* tip-out rules */
 const BASES=[['sales','% of sales'],['food','% of food'],['bar','% of bar'],['tips','% of tips'],['flat','Flat $']];
@@ -1019,7 +1031,7 @@ function render(){if(!VIEWS[tab])tab='cal';pendingRender=false;applyLook(S.setti
   curJF=(tab==='cal'||tab==='year')&&jobs().length?jf:'all';
   $('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button data-tab="${id}"${id===tab?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
   $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{tab=b.dataset.tab;try{localStorage.setItem(KEY+'.tab',tab)}catch(e){}render();window.scrollTo(0,0)});
-  $('app').innerHTML=VIEWS[tab][0]();VIEWS[tab][1]();remindSoon();
+  $('app').innerHTML=VIEWS[tab][0]();VIEWS[tab][1]();remindSoon();achSoon();
   document.querySelectorAll('[data-jf]').forEach(b=>b.onclick=()=>{jf=b.dataset.jf;try{localStorage.setItem(KEY+'.jf',jf)}catch(e){}render()});
   document.querySelectorAll('[data-paid]').forEach(b=>b.onclick=()=>payBill(b.dataset.paid,b.dataset.mk));$('dnOk')&&($('dnOk').onclick=()=>{lsSet('dn',1);render()});$('migrate')&&($('migrate').onclick=()=>{cloudSave();render();toast('Saved to your account')})}
 /* ---------- bill reminders: opt-in, one device at a time ----------
@@ -1167,6 +1179,10 @@ function recapSlides(D,money){const L=[],Y=D.Y,lab=c=>`<div class="rcL r"${c?` s
       ${D.left>0?`<div style="height:1px;background:#2e2a28"></div><div class="rcLine" style="align-items:baseline"><span>Left over</span><b class="rcBig p d3" style="font-size:50px;color:#4cc27f">${money0(D.left)}</b></div>`:''}</div>
       ${share!=null&&D.left>0?`<div class="r d3" style="margin-top:24px"><div style="height:14px;border-radius:7px;background:#13301f;overflow:hidden"><i class="g d3" style="display:block;height:100%;width:${(share*100).toFixed(1)}%;background:#ff8a63"></i></div><div style="display:flex;justify-content:space-between;margin-top:8px;font-size:14px;color:#a9a29b"><span>Bills: ${Math.round(share*100)}%</span><span>Yours to keep: ${100-Math.round(share*100)}%</span></div></div>`:''}
       ${msg(D.left>0?'You covered everything and still came out ahead.':'You kept everything covered. That takes work.')}`})}
+  {const got=achCompute().A.filter(a=>a.date&&a.date.startsWith(Y+'-')&&a.cat!=='rec');if(got.length){const top=got.slice().sort((a,b)=>(b.prog?b.prog[1]:0)-(a.prog?a.prog[1]:0)).slice(0,4);
+    L.push({bg:'#120d0b',html:`<div class="rcL r" style="color:#ff8a63">YOU UNLOCKED</div><div class="rcBig p d1" style="font-size:150px;margin-top:16px">${got.length}</div><div class="rcBig r d1" style="font-size:42px">achievement${got.length>1?'s':''}</div>
+      <div class="r d2" style="margin-top:24px;display:flex;flex-direction:column;gap:10px">${top.map(a=>`<div style="display:flex;align-items:center;gap:12px"><span class="achBadge on" style="width:40px;height:40px;font-size:12px">${esc(a.short)}</span><b style="font-size:18px">${esc(a.name)}</b></div>`).join('')}</div>
+      <p class="rcMsg r d4">Every one of them, earned.</p>`})}}
   L.push({bg:'#c3330f',html:`<div class="rcL r">HERE'S TO ${Y+1}</div>${big('Cheers.',118,'','p d1')}<p class="r d2" style="margin:24px 0 0;font-size:20px;line-height:1.45">Thanks for keeping track with Last Call. Here's to more good shifts.</p><div class="r d4" style="margin-top:auto;font-size:16px;font-weight:600">Tap for your recap →</div>`});
   L.push({bg:'#120d0b',recap:true,html:`<div class="rcL r" style="color:#ff8a63">YOUR ${Y} RECAP</div><div class="rcCard p d1" id="rcCard">${recapCard(D,money)}</div>
     <div class="rcActs r d2"><label class="rcTog"><input type="checkbox" id="rcMoney"${money?' checked':''}> Show dollar amounts</label>
@@ -1197,7 +1213,7 @@ async function recapShare(D,money){try{const b=await recapPng(D,money);if(!b)thr
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:`My ${D.Y}, cashed out`})}catch(e){if(e&&e.name!=='AbortError')toast("Couldn't open sharing")}return}
   const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Picture saved')}catch(e){toast("Couldn't make the picture")}}
 let RCX=null;
-function recapOpen(Y){const D=recapData(Y);if(!D)return;recapPromptClose();const back=document.activeElement;
+function recapOpen(Y){const D=recapData(Y);if(!D)return;achNote('recap');recapPromptClose();const back=document.activeElement;
   const el=document.createElement('div');el.id='recap';el.className='rcWrap';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',`Your ${Y}, cashed out`);document.body.append(el);
   const mq=matchMedia('(prefers-reduced-motion: reduce)');let money=false,L=recapSlides(D,money),i=0,t=0;
   const still=()=>mq.matches||document.hidden;
@@ -1233,6 +1249,117 @@ function recapMaybe(){const t=new Date();if(t.getMonth()!==0||t.getDate()>7||S.s
 function recapNote(Y){const old=$('rcNote');old&&old.remove();const n=document.createElement('div');n.id='rcNote';n.className='rcNote';n.setAttribute('role','status');
   n.innerHTML=`<div><b>No problem.</b> You can watch your ${Y} recap anytime: go to <b>Year</b>, pick <b>${Y}</b>, and tap <b>Watch your recap</b>.</div><div style="display:flex;justify-content:space-between;align-items:center"><button class="rcLink" id="rcShow">Show me</button><button class="rcLink" id="rcNoteX" style="color:#a9a29b">Close</button></div>`;
   document.body.append(n);const x=()=>n.remove();$('rcNoteX').onclick=x;$('rcShow').onclick=()=>{x();tab='year';yy=Y;ysub='over';try{localStorage.setItem(KEY+'.tab',tab);localStorage.setItem(KEY+'.ysub',ysub)}catch(e){}render();window.scrollTo(0,0)};setTimeout(x,12000)}
+/* ---------- achievements (Tools → Achievements) ----------
+   Worked out on this device from the person's own data. Earned dates come from the data itself (the shift that did it);
+   a few that can't be dated from data (first bill, first backup, watching the recap) are stamped when first seen. */
+const ACH_T=[100,200,300,500,1000],ACH_S=[1000,2500,5000],ACH_P=[20,25,30],ACH_H=[25,40,60],ACH_YT=[5e3,1e4,2.5e4,5e4,7.5e4,1e5],ACH_YS=[5e4,1e5,2.5e5,5e5,1e6],ACH_YN=[50,100,200],ACH_LN=[100,500,1000];
+const kM=v=>v>=1e6?'$'+(v/1e6)+'M':v>=1e3?'$'+(v/1e3)+'k':'$'+v;
+const ACH_CAT=[['start','Getting started'],['shift','Big shifts'],['year','This year'],['life','Lifetime'],['bills','Bills and money'],['rec','Personal records'],['fun','Fun ones']];
+const endOfMonth=mk=>{const [y,m]=mk.split('-').map(Number);return key(new Date(y,m,0))};
+function achNote(id){if(S.sample)return;S.settings.ach=S.settings.ach||{};if(!S.settings.ach[id]){S.settings.ach[id]=key(new Date());save()}}
+function achCompute(){const jf=curJF;curJF='all';try{
+  const today=key(new Date()),thisYear=new Date().getFullYear(),st=S.settings.ach||{},A=[],add=o=>A.push(o);
+  const days=Object.keys(S.shifts).filter(k=>(S.shifts[k]||[]).length&&k<=today).sort(),ent=[];
+  for(const k of days)for(const x of S.shifts[k]){const tt=num(x.cd)+num(x.cs);ent.push({k,th:tt-num(x.to),tt,s:num(x.s),h:num(x.h),job:x.job||''})}
+  const first=f=>{const e=ent.find(f);return e?e.k:null},best=f=>ent.reduce((m,e)=>Math.max(m,f(e)),0);
+  /* getting started */
+  let fw=null;{const wk={};for(const k of days){const d=parse(k),w=key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()));wk[w]=(wk[w]||0)+1;if(!fw&&wk[w]>=3)fw=k}}
+  const fc=S.checks.filter(c=>c.date).map(c=>c.date).sort()[0]||null;
+  add({id:'first',cat:'start',short:'1st',name:'First shift',how:'Log your first shift',date:ent[0]?ent[0].k:null});
+  add({id:'week1',cat:'start',short:'7d',name:'First full week',how:'Log shifts on 3 days in one week',date:fw});
+  add({id:'bill1',cat:'start',short:'Bill',name:'First bill',how:'Add a bill on the Bills tab',date:st.bill1||null});
+  add({id:'paid1',cat:'start',short:'Paid',name:'First bill paid',how:'Tick off a bill',date:st.paid1||null});
+  add({id:'check1',cat:'start',short:'Pay',name:'First paycheck',how:'Enter a paycheck on the Money tab',date:fc});
+  add({id:'safe',cat:'start',short:'Safe',name:'Kept it safe',how:'Turn on Google Drive sync or save a backup file',date:st.safe||null});
+  /* big shifts */
+  const bT=best(e=>e.th),bS=best(e=>e.s),bP=best(e=>e.s>=200?e.tt/e.s*100:0),bH=best(e=>e.h>=3?e.th/e.h:0);
+  ACH_T.forEach(v=>add({id:'t'+v,cat:'shift',short:'$'+v,name:`$${v.toLocaleString('en-US')} shift`,how:`Take home $${v.toLocaleString('en-US')} in one shift`,date:first(e=>e.th>=v),prog:[bT,v],fmt:money0}));
+  ACH_S.forEach(v=>add({id:'s'+v,cat:'shift',short:kM(v),name:`${kM(v)} in sales`,how:`Ring up ${money0(v)} in sales in one shift`,date:first(e=>e.s>=v),prog:[bS,v],fmt:money0}));
+  ACH_P.forEach(v=>add({id:'p'+v,cat:'shift',short:v+'%',name:`${v}% tips`,how:`Get ${v}% or more in tips on a shift with at least $200 in sales`,date:first(e=>e.s>=200&&e.tt/e.s*100>=v),prog:[bP,v],fmt:x=>x.toFixed(1)+'%'}));
+  ACH_H.forEach(v=>add({id:'h'+v,cat:'shift',short:'$'+v+'/h',name:`$${v} an hour`,how:`Take home $${v} an hour on a shift of 3 hours or more`,date:first(e=>e.h>=3&&e.th/e.h>=v),prog:[bH,v],fmt:x=>money(x)}));
+  /* yearly milestones, for every year with shifts plus this year */
+  const years=[...new Set(ent.map(e=>+e.k.slice(0,4)).concat(thisYear))].sort();
+  const yTot={};for(const y of years){let th=0,s=0,n=0;const cross={};const yE=ent.filter(e=>e.k.startsWith(y+'-'));const prevT=(yTot[y-1]||{th:ent.filter(e=>e.k.startsWith((y-1)+'-')).reduce((a,e)=>a+e.th,0)}).th;
+    for(const e of yE){th+=e.th;s+=e.s;n++;for(const v of ACH_YT)if(!cross['yt'+v]&&th>=v)cross['yt'+v]=e.k;for(const v of ACH_YS)if(!cross['ys'+v]&&s>=v)cross['ys'+v]=e.k;for(const v of ACH_YN)if(!cross['yn'+v]&&n>=v)cross['yn'+v]=e.k;if(!cross.beat&&prevT>0&&th>prevT)cross.beat=e.k}
+    yTot[y]={th,s,n};
+    ACH_YT.forEach(v=>add({id:`yt${v}-${y}`,cat:'year',year:y,short:kM(v),name:`${kM(v)} in tips`,how:`Take home ${money0(v)} in tips in ${y}`,date:cross['yt'+v]||null,prog:[th,v],fmt:money0}));
+    ACH_YS.forEach(v=>add({id:`ys${v}-${y}`,cat:'year',year:y,short:kM(v),name:`${kM(v)} in sales`,how:`Ring up ${money0(v)} in sales in ${y}`,date:cross['ys'+v]||null,prog:[s,v],fmt:money0}));
+    ACH_YN.forEach(v=>add({id:`yn${v}-${y}`,cat:'year',year:y,short:String(v),name:`${v} shifts`,how:`Work ${v} shifts in ${y}`,date:cross['yn'+v]||null,prog:[n,v],fmt:x=>Math.round(x)}));
+    add({id:`beat-${y}`,cat:'year',year:y,short:'▲',name:`Beat ${y-1}`,how:prevT>0?`Take home more than ${money0(prevT)}, your ${y-1} total`:`Log a full year in ${y-1} first, then beat it`,date:cross.beat||null,prog:prevT>0?[th,prevT]:null,fmt:money0})}
+  /* lifetime */
+  let lth=0;const lc={};ent.forEach((e,i)=>{lth+=e.th;for(const v of ACH_LN)if(!lc['ln'+v]&&i+1>=v)lc['ln'+v]=e.k;if(!lc.lt&&lth>=1e5)lc.lt=e.k});
+  ACH_LN.forEach(v=>add({id:'ln'+v,cat:'life',short:String(v),name:`${v.toLocaleString('en-US')} shifts`,how:`Log ${v.toLocaleString('en-US')} shifts in all`,date:lc['ln'+v]||null,prog:[ent.length,v],fmt:x=>Math.round(x).toLocaleString('en-US')}));
+  add({id:'lt100k',cat:'life',short:'$100k',name:'$100k in tips',how:'Take home $100,000 in tips in all',date:lc.lt||null,prog:[lth,1e5],fmt:money0});
+  const ann=ent[0]?(()=>{const d=parse(ent[0].k);const a=key(new Date(d.getFullYear()+1,d.getMonth(),d.getDate()));return a<=today?a:null})():null;
+  add({id:'anniv',cat:'life',short:'1yr',name:'A year with Last Call',how:'Keep logging for a year after your first shift',date:ann});
+  /* bills and money: months before this one, plus this one once it's all paid */
+  const cmk=mkey(new Date().getFullYear(),new Date().getMonth()),mks=Object.keys(S.paid).filter(mk=>S.paid[mk]&&Object.keys(S.paid[mk]).length).sort();
+  let allM=null,run=0,runs={},left=null;
+  if(mks.length){let [y,m]=mks[0].split('-').map(Number);m--;for(let g=0;g<600;g++){const mk=mkey(y,m);if(mk>cmk)break;const bl=billsFor(y,m),ok=bl.length>0&&bl.every(b=>b.paid),done=mk===cmk?today:endOfMonth(mk);
+      if(ok){run++;if(!allM)allM=done;for(const v of [3,6,12])if(!runs[v]&&run>=v)runs[v]=done}else if(mk<cmk)run=0;
+      if(!left&&mk<cmk){const st_=monthStats(y,m);if(st_.bills>0&&st_.pay+st_.other>0&&st_.left>0)left=endOfMonth(mk)}
+      m++;if(m>11){m=0;y++}}}
+  add({id:'allpaid',cat:'bills',short:'✓',name:'Every bill paid',how:'Tick off every bill in a month',date:allM});
+  [3,6,12].forEach(v=>add({id:'run'+v,cat:'bills',short:v+'mo',name:`${v} months, all paid`,how:`Pay every bill ${v} months in a row`,date:runs[v]||null,prog:[Math.min(run,v),v],fmt:x=>Math.round(x)}));
+  add({id:'left',cat:'bills',short:'+',name:'Money left over',how:'Finish a month with money left after bills',date:left});
+  /* personal records (can be earned again) */
+  const R=S.settings.achRec||{},recN={night:'Biggest shift',week:'Best week',month:'Best month'};
+  for(const r of ['night','week','month'])add({id:'rec-'+r,cat:'rec',short:R[r]&&R[r].n?'×'+R[r].n:'★',name:'New record: '+recN[r].toLowerCase(),how:`Beat your ${recN[r].toLowerCase()} (after your first 20 shifts)`,date:R[r]&&R[r].n?R[r].d:null,times:R[r]?R[r].n:0,val:R[r]?R[r].v:null});
+  /* fun */
+  const set=new Set(days),thanks=y=>{const d=new Date(y,10,1);const off=(4-d.getDay()+7)%7;return key(new Date(y,10,1+off+21))};
+  const hol=days.find(k=>{const md=k.slice(5);return md==='12-24'||md==='12-25'||md==='12-31'||k===thanks(+k.slice(0,4))})||null;
+  const ww=days.find(k=>{const d=parse(k);if(d.getDay()!==5)return false;const a=key(new Date(d.getFullYear(),d.getMonth(),d.getDate()+1)),b=key(new Date(d.getFullYear(),d.getMonth(),d.getDate()+2));return set.has(a)&&set.has(b)})||null;
+  let cb=null;{const wk={},order=[];for(const e of ent){const d=parse(e.k),w=key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()));if(!(w in wk)){wk[w]={th:0,last:e.k};order.push(w)}wk[w].th+=e.th;wk[w].last=e.k}
+    let mx=0,sum=0;order.forEach((w,i)=>{const v=wk[w].th;if(!cb&&i>=8){const avg=sum/i,prev=wk[order[i-1]].th;if(v>mx&&prev<avg*.6)cb=wk[w].last}mx=Math.max(mx,v);sum+=v})}
+  const jobsSeen=[];let two=null;for(const e of ent){if(e.job&&!jobsSeen.includes(e.job)){jobsSeen.push(e.job);if(jobsSeen.length===2){two=e.k;break}}}
+  add({id:'holiday',cat:'fun',short:'Hol',name:'Holiday hero',how:"Work Thanksgiving, Christmas Eve, Christmas or New Year's Eve",date:hol});
+  add({id:'weekend',cat:'fun',short:'F-S-S',name:'Weekend warrior',how:'Work a Friday, Saturday and Sunday in a row',date:ww});
+  add({id:'comeback',cat:'fun',short:'↗',name:'Comeback',how:'Have your best week ever right after a slow one',date:cb});
+  add({id:'twojobs',cat:'fun',short:'2',name:'Two jobs',how:'Log shifts at two different jobs',date:two});
+  add({id:'recap',cat:'fun',short:'Rcp',name:'Looked back',how:'Watch a year recap',date:st.recap||null});
+  return{A,ent}}finally{curJF=jf}}
+/* celebrate new ones; personal records; first-run summary */
+let achT=null;
+function achSoon(){clearTimeout(achT);achT=setTimeout(achCheck,700)}
+function achCheck(){if(S.sample||!hasData(S))return;const w=document.getElementById('welcome');if(w&&!w.hidden)return;
+  let changed=false;const st=S.settings.ach=S.settings.ach||{},today=key(new Date());
+  if(!st.bill1&&S.bills.some(b=>b.name)){st.bill1=today;changed=true}
+  if(!st.paid1&&Object.values(S.paid).some(p=>p&&Object.keys(p).length)){st.paid1=today;changed=true}
+  if(!st.safe&&DRIVE&&Y.on){st.safe=today;changed=true}
+  const {A,ent}=achCompute(),recs=[];
+  /* records: biggest shift, best week, best month; the stored best never goes down, so deleting and re-adding doesn't re-award */
+  const R=S.settings.achRec=S.settings.achRec||{},curB={};
+  if(ent.length){const nb=ent.reduce((b,e)=>e.th>b.th?e:b);curB.night={v:nb.th,k:nb.k};
+    const wk={},mo={};for(const e of ent){const d=parse(e.k),w=key(new Date(d.getFullYear(),d.getMonth(),d.getDate()-d.getDay()));wk[w]=(wk[w]||0)+e.th;mo[e.k.slice(0,7)]=(mo[e.k.slice(0,7)]||0)+e.th}
+    const bw=Object.entries(wk).reduce((b,x)=>x[1]>b[1]?x:b),bm=Object.entries(mo).reduce((b,x)=>x[1]>b[1]?x:b);curB.week={v:bw[1],k:bw[0]};curB.month={v:bm[1],k:bm[0]}}
+  for(const r in curB){const o=R[r];if(!o){R[r]={v:curB[r].v,n:0};changed=true}else if(curB[r].v>o.v+0.005){const award=ent.length>=20;R[r]={v:curB[r].v,n:(o.n||0)+(award?1:0),d:award?today:o.d};changed=true;if(award)recs.push(r)}}
+  const earned=A.filter(a=>a.date&&a.cat!=='rec');let seen=S.settings.achSeen;
+  if(!seen){seen={};earned.forEach(a=>seen[a.id]=1);S.settings.achSeen=seen;changed=true;if(changed)save();if(earned.length)achToast({intro:earned.length});return}
+  const fresh=earned.filter(a=>!seen[a.id]);fresh.forEach(a=>seen[a.id]=1);if(fresh.length)changed=true;
+  if(changed)save();
+  const recA=recs.map(r=>A.find(a=>a.id==='rec-'+r)).filter(Boolean);
+  if((fresh.length||recA.length)&&S.settings.achPop!==false)achToast({list:[...fresh.sort((x,y)=>{const o={shift:0,year:1,life:2,bills:3,fun:4,start:5};return(o[x.cat]-o[y.cat])||((y.prog?y.prog[1]:0)-(x.prog?x.prog[1]:0))}),...recA]})}
+function achToast(o){const old=$('achNote');old&&old.remove();const n=document.createElement('div');n.id='achNote';n.className='achNote';n.setAttribute('role','status');
+  const a=o.list&&o.list[0];
+  n.innerHTML=o.intro?`<div class="achBadge on" aria-hidden="true">★</div><div style="flex:1;min-width:0"><b>You've already earned ${o.intro} achievement${o.intro>1?'s':''}</b><div class="muted2">Find them in Tools → Achievements.</div></div>`
+    :`<div class="achBadge on" aria-hidden="true">${esc(a.short)}</div><div style="flex:1;min-width:0"><div class="muted2" style="font-weight:700;letter-spacing:.06em">${a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED'}</div><b>${esc(a.name)}</b>${o.list.length>1?`<div class="muted2">and ${o.list.length-1} more</div>`:''}</div>`;
+  n.innerHTML+=`<div style="display:flex;flex-direction:column;gap:2px"><button class="rcLink" id="achSee">See all</button><button class="rcLink" id="achX" style="color:#a9a29b">Close</button></div>`;
+  document.body.append(n);const x=()=>n.remove();$('achX').onclick=x;$('achSee').onclick=()=>{x();tab='more';sub='ach';try{localStorage.setItem(KEY+'.tab',tab);localStorage.setItem(KEY+'.sub',sub)}catch(e){}render();window.scrollTo(0,0)};setTimeout(x,9000)}
+/* the Achievements screen */
+function renderAch(){const {A}=achCompute(),Y0=new Date().getFullYear(),earnedAll=A.filter(a=>a.date&&(a.cat!=='year'||a.year===Y0)),shown=A.filter(a=>a.cat!=='year'||a.year===Y0);
+  const latest=A.filter(a=>a.date).sort((a,b)=>a.date<b.date?1:-1)[0];
+  const card=a=>{const on=!!a.date,p=a.prog&&!on&&a.prog[1]>0?Math.min(1,a.prog[0]/a.prog[1]):null;
+    return`<div class="achItem${on?' on':''}"><div class="achBadge${on?' on':''}" aria-hidden="true">${esc(a.short)}</div><div style="min-width:0;flex:1"><b>${esc(a.name)}</b>
+    <div class="muted" style="font-size:13px">${on?(a.cat==='rec'?`${a.times} time${a.times>1?'s':''} · last ${esc(short(parse(a.date)))}`:'Earned '+esc(short(parse(a.date)))+(a.date.slice(0,4)!=String(Y0)?', '+a.date.slice(0,4):'')):esc(a.how)}</div>
+    ${p!=null&&a.prog[0]>0?`<div class="achBar"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="muted" style="font-size:12px">${esc(String(a.fmt(a.prog[0])))} of ${esc(String(a.fmt(a.prog[1])))}</div>`:''}</div></div>`};
+  const pastYears=[...new Set(A.filter(a=>a.cat==='year'&&a.year<Y0&&a.date).map(a=>a.year))].sort((a,b)=>b-a);
+  return`<div class="card"><div style="display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:18px">${earnedAll.length} of ${shown.length} earned</b>${latest?`<span class="muted" style="font-size:13px">Latest: ${esc(latest.name)}</span>`:''}</div>
+    <div class="achBar" style="margin-top:10px;height:10px"><i style="width:${(earnedAll.length/Math.max(1,shown.length)*100).toFixed(1)}%"></i></div>
+    <p class="muted" style="margin:8px 0 0;font-size:13px">"This year" badges start fresh every January. Everything is worked out on this device.</p></div>
+  ${ACH_CAT.map(([c,l])=>{const items=shown.filter(a=>a.cat===c);if(!items.length)return'';return`<h2>${c==='year'?l+' ('+Y0+')':l}</h2><div class="achGrid">${items.map(card).join('')}</div>`}).join('')}
+  ${pastYears.length?`<h2>Earlier years</h2><div class="card">${pastYears.map(y=>{const it=A.filter(a=>a.cat==='year'&&a.year===y&&a.date);return`<div class="li"><span class="main"><b>${y}</b><span class="muted">${it.map(a=>esc(a.name)).join(' · ')}</span></span><span class="amt">${it.length}</span></div>`}).join('')}</div>`:''}
+  <div class="card"><label class="toggle" for="achPop"><input type="checkbox" class="chk" id="achPop"${S.settings.achPop!==false?' checked':''}> Celebrate new achievements</label><p class="muted" style="margin:4px 0 0">Shows a short note when you earn one.</p></div>`}
+function bindAch(){$('achPop').onchange=e=>{S.settings.achPop=e.target.checked;save();toast(e.target.checked?'Celebrations on':'Celebrations off')}}
 window.__back=()=>{if(RCX){RCX.close();return true}if($('rcPrompt')){$('rcNo').click();return true}if(!$('sheet').hidden){closeSheet();return true}if(tab!=='cal'){tab='cal';render();window.scrollTo(0,0);return true}return false};
 /* hook for the website's first-run welcome (welcome.js) */
 window.__lc={get S(){return S},get Y(){return Y},hasData,save,render,syncOn,SCHEMES,HS,detectBrowser,lsGet,lsSet,DRIVE};
