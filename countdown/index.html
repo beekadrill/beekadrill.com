@@ -12,6 +12,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon-32.png" type="image/png" sizes="32x32"><link rel="icon" href="icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="apple-touch-icon.png"><link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Beeka’s NYE">
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Beeka’s NYE","url":"https://beekadrill.com/countdown/","description":"A free live countdown to midnight on New Year’s Eve, with animated party scenes scrolling behind it, building sound and a midnight show. Works on phones, tablets and computers.","applicationCategory":"EntertainmentApplication","operatingSystem":"Any","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"publisher":{"@id":"https://beekadrill.com/#org"}}</script>
 <script defer src="https://www.rampify.dev/tracker.js" data-site-id="0902f5ed-6639-47b0-b678-95fb769066db"></script>
@@ -40,6 +41,10 @@ h1{font:400 clamp(26px,min(7.5vw,6vh),50px)/1.05 Shrikhand,Georgia,serif;margin:
 .ad{position:fixed;left:0;top:0;touch-action:none;-webkit-touch-callout:none;border-radius:4px;-webkit-tap-highlight-color:transparent}
 #bar:focus-within{opacity:1;pointer-events:auto}
 button,select{font:500 16px Outfit,system-ui,sans-serif;height:44px;padding:0 16px;border:0;border-radius:22px;background:var(--pill);color:var(--ink);cursor:pointer}
+dialog{border:0;border-radius:20px;padding:22px 22px 20px;width:min(400px,calc(100vw - 32px));background:#fff4dc;color:#12263f}
+dialog::backdrop{background:#0b1c2ab0}
+dialog h2{font:400 26px/1.1 Shrikhand,Georgia,serif;margin:0 0 10px}dialog p{margin:0 0 10px}dialog ol{margin:0;padding-left:22px}dialog li{margin:4px 0}
+dialog a{color:#b23a1c;font-weight:700}dialog button{margin-top:16px;width:100%}
 button:hover,select:hover{background:#17394a}
 button[aria-pressed=true]{background:var(--ink);color:#12263f}
 @media(max-width:480px){#bar{gap:6px}button,select{padding:0 13px}select{max-width:158px}}
@@ -60,6 +65,15 @@ button[aria-pressed=true]{background:var(--ink);color:#12263f}
   <button id="full">Full screen</button>
   <button id="prev">Preview midnight</button>
 </div>
+<dialog id="fsHelp" aria-labelledby="fsT">
+  <h2 id="fsT">Get it full screen</h2>
+  <div id="fsHome">
+    <p>Phone browsers like Safari on iPhone keep their bars on screen. Opened from your Home Screen, the countdown fills it:</p>
+    <ol><li>Tap your browser’s Share button.</li><li>Choose “Add to Home Screen.”</li><li>Open Beeka’s NYE from its new icon.</li></ol>
+  </div>
+  <p id="fsSite">Full screen isn’t available here. Open <a href="https://beekadrill.com/nye" target="_blank" rel="noopener">beekadrill.com/nye</a> in your browser, then tap Full screen again.</p>
+  <button id="fsClose">Got it</button>
+</dialog>
 <script>{
 const $=i=>document.getElementById(i),cv=$('cv'),c=cv.getContext('2d');
 const PI=Math.PI,TAU=PI*2,{sin,cos,abs,floor,min,max,random}=Math;
@@ -405,7 +419,7 @@ function frame(dt){
   for(const k in APPS){if(!APPS[k].seen)APPS[k].link.style.display='none';APPS[k].seen=false}
   for(const p of conf){p.y+=p.s*dt*1.3;if(p.y>1.05){if(party)p.y=-.05;else continue}c.save();c.translate(p.x*vw+sin(T*2+p.p)*26,p.y*900);c.rotate(T*3+p.p);c.scale(1,cos(T*5+p.p));rect(-7,-4.5,14,9,p.col);c.restore()}
 }
-function size(){const w=innerWidth,h=innerHeight,q=min(devicePixelRatio||1,2,Math.sqrt(3.4e6/(w*h)));cv.width=w*q;cv.height=h*q;H=h;U=cv.height/900;vw=cv.width/U;dirty=true}
+function size(){const w=cv.clientWidth||innerWidth,h=cv.clientHeight||innerHeight,q=min(devicePixelRatio||1,2,Math.sqrt(3.4e6/(w*h)));cv.width=w*q;cv.height=h*q;H=h;U=cv.height/900;vw=cv.width/U;dirty=true}
 addEventListener('resize',size);size();
 
 /* ---------- controls ---------- */
@@ -435,9 +449,18 @@ $('snd').onclick=async()=>{
     if(ac.state!=='running')throw 0;
     on=true;out.gain.value=.9;const t=ac.currentTime+.05;tone(587,t,.4,.5);tone(880,t+.16,.6,.5);sndLabel();note()
   }catch{on=false;sndLabel('Sound blocked, tap again')}};
-if(!document.fullscreenEnabled)$('full').hidden=true;
-$('full').onclick=()=>{const p=document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();p?.catch(()=>$('full').hidden=true)};
-document.addEventListener('fullscreenchange',()=>$('full').textContent=document.fullscreenElement?'Exit full screen':'Full screen');
+// Full screen. iPhone browsers don't offer it to web pages, so there the button explains the Home Screen route,
+// which opens the countdown with no browser bars.
+const root=document.documentElement,fsNow=()=>document.fullscreenElement||document.webkitFullscreenElement;
+const goFull=root.requestFullscreen||root.webkitRequestFullscreen,leaveFull=document.exitFullscreen||document.webkitExitFullscreen;
+const canFull=!!goFull&&!!(document.fullscreenEnabled||document.webkitFullscreenEnabled);
+const installed=navigator.standalone===true||matchMedia('(display-mode: standalone),(display-mode: fullscreen)').matches;
+if(installed&&!canFull)$('full').hidden=true; // already full screen
+const howTo=()=>{const site=/(^|\.)beekadrill\.com$/.test(location.hostname);$('fsHome').hidden=!site;$('fsSite').hidden=site;$('fsHelp').showModal()};
+$('full').onclick=async()=>{if(!canFull)return howTo();try{if(fsNow())await leaveFull.call(document);else{await goFull.call(root);clearTimeout(idle);idle=setTimeout(()=>document.body.classList.add('idle'),1800)}}catch{howTo()}};
+for(const e of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(e,()=>$('full').textContent=fsNow()?'Exit full screen':'Full screen');
+$('fsClose').onclick=()=>$('fsHelp').close();
+$('fsHelp').onclick=e=>{if(e.target===$('fsHelp'))$('fsHelp').close()};
 $('prev').onclick=()=>{if(shift)return live(),tick();live();if(left<=0&&party)return;shift=target-Date.now()-62e3;lastSec=null;$('prev').textContent='Back to live';if(!playing){playing=true;label()}tick()};
 $('zone').onchange=e=>{tz=e.target.value;store.set('nye-zone',tz);live();tick()};
 addEventListener('keydown',e=>{if(e.target!==document.body)return;if(e.key===' ')e.preventDefault(),$('play').click();if(e.key==='ArrowRight')cam+=160,dirty=true;if(e.key==='ArrowLeft')cam-=160,dirty=true;if(e.key==='f')$('full').click()});
