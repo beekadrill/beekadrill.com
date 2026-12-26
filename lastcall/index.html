@@ -583,6 +583,15 @@ function editOther(id){const o=S.other.find(x=>x.id===id)||{date:defaultDate()};
 
 /* ---------- YEAR ---------- */
 /* Year has three sections, like Bills and Tools */
+/* year totals up to a date (for same-period comparisons), records and helpers */
+const yrKeys=(y,end)=>{const out=[];for(let d=new Date(y,0,1);d.getFullYear()===y&&(!end||d<=end);d.setDate(d.getDate()+1))out.push(key(d));return out};
+function yTot(y,end){const a=agg(yrKeys(y,end)),ek=end?key(end):'9999',dep=S.checks.filter(c=>c.date&&c.date.startsWith(y+'-')&&c.date<=ek).reduce((s,c)=>s+num(c.dep),0);return{...a,pay:a.th+dep}}
+const chg=(a,b)=>b>0?(a-b)/b:null,chgTxt=x=>x==null?'':(x>=0?'+':'−')+Math.round(Math.abs(x)*100)+'%';
+function yRecords(y){const ks=yrKeys(y),days=ks.map(k=>[k,S.shifts[k]?dayAgg(k):null]).filter(([,a])=>a&&a.n);if(!days.length)return null;
+  const top=(f,ok=()=>true)=>days.filter(([,a])=>ok(a)).reduce((b,x)=>!b||f(x[1])>f(b[1])?x:b,null);
+  const night=top(a=>a.th),sales=top(a=>a.s,a=>a.s>0),tip=top(a=>a.tt/a.s,a=>a.s>=200),hr=top(a=>a.th/a.h,a=>a.h>=3);
+  let week=null;for(let d=new Date(y,0,1-new Date(y,0,1).getDay());d.getFullYear()<=y;d.setDate(d.getDate()+7)){const wk=[];for(let i=0;i<7;i++){const x=new Date(d.getFullYear(),d.getMonth(),d.getDate()+i);wk.push(key(x))}const a=agg(wk.filter(k=>k.startsWith(y+'-')));if(a.n&&(!week||a.th>week.a.th))week={start:wk[0],end:wk[6],a}}
+  return{night,sales,tip,hr,week}}
 let ysub='over';try{ysub=localStorage.getItem(KEY+'.ysub')||'over'}catch(e){}
 function renderYear(){const ms=MONTHS.map((_,i)=>monthStats(yy,i)),T=k=>ms.reduce((s,m)=>s+m[k],0);
   const h=T('h'),th=T('th'),pay=T('pay'),tt=T('tt'),s=T('s'),n=T('n');const t=new Date();
@@ -595,6 +604,18 @@ function renderYear(){const ms=MONTHS.map((_,i)=>monthStats(yy,i)),T=k=>ms.reduc
   const smx=Math.max(1,...ms.map(m=>m.s)),bestM=ms.reduce((a,m,i)=>m.s>ms[a].s?i:a,0),wsmx=Math.max(1,...wd.map(x=>x.savg)),bestS=wd.reduce((a,b)=>b.savg>a.savg?b:a,wd[0]);
   const wmx=Math.max(1,...wd.map(x=>x.avg)),best=wd.reduce((a,b)=>b.avg>a.avg?b:a,wd[0]);
   const segs=[['over','Overview'],['months','Months'],['days','Patterns']];
+  const isNow=yy===t.getFullYear(),endThis=isNow?t:null,endLast=isNow?new Date(yy-1,t.getMonth(),t.getDate()):null,A=yTot(yy,endThis),B=yTot(yy-1,endLast);
+  const range=isNow?`Jan 1 – ${short(t)}, both years`:`Full years`;
+  const cmpRow=(l,a,b,f)=>`<div class="li"><span class="main"><b>${l}</b><span class="muted">${yy-1}: ${f(b)}</span></span><span class="amt">${f(a)}${b>0?` <span class="muted" style="font-size:13px">${chgTxt(chg(a,b))}</span>`:''}</span></div>`;
+  const compare=yy<=t.getFullYear()&&B.n?`<h2>Compared with ${yy-1}</h2><p class="muted" style="margin-top:-6px">${range}.</p><div class="card">
+    ${cmpRow('Take-home tips',A.th,B.th,money0)}${cmpRow('Total pay',A.pay,B.pay,money0)}${cmpRow('Hours',A.h,B.h,x=>Math.round(x).toLocaleString('en-US'))}${cmpRow('Tips per hour',A.h?A.th/A.h:0,B.h?B.th/B.h:0,x=>x?money(x):'–')}</div>`:'';
+  const bp=T('billsPaid'),oi=T('other'),earnedLeft=pay+oi-bp;
+  const vsBills=bp>0||pay>0?`<h2>Earned vs. bills</h2><div class="card">
+    <div class="li"><span class="main"><b>Total pay</b><span class="muted">tips you took home + paychecks</span></span><span class="amt">${money0(pay)}</span></div>
+    ${oi?`<div class="li"><span class="main"><b>Other income</b></span><span class="amt">${money0(oi)}</span></div>`:''}
+    <div class="li"><span class="main"><b>Bills paid</b><span class="muted">bills you ticked off in ${yy}</span></span><span class="amt">−${money0(bp)}</span></div>
+    <div class="li"><span class="main"><b>Left over</b>${n?`<span class="muted">about ${money0(earnedLeft/Math.max(1,ms.filter(m=>m.n||m.billsPaid||m.dep).length))} a month</span>`:''}</span><span class="amt" style="color:var(${earnedLeft<0?'--accT':'--ok'})">${earnedLeft<0?'−':''}${money0(Math.abs(earnedLeft))}</span></div>
+    ${pay+oi>0&&bp>0?`<div style="margin-top:10px;height:10px;background:var(--line);border-radius:6px;overflow:hidden"><i style="display:block;height:100%;width:${Math.min(100,bp/(pay+oi)*100).toFixed(1)}%;background:var(--accT)"></i></div><p class="muted" style="margin:6px 0 0">Bills took ${Math.round(bp/(pay+oi)*100)}% of what you earned.</p>`:''}</div>`:'';
   const top=banners()+`<div class="nav"><button class="ib" id="yprev" aria-label="Previous year">‹</button><h1>${yy}</h1><button class="ib" id="ynext" aria-label="Next year">›</button></div>${jobChips()}
   <div class="seg" role="group" aria-label="Year">${segs.map(([id,l])=>`<button data-ysub="${id}" aria-pressed="${ysub===id}">${l}</button>`).join('')}</div>`;
   const over=`
@@ -602,20 +623,36 @@ function renderYear(){const ms=MONTHS.map((_,i)=>monthStats(yy,i)),T=k=>ms.reduc
   <div class="row"><div><b>${money0(pay)}</b>total pay</div><div><b>${Math.round(h).toLocaleString('en-US')}</b>hours</div><div><b>${s>0?pct(tt/s):'–'}</b>tip %</div><div><b>${h>0?money0(th/h):'–'}</b>tips / hr</div></div></section>
   ${proj}
   <h2>Sales</h2><div class="kpis"><div><b>${money0(s)}</b><span>total sales in ${yy}</span></div><div><b>${n&&s?money0(s/n):'–'}</b><span>average per shift</span></div><div><b>${h&&s?money0(s/h):'–'}</b><span>sales per hour</span></div><div><b>${s>0?pct(tt/s):'–'}</b><span>tips as % of sales</span></div></div>
+  ${compare}${vsBills}
   ${jobBreakdown(MONTHS.flatMap((_,i)=>monthKeys(yy,i)),'By job in '+yy)}`;
+  const msL=MONTHS.map((_,i)=>monthStats(yy-1,i)),hasL=msL.some(m=>m.n),hrs_=ms.map(m=>m.h>0?m.th/m.h:0),hmx=Math.max(1,...hrs_),wkd=hrs_.map((x,i)=>[x,i]).filter(x=>x[0]>0),bestH=wkd.reduce((b,x)=>!b||x[0]>b[0]?x:b,null);
+  const firstQ=wkd.slice(0,3),lastQ=wkd.slice(-3),avgOf=a=>a.reduce((s,x)=>s+x[0],0)/a.length,trend=wkd.length>=6?avgOf(lastQ)-avgOf(firstQ):null;
   const months=`
   <h2 style="margin-top:4px">Take-home tips by month</h2><div class="card">${ms.map((m,i)=>`<div class="brow"><span>${MONTHS[i].slice(0,3)}</span><div class="bar"><i style="width:${(Math.max(0,m.th)/mx*100).toFixed(1)}%"></i></div><span class="v">${money0(m.th)}</span></div>`).join('')}</div>
   <h2>Sales by month</h2><div class="card">${s>0?`<p class="muted" style="margin:0 0 6px">Sales by month — ${MONTHS[bestM]} was your biggest month.</p>`:'<p class="muted" style="margin:0 0 6px">Sales by month. Add sales when you log shifts to fill this in.</p>'}${ms.map((m,i)=>`<div class="brow"><span>${MONTHS[i].slice(0,3)}</span><div class="bar"><i style="width:${(Math.max(0,m.s)/smx*100).toFixed(1)}%"></i></div><span class="v">${m.s?money0(m.s):'–'}</span></div>`).join('')}</div>
-  <h2>Month by month</h2><div class="card scroll"><table class="tight"><thead><tr><th>Month</th><th>Hours</th><th>Sales</th><th>Take-home</th><th>Total pay</th></tr></thead><tbody>
-  ${ms.map((m,i)=>`<tr><td>${MONTHS[i].slice(0,3)}</td><td>${m.h?Math.round(m.h):'–'}</td><td>${m.s?money0(m.s):'–'}</td><td>${m.th?money0(m.th):'–'}</td><td>${m.pay?money0(m.pay):'–'}</td></tr>`).join('')}
-  <tr><td><b>Year</b></td><td><b>${Math.round(h).toLocaleString('en-US')}</b></td><td><b>${money0(s)}</b></td><td><b>${money0(th)}</b></td><td><b>${money0(pay)}</b></td></tr></tbody></table></div>`;
-  const days=`${n?'':`<div class="card empty"><b>No shifts in ${yy} yet</b><p>Once you log shifts, you'll see which days of the week pay best.</p></div>`}
-  <h2 style="margin-top:4px">Best days of the week</h2><p class="muted" style="margin-top:-6px">Average take-home tips for each day you worked${n&&best.avg?` — ${best.d}s pay best so far`:''}.</p>
+  <h2>Tips per hour by month</h2><div class="card">${wkd.length?`<p class="muted" style="margin:0 0 6px">Take-home tips for each hour worked. ${bestH?`Best: ${MONTHS[bestH[1]]} at ${money(bestH[0])} an hour.`:''}${trend!=null&&Math.abs(trend)>=0.5?` Your last 3 months are ${trend>0?'up':'down'} ${money(Math.abs(trend))} an hour from your first 3.`:''}</p>`:'<p class="muted" style="margin:0 0 6px">Log shifts with hours to see your hourly by month.</p>'}
+  ${ms.map((m,i)=>`<div class="brow"><span>${MONTHS[i].slice(0,3)}</span><div class="bar ok"><i style="width:${(hrs_[i]/hmx*100).toFixed(1)}%"></i></div><span class="v">${hrs_[i]?money(hrs_[i]):'–'}</span></div>`).join('')}</div>
+  <h2>Month by month</h2>${hasL?`<p class="muted" style="margin-top:-6px">"vs ${yy-1}" compares take-home tips with the same month last year.</p>`:''}<div class="card scroll"><table class="tight"><thead><tr><th>Month</th><th>Hours</th><th>Sales</th><th>Take-home</th>${hasL?`<th>vs ${yy-1}</th>`:''}<th>Total pay</th></tr></thead><tbody>
+  ${ms.map((m,i)=>`<tr><td>${MONTHS[i].slice(0,3)}</td><td>${m.h?Math.round(m.h):'–'}</td><td>${m.s?money0(m.s):'–'}</td><td>${m.th?money0(m.th):'–'}</td>${hasL?`<td>${m.th&&msL[i].th>0?chgTxt(chg(m.th,msL[i].th)):'–'}</td>`:''}<td>${m.pay?money0(m.pay):'–'}</td></tr>`).join('')}
+  <tr><td><b>Year</b></td><td><b>${Math.round(h).toLocaleString('en-US')}</b></td><td><b>${money0(s)}</b></td><td><b>${money0(th)}</b></td>${hasL?`<td><b>${B.th>0?chgTxt(chg(A.th,B.th)):''}</b></td>`:''}<td><b>${money0(pay)}</b></td></tr></tbody></table></div>`;
+  const R=yRecords(yy),dl=k=>{const d=parse(k);return DAYS[d.getDay()].slice(0,3)+', '+short(d)};
+  const rec=(l,val,sub,attr)=>`<button class="tap li" ${attr}><span class="main"><b>${l}</b><span class="muted">${sub}</span></span><span class="amt">${val} <span aria-hidden="true" class="muted">›</span></span></button>`;
+  const records=R?`<h2 style="margin-top:4px">Personal records</h2><p class="muted" style="margin-top:-6px">Your best of ${yy}${curJF!=='all'?' for this job':''}. Tap one to see it.</p><div class="card">
+    ${rec('Biggest night',money0(R.night[1].th),dl(R.night[0])+' · take-home','data-rk="'+R.night[0]+'"')}
+    ${R.week?rec('Best week',money0(R.week.a.th),short(parse(R.week.start))+' – '+short(parse(R.week.end))+' · '+R.week.a.n+' shift'+(R.week.a.n>1?'s':''),'data-rm="'+R.week.start.slice(0,7)+'"'):''}
+    ${(()=>{const bm=ms.reduce((b,m,i)=>m.th>ms[b].th?i:b,0);return ms[bm].th>0?rec('Best month',money0(ms[bm].th),MONTHS[bm]+' · '+ms[bm].n+' shifts','data-rm="'+mkey(yy,bm)+'"'):''})()}
+    ${R.sales?rec('Most in sales',money0(R.sales[1].s),dl(R.sales[0]),'data-rk="'+R.sales[0]+'"'):''}
+    ${R.tip?rec('Best tip %',pct(R.tip[1].tt/R.tip[1].s),dl(R.tip[0])+' · on '+money0(R.tip[1].s)+' in sales','data-rk="'+R.tip[0]+'"'):''}
+    ${R.hr?rec('Best hourly',money(R.hr[1].th/R.hr[1].h),dl(R.hr[0])+' · '+hrs(R.hr[1].h)+' hrs','data-rk="'+R.hr[0]+'"'):''}</div>`:'';
+  const days=`${n?'':`<div class="card empty"><b>No shifts in ${yy} yet</b><p>Once you log shifts, you'll see your records and which days of the week pay best.</p></div>`}${records}
+  <h2${records?'':' style="margin-top:4px"'}>Best days of the week</h2><p class="muted" style="margin-top:-6px">Average take-home tips for each day you worked${n&&best.avg?` — ${best.d}s pay best so far`:''}.</p>
   <div class="card">${wd.map(x=>`<div class="brow"><span>${x.d.slice(0,3)} <span class="muted">(${x.days})</span></span><div class="bar ok"><i style="width:${(x.avg/wmx*100).toFixed(1)}%"></i></div><span class="v">${x.days?money0(x.avg):'–'}</span></div>`).join('')}</div>
   ${s>0?`<h2>Sales by day of the week</h2><div class="card"><p class="muted" style="margin:0 0 6px">Average sales per shift by day — ${bestS.d}s bring in the most.</p>${wd.map(x=>`<div class="brow"><span>${x.d.slice(0,3)}</span><div class="bar"><i style="width:${(x.savg/wsmx*100).toFixed(1)}%"></i></div><span class="v">${x.savg?money0(x.savg):'–'}</span></div>`).join('')}</div>`:''}
 `;
   return top+(ysub==='months'?months:ysub==='days'?days:over)}
 function bindYear(){$('yprev').onclick=()=>{yy--;render()};$('ynext').onclick=()=>{yy++;render()};
+  document.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>openShift(b.dataset.rk));
+  document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const [y,m]=b.dataset.rm.split('-').map(Number);cy=y;cm=m-1;tab='cal';try{localStorage.setItem(KEY+'.tab',tab)}catch(e){}render();window.scrollTo(0,0)});
   document.querySelectorAll('[data-ysub]').forEach(b=>b.onclick=()=>{ysub=b.dataset.ysub;try{localStorage.setItem(KEY+'.ysub',ysub)}catch(e){}render();window.scrollTo(0,0)})}
 
 /* ---------- MORE ---------- */
