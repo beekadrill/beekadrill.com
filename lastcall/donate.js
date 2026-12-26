@@ -39,6 +39,8 @@
       '<a class="btn" href="'+cashUrl+'" target="_blank" rel="noopener">Cash App <span>$'+CASHAPP+'</span></a>'+
     '</div>'+
     '<p class="muted" style="margin:0 0 12px">Opens Venmo or Cash App. Donations are completely optional and never required to use Last Call.</p>'+
+    '<p style="margin:4px 0 8px">Can\'t donate? Telling a coworker helps just as much.</p>'+
+    '<button class="btn ghost" id="donateShare" type="button" style="margin-bottom:10px">Share Last Call</button>'+
     '<button class="btn ghost" id="donateClose" type="button">Maybe later</button></div>';
   document.body.appendChild(sheet);
 
@@ -48,6 +50,11 @@
   function close(){sheet.hidden=true;btn.setAttribute('aria-expanded','false');if(lastFocus&&lastFocus.focus)lastFocus.focus()}
   btn.onclick=open;
   document.getElementById('donateClose').onclick=close;
+  document.getElementById('donateShare').onclick=function(){close();
+    var t="I use Last Call to keep track of my tips, bills and shifts. It's free and private.";
+    if(window.lcShare){window.lcShare('help',{text:t});return}
+    var full=t+'\n\nTrack your tips free with Last Call: https://beekadrill.com/lastcall/s/help/';
+    if(navigator.share){navigator.share({title:'Last Call',text:full}).catch(function(){})}else if(navigator.clipboard){navigator.clipboard.writeText(full)}};
   sheet.addEventListener('click',function(e){if(e.target===sheet)close()});      /* tap outside closes */
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!sheet.hidden)close()});
 })();

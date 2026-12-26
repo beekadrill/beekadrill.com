@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- Only the share button on the year recap points here, so visits to this page = people that share sent.
+     It counts the visit (no details about who shared), then forwards to Last Call. Don't link to it from other pages. -->
+<meta name="robots" content="noindex">
+<title>Last Call · Free tip tracker for servers and bartenders</title>
+<link rel="icon" href="/lastcall/favicon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#c3330f">
+<noscript><meta http-equiv="refresh" content="0;url=/lastcall/"></noscript>
+<style>
+body{margin:0;min-height:100vh;min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#c3330f;color:#fff;font:700 22px/1.4 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+img{border-radius:20px;border:1px solid rgba(255,255,255,.35)}
+a{color:#fff;padding:12px}
+</style>
+<script>
+// Forward once the visit is counted. If the counter is blocked or slow, forward anyway.
+var gone=false;
+function go(){if(!gone){gone=true;location.replace('/lastcall/')}}
+setTimeout(go,1500);
+</script>
+<script async src="https://www.rampify.dev/tracker.js" data-site-id="0902f5ed-6639-47b0-b678-95fb769066db" onload="go()" onerror="go()"></script>
+</head>
+<body>
+<img src="/lastcall/icon-180.png" width="88" height="88" alt="">
+<a href="/lastcall/">Open Last Call</a>
+</body>
+</html>

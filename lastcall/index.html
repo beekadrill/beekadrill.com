@@ -159,6 +159,7 @@ label.fl input,label.fl select{min-height:46px;border:1px solid var(--line);bord
 .achItem{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px}
 .achBadge{flex:none;width:48px;height:48px;border-radius:50%;border:2px dashed var(--dis);color:var(--mut);display:flex;align-items:center;justify-content:center;font:800 13px/1 "Sofia Sans Condensed","Arial Narrow",sans-serif;text-align:center;padding:2px;box-sizing:border-box;overflow:hidden}
 .achBadge.on{border:0;background:var(--acc);color:#fff}
+.achSh{float:right;width:36px;height:36px;margin:-6px -4px 0 4px;border:0;background:none;color:var(--accT);display:flex;align-items:center;justify-content:center;cursor:pointer;border-radius:50%}
 .achBar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.achBar i{display:block;height:100%;background:var(--accT)}
 .achNote{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(84px + env(safe-area-inset-bottom,0px));width:calc(100% - 32px);max-width:448px;z-index:55;background:#111;color:#fff;border-radius:18px;padding:12px 12px 12px 14px;box-sizing:border-box;display:flex;gap:12px;align-items:center;box-shadow:0 6px 20px rgba(0,0,0,.25);animation:achPop .5s cubic-bezier(.2,1.4,.4,1) both;font-size:15px}
 .achNote .muted2{font-size:12px;color:#cfc8c1}
@@ -691,6 +692,7 @@ function renderYear(){const ms=MONTHS.map((_,i)=>monthStats(yy,i)),T=k=>ms.reduc
   <div class="row"><div><b>${money0(pay)}</b>total pay</div><div><b>${Math.round(h).toLocaleString('en-US')}</b>hours</div><div><b>${s>0?pct(tt/s):'–'}</b>tip %</div><div><b>${h>0?money0(th/h):'–'}</b>tips / hr</div></div></section>
   ${proj}
   <h2>Sales</h2><div class="kpis"><div><b>${money0(s)}</b><span>total sales in ${yy}</span></div><div><b>${n&&s?money0(s/n):'–'}</b><span>average per shift</span></div><div><b>${h&&s?money0(s/h):'–'}</b><span>sales per hour</span></div><div><b>${s>0?pct(tt/s):'–'}</b><span>tips as % of sales</span></div></div>
+  ${yy===t.getFullYear()&&n?`<button class="rcYear" id="ysBtn" style="background:var(--card);color:var(--ink);border:1px solid var(--line)"><span class="ic"><svg aria-hidden="true" width="22" height="22" viewBox="0 0 20 20"><path d="M10 13 V3 M6 7 L10 3 L14 7 M4 11 V16 H16 V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></span><span style="display:flex;flex-direction:column;gap:2px;flex:1;min-width:0"><b style="font-size:17px">Share my year so far</b><span class="muted" style="font-size:14px">A picture of your ${yy} highlights</span></span></button>`:''}
   ${compare}${vsBills}
   ${jobBreakdown(MONTHS.flatMap((_,i)=>monthKeys(yy,i)),'By job in '+yy)}`;
   const msL=MONTHS.map((_,i)=>monthStats(yy-1,i)),hasL=msL.some(m=>m.n),hrs_=ms.map(m=>m.h>0?m.th/m.h:0),hmx=Math.max(1,...hrs_),wkd=hrs_.map((x,i)=>[x,i]).filter(x=>x[0]>0),bestH=wkd.reduce((b,x)=>!b||x[0]>b[0]?x:b,null);
@@ -719,13 +721,14 @@ function renderYear(){const ms=MONTHS.map((_,i)=>monthStats(yy,i)),T=k=>ms.reduc
 `;
   return top+(ysub==='months'?months:ysub==='days'?days:over)}
 function bindYear(){$('yprev').onclick=()=>{yy--;render()};$('ynext').onclick=()=>{yy++;render()};
-  $('rcWatch')&&($('rcWatch').onclick=()=>recapOpen(yy));
+  $('rcWatch')&&($('rcWatch').onclick=()=>recapOpen(yy));$('ysBtn')&&($('ysBtn').onclick=()=>yearShareSheet(yy));
   document.querySelectorAll('[data-rk]').forEach(b=>b.onclick=()=>openShift(b.dataset.rk));
   document.querySelectorAll('[data-rm]').forEach(b=>b.onclick=()=>{const [y,m]=b.dataset.rm.split('-').map(Number);cy=y;cm=m-1;tab='cal';try{localStorage.setItem(KEY+'.tab',tab)}catch(e){}render();window.scrollTo(0,0)});
   document.querySelectorAll('[data-ysub]').forEach(b=>b.onclick=()=>{ysub=b.dataset.ysub;try{localStorage.setItem(KEY+'.ysub',ysub)}catch(e){}render();window.scrollTo(0,0)})}
 
 /* ---------- MORE ---------- */
 function renderSettings(){const sc=S.settings.scheme||'ember',md=S.settings.mode||'auto';return `
+  <div class="card" style="display:flex;gap:12px;align-items:center"><div style="flex:1;min-width:0"><b>Tell a coworker</b><p class="muted" style="margin:2px 0 0">Show them a QR code to scan, or send the link.</p></div><button class="btn small" id="tellBtn" style="width:auto;padding:0 16px">Share</button></div>
   <div class="card"><b>Color scheme</b>
   <div class="sw" role="group" aria-label="Color scheme">${SCHEMES.map(([k,l,a,d,bg])=>`<button data-sc="${k}" aria-pressed="${sc===k}"><i aria-hidden="true"><b style="background:${a}"></b><b style="background:${bg};box-shadow:inset 0 0 0 5px ${bg},inset 0 0 0 9px ${d}"></b></i>${l}</button>`).join('')}</div>
   <b style="display:block;margin-top:16px">Light or dark</b>
@@ -879,6 +882,7 @@ function bindSettings(){document.querySelectorAll('[data-sc]').forEach(b=>b.oncl
     $('jobNo').onclick=()=>{ask.hidden=true};$('jobYes').onclick=()=>{S.settings.jobs=jobs().filter(x=>x.id!==j.id);save();render();toast('Job removed')}});
   $('addJob').onclick=()=>{S.settings.jobs=[...jobs(),{id:uid(),name:'',wage:''}];save();render();const n=[...document.querySelectorAll('[id^="jn-"]')].pop();n&&n.focus()};
   drawRemind();
+  $('tellBtn').onclick=tellSheet;
   $('calBills').onchange=e=>{S.settings.calBills=e.target.checked;save();toast(e.target.checked?'Bill due dates will show on the Calendar':'Bill due dates hidden on the Calendar')};
   $('dueDays').onchange=()=>{S.settings.dueDays=v('dueDays');save();toast(v('dueDays')==='0'?'Bill warnings off':'Bill warnings on')};
   drawDrive();
@@ -962,7 +966,9 @@ function drawTC(){const inp={sales:num(v('tcS')),food:num(v('tcF')),bar:num(v('t
   el.innerHTML=!r.lines.length?`<div class="lbl">Total tip-out</div><div class="big">$0.00</div><p style="margin:8px 0 0">Tick or add the people you tip out below.</p>`:
   `<div class="lbl">Total tip-out</div><div class="big">${money(r.total)}</div><div style="margin-top:10px">${r.lines.map(l=>`<div class="tl"><span>${esc(l.name)}<small>${esc(l.desc)}</small></span><b>${l.a==null?'–':money(l.a)}</b></div>`).join('')}
   <div class="tl"><span>Total tips${totalMode()?'':'<small>card + cash</small>'}</span><b>${money(inp.tips)}</b></div>
-  <div class="tl"><span><strong>You take home</strong>${inp.tips>0?`<small>tip-out is ${pct(r.total/inp.tips)} of your tips</small>`:''}</span><b>${money(inp.tips-r.total)}</b></div></div>`}
+  <div class="tl"><span><strong>You take home</strong>${inp.tips>0?`<small>tip-out is ${pct(r.total/inp.tips)} of your tips</small>`:''}</span><b>${money(inp.tips-r.total)}</b></div></div>
+  <button class="btn small" id="tcSend" style="margin-top:12px;background:#fff;color:var(--acc);width:auto;padding:0 16px">Send to the team</button>`;
+  $('tcSend')&&($('tcSend').onclick=()=>{const L=r.lines.filter(l=>l.a!=null);lcShare('tipout',{title:'Tip-out',text:`Tip-out for ${DAYS[new Date().getDay()]}, ${short(new Date())}:\n`+L.map(l=>`${l.name||'Tip-out'}: ${money(l.a)}${l.desc?' ('+l.desc+')':''}`).join('\n')+`\nTotal tip-out: ${money(r.total)}\n\nWorked out with Last Call.`})})}
 function bindTip(){const keep=()=>{TC={sales:v('tcS'),food:$('tcF')?v('tcF'):TC.food,bar:$('tcB')?v('tcB'):TC.bar,cd:v('tcCd'),cs:$('tcCs')?v('tcCs'):TC.cs,tt:$('tcT')?v('tcT'):TC.tt};lsSet('tc',TC);drawTC()};
   ['tcS','tcF','tcB','tcCd','tcCs','tcT'].forEach(id=>$(id)&&($(id).oninput=keep));drawTC();
   const find=id=>rules().find(r=>r.id===id);
@@ -1200,21 +1206,19 @@ function recapStats(D,money){const out=[],add=(v,l)=>out.push({v,l});
   if(D.up!=null)add('+'+rcUp(D.up),money?'more than '+(D.Y-1):'more tips than '+(D.Y-1));
   if(!money&&D.R&&D.R.night)add(short(parse(D.R.night[0])),'my biggest shift');
   return out.slice(0,6)}
-function recapCard(D,money){return`<div class="rcBrand"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 120 120" style="color:#fff">${RCI}</svg>LAST CALL</div><div class="rcBig" style="font-size:38px;line-height:1">My ${D.Y}, cashed out</div>
-  <div class="rcStats">${recapStats(D,money).map(x=>`<div><b class="rcBig">${esc(x.v)}</b><span>${esc(x.l)}</span></div>`).join('')}</div><div class="rcFoot"><span>Tracked with Last Call</span><span>beekadrill.com/lastcall</span></div>`}
+function recapCard(D,money,title){return`<div class="rcBrand"><svg aria-hidden="true" width="14" height="14" viewBox="0 0 120 120" style="color:#fff">${RCI}</svg>LAST CALL</div><div class="rcBig" style="font-size:38px;line-height:1">${esc(title||`My ${D.Y}, cashed out`)}</div>
+  <div class="rcStats">${recapStats(D,money).map(x=>`<div><b class="rcBig"${x.v.length>8?' style="font-size:22px"':''}>${esc(x.v)}</b><span>${esc(x.l)}</span></div>`).join('')}</div><div class="rcFoot"><span>Tracked with Last Call</span><span>beekadrill.com/lastcall</span></div>`}
 /* the share picture, drawn here so nothing is uploaded */
-function recapPng(D,money){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=w=>`${w} ${RCF.replace(/'/g,'"')}`,P='"Instrument Sans",system-ui,sans-serif';
+function recapPng(D,money,title){const W=1080,H=1350,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F=w=>`${w} ${RCF.replace(/'/g,'"')}`,P='"Instrument Sans",system-ui,sans-serif';
   g.fillStyle='#c3330f';g.fillRect(0,0,W,H);g.fillStyle='#fff';g.font=`700 34px ${P}`;g.fillText('★  LAST CALL',80,130);
-  g.font=`800 120px ${F('')}`;const words=`My ${D.Y}, cashed out`.split(' ');let line='',y=270;const lines=[];for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>W-160&&line){lines.push(line);line=w}else line=t}lines.push(line);
+  g.font=`800 120px ${F('')}`;const words=(title||`My ${D.Y}, cashed out`).split(' ');let line='',y=270;const lines=[];for(const w of words){const t=line?line+' '+w:w;if(g.measureText(t).width>W-160&&line){lines.push(line);line=w}else line=t}lines.push(line);
   lines.forEach((l,i)=>g.fillText(l,80,y+i*118));y+=lines.length*118+30;
   const st=recapStats(D,money),bw=(W-160-30)/2,bh=196;y=Math.min(y,H-170-3*bh-2*24);st.forEach((x,i)=>{const bx=80+(i%2)*(bw+30),by=y+Math.floor(i/2)*(bh+24);g.fillStyle='rgba(0,0,0,.18)';
     if(g.roundRect){g.beginPath();g.roundRect(bx,by,bw,bh,32);g.fill()}else g.fillRect(bx,by,bw,bh);g.fillStyle='#fff';g.font=`800 92px ${F('')}`;
     let v=x.v;while(g.measureText(v).width>bw-60&&v.length>2)v=v.slice(0,-1);g.fillText(v,bx+30,by+108);g.font=`500 34px ${P}`;g.fillText(x.l,bx+30,by+160)});
   g.font=`500 30px ${P}`;g.globalAlpha=.85;g.fillText('Tracked with Last Call',80,H-70);g.textAlign='right';g.fillText('beekadrill.com/lastcall',W-80,H-70);g.globalAlpha=1;
   return new Promise(ok=>c.toBlob(ok,'image/png'))}
-async function recapShare(D,money){try{const b=await recapPng(D,money);if(!b)throw 0;const f=new File([b],`last-call-${D.Y}-recap.png`,{type:'image/png'});
-  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:`My ${D.Y}, cashed out`})}catch(e){if(e&&e.name!=='AbortError')toast("Couldn't open sharing")}return}
-  const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast('Picture saved')}catch(e){toast("Couldn't make the picture")}}
+async function recapShare(D,money){try{const b=await recapPng(D,money);if(!b)throw 0;await lcShare('recap',{file:new File([b],`last-call-${D.Y}-recap.png`,{type:'image/png'}),title:`My ${D.Y}, cashed out`,text:`My ${D.Y}, cashed out.`})}catch(e){toast("Couldn't make the picture")}}
 let RCX=null;
 function recapOpen(Y){const D=recapData(Y);if(!D)return;achNote('recap');recapPromptClose();const back=document.activeElement;
   const el=document.createElement('div');el.id='recap';el.className='rcWrap';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',`Your ${Y}, cashed out`);document.body.append(el);
@@ -1346,13 +1350,14 @@ function achToast(o){const old=$('achNote');old&&old.remove();const n=document.c
   const a=o.list&&o.list[0];
   n.innerHTML=o.intro?`<div class="achBadge on" aria-hidden="true">★</div><div style="flex:1;min-width:0"><b>You've already earned ${o.intro} achievement${o.intro>1?'s':''}</b><div class="muted2">Find them in Tools → Achievements.</div></div>`
     :`<div class="achBadge on" aria-hidden="true">${esc(a.short)}</div><div style="flex:1;min-width:0"><div class="muted2" style="font-weight:700;letter-spacing:.06em">${a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED'}</div><b>${esc(a.name)}</b>${o.list.length>1?`<div class="muted2">and ${o.list.length-1} more</div>`:''}</div>`;
-  n.innerHTML+=`<div style="display:flex;flex-direction:column;gap:2px"><button class="rcLink" id="achSee">See all</button><button class="rcLink" id="achX" style="color:#a9a29b">Close</button></div>`;
-  document.body.append(n);const x=()=>n.remove();$('achX').onclick=x;$('achSee').onclick=()=>{x();tab='more';sub='ach';try{localStorage.setItem(KEY+'.tab',tab);localStorage.setItem(KEY+'.sub',sub)}catch(e){}render();window.scrollTo(0,0)};setTimeout(x,9000)}
+  const canShare=!o.intro&&achShareable(a);
+  n.innerHTML+=`<div style="display:flex;flex-direction:column;gap:2px">${canShare?'<button class="rcLink" id="achShare">Share</button>':''}<button class="rcLink" id="achSee">See all</button><button class="rcLink" id="achX" style="color:#a9a29b">Close</button></div>`;
+  document.body.append(n);const x=()=>n.remove();$('achX').onclick=x;if(canShare)$('achShare').onclick=()=>{x();badgeSheet(a)};$('achSee').onclick=()=>{x();tab='more';sub='ach';try{localStorage.setItem(KEY+'.tab',tab);localStorage.setItem(KEY+'.sub',sub)}catch(e){}render();window.scrollTo(0,0)};setTimeout(x,9000)}
 /* the Achievements screen */
 function renderAch(){const {A}=achCompute(),Y0=new Date().getFullYear(),earnedAll=A.filter(a=>a.date&&(a.cat!=='year'||a.year===Y0)),shown=A.filter(a=>a.cat!=='year'||a.year===Y0);
   const latest=A.filter(a=>a.date).sort((a,b)=>a.date<b.date?1:-1)[0];
   const card=a=>{const on=!!a.date,p=a.prog&&!on&&a.prog[1]>0?Math.min(1,a.prog[0]/a.prog[1]):null;
-    return`<div class="achItem${on?' on':''}"><div class="achBadge${on?' on':''}" aria-hidden="true">${esc(a.short)}</div><div style="min-width:0;flex:1"><b>${esc(a.name)}</b>
+    return`<div class="achItem${on?' on':''}"><div class="achBadge${on?' on':''}" aria-hidden="true">${esc(a.short)}</div><div style="min-width:0;flex:1"><b>${esc(a.name)}</b>${achShareable(a)?`<button class="achSh" data-ash="${esc(a.id)}" aria-label="Share ${esc(a.name)}"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 20 20"><path d="M10 13 V3 M6 7 L10 3 L14 7 M4 11 V16 H16 V11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path></svg></button>`:''}
     <div class="muted" style="font-size:13px">${on?(a.cat==='rec'?`${a.times} time${a.times>1?'s':''} · last ${esc(short(parse(a.date)))}`:'Earned '+esc(short(parse(a.date)))+(a.date.slice(0,4)!=String(Y0)?', '+a.date.slice(0,4):'')):esc(a.how)}</div>
     ${p!=null&&a.prog[0]>0?`<div class="achBar"><i style="width:${(p*100).toFixed(1)}%"></i></div><div class="muted" style="font-size:12px">${esc(String(a.fmt(a.prog[0])))} of ${esc(String(a.fmt(a.prog[1])))}</div>`:''}</div></div>`};
   const pastYears=[...new Set(A.filter(a=>a.cat==='year'&&a.year<Y0&&a.date).map(a=>a.year))].sort((a,b)=>b-a);
@@ -1362,11 +1367,60 @@ function renderAch(){const {A}=achCompute(),Y0=new Date().getFullYear(),earnedAl
   ${ACH_CAT.map(([c,l])=>{const items=shown.filter(a=>a.cat===c);if(!items.length)return'';return`<h2>${c==='year'?l+' ('+Y0+')':l}</h2><div class="achGrid">${items.map(card).join('')}</div>`}).join('')}
   ${pastYears.length?`<h2>Earlier years</h2><div class="card">${pastYears.map(y=>{const it=A.filter(a=>a.cat==='year'&&a.year===y&&a.date);return`<div class="li"><span class="main"><b>${y}</b><span class="muted">${it.map(a=>esc(a.name)).join(' · ')}</span></span><span class="amt">${it.length}</span></div>`}).join('')}</div>`:''}
   <div class="card"><label class="toggle" for="achPop"><input type="checkbox" class="chk" id="achPop"${S.settings.achPop!==false?' checked':''}> Celebrate new achievements</label><p class="muted" style="margin:4px 0 0">Shows a short note when you earn one.</p></div>`}
-function bindAch(){$('achPop').onchange=e=>{S.settings.achPop=e.target.checked;save();toast(e.target.checked?'Celebrations on':'Celebrations off')}}
+function bindAch(){const {A}=achCompute();document.querySelectorAll('[data-ash]').forEach(b=>b.onclick=()=>badgeSheet(A.find(a=>a.id===b.dataset.ash)));$('achPop').onchange=e=>{S.settings.achPop=e.target.checked;save();toast(e.target.checked?'Celebrations on':'Celebrations off')}}
+/* ---------- sharing Last Call ----------
+   Each place that shares uses its own link (beekadrill.com/lastcall/s/<where>/). Those pages count the visit and forward here,
+   so we can see which share buttons bring people in. Nothing about who shared is sent anywhere. */
+const SHARE_URL=src=>'https://beekadrill.com/lastcall/s/'+src+'/';
+const SHARE_LINE=src=>'Track your tips free with Last Call: '+SHARE_URL(src);
+async function lcShare(src,o={}){const text=(o.text?o.text+'\n\n':'')+SHARE_LINE(src),title=o.title||'Last Call';
+  try{if(o.file&&navigator.canShare&&navigator.canShare({files:[o.file]})){await navigator.share({files:[o.file],title,text});return true}
+    if(o.file){const u=URL.createObjectURL(o.file),a=document.createElement('a');a.href=u;a.download=o.file.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000)}
+    if(navigator.share){await navigator.share({title,text});return true}}
+  catch(e){if(e&&e.name==='AbortError')return false}
+  try{await navigator.clipboard.writeText(text);toast(o.file?'Picture saved, and the link is copied':'Copied. Paste it anywhere.');return true}catch(e){}
+  openSheet(`<h2>Share Last Call</h2><p class="muted">Copy this and send it.</p><textarea readonly>${esc(text)}</textarea><div class="acts"><button class="btn ghost" id="shClose">Close</button></div>`,()=>{$('shClose').onclick=closeSheet});return false}
+window.lcShare=lcShare;
+/* tell a coworker: share link + QR code to scan */
+function tellSheet(){openSheet(`<h2>Tell a coworker</h2><p class="muted" style="margin-top:-4px">Let them scan this with their phone camera, or send them the link.</p>
+  <div style="background:#fff;border-radius:18px;padding:18px;display:flex;justify-content:center;margin:12px 0"><img src="qr.svg" alt="QR code that opens Last Call" width="220" height="220" style="image-rendering:pixelated"></div>
+  <p class="muted" style="text-align:center;margin:0">beekadrill.com/lastcall</p>
+  <div class="acts"><button class="btn" id="tellShare">Send the link</button><button class="btn ghost" id="tellClose">Close</button></div>`,()=>{
+  $('tellClose').onclick=closeSheet;$('tellShare').onclick=()=>lcShare('friend',{text:"I use Last Call to keep track of my tips, bills and shifts. It's free and private."})})}
+/* achievements worth sharing, with dollar amounts hidden unless the person turns them on */
+const ACH_WORD={t100:'Good shift',t200:'Great shift',t300:'Big shift',t500:'Huge shift',t1000:'Legendary shift',s1000:'Busy shift',s2500:'Slammed shift',s5000:'Record-busy shift'};
+function achShareable(a){if(!a||!a.date)return false;const id=a.id;return /^(t300|t500|t1000|s2500|s5000|p25|p30|h40|h60|lt100k|anniv|run6|run12|ln\d+|allpaid)$/.test(id)||/^(yt|ys|yn|beat)/.test(id)||a.cat==='rec'||a.id==='holiday'||a.id==='comeback'}
+function achPub(a,money){if(money)return a.name;const base=a.id.split('-')[0];
+  if(ACH_WORD[base])return ACH_WORD[base];if(/^yt/.test(base))return'Yearly tip milestone';if(/^ys/.test(base))return'Yearly sales milestone';if(base==='lt100k')return'Lifetime tip milestone';
+  if(base==='beat')return a.name;if(a.cat==='rec')return a.name.replace(/:.*$/,'')+': '+a.name.split(': ')[1];return a.name}
+const achPubShort=(a,money)=>money||!/\$/.test(a.short)?a.short:'★';
+function badgePng(a,money){const W=1080,H=1080,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),P='"Instrument Sans",system-ui,sans-serif',C='"Sofia Sans Condensed","Arial Narrow",sans-serif';
+  g.fillStyle='#120d0b';g.fillRect(0,0,W,H);g.fillStyle='#c3330f';g.beginPath();g.arc(W/2,400,190,0,Math.PI*2);g.fill();
+  g.fillStyle='#fff';g.textAlign='center';let sh=achPubShort(a,money);g.font=`800 120px ${C}`;while(g.measureText(sh).width>320&&sh.length>1)sh=sh.slice(0,-1);g.fillText(sh,W/2,440);
+  g.fillStyle='#ff8a63';g.font=`700 36px ${P}`;g.fillText(a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED',W/2,700);
+  g.fillStyle='#fff';g.font=`800 84px ${C}`;let t=achPub(a,money);while(g.measureText(t).width>W-140&&t.length>3)t=t.slice(0,-1);g.fillText(t,W/2,800);
+  g.globalAlpha=.75;g.font=`500 32px ${P}`;g.fillText('Tracked with Last Call · beekadrill.com/lastcall',W/2,H-70);g.globalAlpha=1;return new Promise(ok=>c.toBlob(ok,'image/png'))}
+function badgeSheet(a){let money=false;const draw=()=>{$('bgPrev').innerHTML=`<div class="achBadge on" style="width:72px;height:72px;font-size:18px;margin:0 auto">${esc(achPubShort(a,money))}</div><div style="color:#ff8a63;font-size:12px;font-weight:700;letter-spacing:.08em;margin-top:12px">${a.cat==='rec'?'NEW PERSONAL RECORD':'ACHIEVEMENT UNLOCKED'}</div><div style="font:800 28px/1.1 'Sofia Sans Condensed','Arial Narrow',sans-serif;margin-top:4px">${esc(achPub(a,money))}</div>`};
+  openSheet(`<h2>Share this achievement</h2><div id="bgPrev" style="background:#120d0b;color:#fff;border-radius:20px;padding:24px;text-align:center"></div>
+  <label class="toggle" for="bgMoney"><input type="checkbox" class="chk" id="bgMoney"> Show dollar amounts</label>
+  <div class="acts"><button class="btn" id="bgShare">Share</button><button class="btn ghost" id="bgClose">Close</button></div>`,()=>{draw();
+    $('bgMoney').onchange=e=>{money=e.target.checked;draw()};$('bgClose').onclick=closeSheet;
+    $('bgShare').onclick=async()=>{const b=await badgePng(a,money);if(!b){toast("Couldn't make the picture");return}lcShare('badge',{file:new File([b],'last-call-achievement.png',{type:'image/png'}),title:achPub(a,money),text:(a.cat==='rec'?'New personal record: ':'I just unlocked ')+achPub(a,money)+(a.cat==='rec'?'':' on Last Call')+'.'})}})}
+/* year so far, from the Year tab */
+function yearShareSheet(Y){const D=recapData(Y);if(!D)return;let money=false;const so=Y===new Date().getFullYear(),title=so?`My ${Y} so far`:`My ${Y}, cashed out`;
+  openSheet(`<h2>Share ${so?'your year so far':'your year'}</h2><div class="rcCard" id="ysCard" style="margin:0"></div><label class="toggle" for="ysMoney"><input type="checkbox" class="chk" id="ysMoney"> Show dollar amounts</label>
+  <div class="acts"><button class="btn" id="ysShare">Share</button><button class="btn ghost" id="ysClose">Close</button></div>`,()=>{
+    const draw=()=>{$('ysCard').innerHTML=recapCard(D,money,title)};draw();$('ysMoney').onchange=e=>{money=e.target.checked;draw()};$('ysClose').onclick=closeSheet;
+    $('ysShare').onclick=async()=>{const b=await recapPng(D,money,title);if(!b){toast("Couldn't make the picture");return}lcShare('year',{file:new File([b],`last-call-${Y}.png`,{type:'image/png'}),title,text:title+'.'})}})}
+/* one gentle ask, after 10 shifts, never again */
+function shareAskMaybe(){if(S.sample||S.settings.askedShare)return;if(RCX||$('rcPrompt')||$('achNote')||$('rcNote')||!$('sheet').hidden){clearTimeout(shareAskMaybe.t);shareAskMaybe.t=setTimeout(shareAskMaybe,15000);return}let n=0;for(const k in S.shifts)n+=(S.shifts[k]||[]).length;if(n<10)return;
+  S.settings.askedShare=key(new Date());save();const el=document.createElement('div');el.id='askNote';el.className='rcNote';el.setAttribute('role','status');
+  el.innerHTML=`<div><b>Know someone who'd use Last Call?</b> It's free, and sharing it is the best way to help it grow.</div><div style="display:flex;justify-content:space-between;align-items:center"><button class="rcLink" id="askYes">Share it</button><button class="rcLink" id="askNo" style="color:#a9a29b">No thanks</button></div>`;
+  document.body.append(el);const x=()=>el.remove();$('askNo').onclick=x;$('askYes').onclick=()=>{x();lcShare('ask',{text:"I use Last Call to keep track of my tips, bills and shifts. It's free and private."})}}
 window.__back=()=>{if(RCX){RCX.close();return true}if($('rcPrompt')){$('rcNo').click();return true}if(!$('sheet').hidden){closeSheet();return true}if(tab!=='cal'){tab='cal';render();window.scrollTo(0,0);return true}return false};
 /* hook for the website's first-run welcome (welcome.js) */
 window.__lc={get S(){return S},get Y(){return Y},hasData,save,render,syncOn,SCHEMES,HS,detectBrowser,lsGet,lsSet,DRIVE};
-render();connect();setTimeout(recapMaybe,900);
+render();connect();setTimeout(recapMaybe,900);setTimeout(shareAskMaybe,4000);
 if(DRIVE){syncNow();document.addEventListener('visibilitychange',()=>syncNow());setInterval(()=>{if(!document.hidden)syncNow()},60000)}
 }
 </script>
