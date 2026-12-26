@@ -183,6 +183,7 @@ label.fl input,label.fl select{min-height:46px;border:1px solid var(--line);bord
 .rcX{width:44px;height:44px;border:0;background:none;color:inherit;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .rcTap{position:absolute;top:80px;bottom:0;border:0;background:transparent;z-index:2;cursor:pointer;padding:0}.rcPrev{left:0;width:35%}.rcNext{right:0;width:65%}.rcTap:focus-visible{outline:2px solid currentColor;outline-offset:-4px}
 .rcBody{position:absolute;inset:0;padding:calc(100px + env(safe-area-inset-top,0px)) 28px calc(36px + env(safe-area-inset-bottom,0px));display:flex;flex-direction:column;box-sizing:border-box;overflow:hidden}
+.rcOne{white-space:nowrap}
 .rcBig{max-width:100%;overflow:hidden;font-family:"Sofia Sans Condensed","Arial Narrow","Roboto Condensed",sans-serif-condensed,sans-serif;font-weight:800;line-height:.92;margin:0;letter-spacing:-.01em}
 .rcL{font-size:15px;font-weight:700;letter-spacing:.12em}.rcMsg{margin:auto 0 0;padding-top:16px;font-size:21px;line-height:1.4;font-weight:600}
 .rcIco{width:120px;height:120px;border-radius:50%;background:var(--rcA);display:flex;align-items:center;justify-content:center;margin-top:12px}
@@ -1163,10 +1164,10 @@ function recapData(Y){const jf=curJF;curJF='all';try{
 const rcLong=k=>{const d=parse(k);return DAYS[d.getDay()]+', '+short(d)},rcShortDay=k=>{const d=parse(k);return DAYS[d.getDay()].slice(0,3)+', '+short(d)};
 const rcPct=x=>(x*100).toFixed(1)+'%',rcUp=x=>Math.round(x*100)+'%';
 function recapSlides(D,money){const L=[],Y=D.Y,lab=c=>`<div class="rcL r"${c?` style="color:${c}"`:''}>${c===''?'':''}`;
-  const big=(t,size,c,cls='p d1')=>`<div class="rcBig ${cls}" style="font-size:${size}px${c?';color:'+c:''}">${t}</div>`;
+  const big=(t,size,c,cls='p d1')=>`<div class="rcBig rcOne ${cls}" style="font-size:${size}px${c?';color:'+c:''}">${t}</div>`;
   const msg=t=>`<p class="rcMsg r d4">${t}</p>`;
   L.push({bg:'var(--rcD)',html:`<span class="rcIco s" aria-hidden="true"><svg viewBox="0 0 120 120" width="60" height="60" style="color:#f3efea">${RCI}</svg></span>
-    <h2 class="rcBig r d1" style="font-size:92px;margin:34px 0 0">Your ${Y},</h2><div class="rcBig r d2" style="font-size:60px;color:var(--rcH)">cashed out.</div>
+    <h2 class="rcBig rcOne r d1" style="font-size:92px;margin:34px 0 0">Your ${Y},</h2><div class="rcBig rcOne r d2" style="font-size:60px;color:var(--rcH)">cashed out.</div>
     <p class="r d3" style="margin:26px 0 0;font-size:19px;line-height:1.45;color:var(--rcS)">You put in the work this year. Let's look at what you did with it.</p><div class="r d4" style="margin-top:auto;font-size:16px;font-weight:600;color:var(--rcM)">Tap to start →</div>`,intro:true});
   const cells=Math.min(D.n,300),days=Math.round(D.h/24);
   L.push({bg:'var(--rcA)',html:`<div class="rcL r">YOU SHOWED UP</div>${big(D.n.toLocaleString('en-US'),D.n>999?120:160)}<div class="rcBig r d1" style="font-size:42px">${D.n===1?'shift':'shifts'} worked</div>
@@ -1174,7 +1175,7 @@ function recapSlides(D,money){const L=[],Y=D.Y,lab=c=>`<div class="rcL r"${c?` s
     <div class="rcGrid r d3" aria-hidden="true">${'<i></i>'.repeat(cells)}</div>
     ${msg(days>=2?`That's ${days} full days of hustle. Your regulars noticed.`:'Every one of those shifts counted.')}`});
   if(D.th>0){const mx=Math.max(1,...D.months),mi=D.months.indexOf(Math.max(...D.months));
-    L.push({bg:'var(--rcD)',html:`<div class="rcL r" style="color:var(--rcH)">YOU TOOK HOME</div><div class="rcBig r d1" id="rcCount" data-v="${Math.round(D.th)}" style="font-size:${D.th>=1e5?78:92}px;margin-top:20px;font-variant-numeric:tabular-nums">${money0(D.th)}</div>
+    L.push({bg:'var(--rcD)',html:`<div class="rcL r" style="color:var(--rcH)">YOU TOOK HOME</div><div class="rcBig rcOne r d1" id="rcCount" data-v="${Math.round(D.th)}" style="font-size:${D.th>=1e5?78:92}px;margin-top:20px;font-variant-numeric:tabular-nums">${money0(D.th)}</div>
       <div class="r d1" style="font-size:19px;font-weight:600">in tips this year</div>${D.up!=null?`<div class="rcChip p d3">▲ ${rcUp(D.up)} more than ${Y-1}</div>`:''}
       <div aria-hidden="true" style="margin-top:28px"><div style="display:flex;align-items:flex-end;gap:6px;height:120px">${D.months.map((v,i)=>`<i class="t d2" style="flex:1;height:${(v/mx*100).toFixed(1)}%;min-height:${v>0?3:0}px;background:${i===mi?'var(--rcH)':'var(--rcG)'};border-radius:5px 5px 2px 2px"></i>`).join('')}</div>
       <div style="display:flex;gap:6px;margin-top:6px">${'JFMAMJJASOND'.split('').map(c=>`<span style="flex:1;text-align:center;font-size:12px;color:var(--rcM)">${c}</span>`).join('')}</div></div>
@@ -1185,7 +1186,7 @@ function recapSlides(D,money){const L=[],Y=D.Y,lab=c=>`<div class="rcL r"${c?` s
       <div class="r d3" style="margin-top:22px;display:flex;gap:10px">${a.s>0?`<div class="rcMini"><span>Sales</span><b>${money0(a.s)}</b></div>`:''}${a.h>0?`<div class="rcMini"><span>Per hour</span><b>${money0(a.th/a.h)}</b></div>`:''}</div>
       ${msg('Whatever you did that day, you were on.')}`})}
   if(D.best){const mx=Math.max(1,...D.wd.map(w=>w.avg)),order=[1,2,3,4,5,6,0];
-    L.push({bg:'var(--rcD)',html:`<div class="rcL r" style="color:var(--rcH)">YOUR BEST DAY OF THE WEEK</div><div class="rcBig r d1" style="font-size:80px;margin-top:18px">${D.best.d}s.</div>
+    L.push({bg:'var(--rcD)',html:`<div class="rcL r" style="color:var(--rcH)">YOUR BEST DAY OF THE WEEK</div><div class="rcBig rcOne r d1" style="font-size:80px;margin-top:18px">${D.best.d}s.</div>
       <div style="margin-top:24px;display:flex;flex-direction:column;gap:9px">${order.map(i=>{const w=D.wd[i],on=w===D.best;return`<div class="rcRow"><span${on?' style="color:var(--rcH)"':''}>${w.d.slice(0,3)}</span><div class="rcTrack"><i class="g d2" style="width:${(w.avg/mx*100).toFixed(1)}%;background:${on?'var(--rcH)':'var(--rcM)'}"></i></div><span style="text-align:right${on?';color:var(--rcH)':''}">${w.n?money0(w.avg):'–'}</span></div>`}).join('')}</div>
       ${msg(`${money0(D.best.avg)} a ${D.best.d}, on average. You know how to work a rush.`)}`})}
   if(D.s>0&&D.tt>0){const avg=D.tt/D.s,bt=D.R&&D.R.tip&&D.R.tip[1].tt/D.R.tip[1].s>avg?D.R.tip:null;
@@ -1240,7 +1241,7 @@ function recapOpen(Y){const D=recapData(Y);if(!D)return;achNote('recap');recapPr
     <div class="rcBody" aria-live="polite">${s.html}</div></div>`;
     $('rcClose').onclick=close;$('rcPrev').onclick=()=>go(i-1);$('rcNext').onclick=()=>go(i+1);
     if(s.recap){$('rcMoney').onchange=e=>{money=e.target.checked;$('rcCard').innerHTML=recapCard(D,money)};$('rcShare').onclick=()=>recapShare(D,money);$('rcDone').onclick=close;$('rcAgain').onclick=()=>go(0)}
-    count();fit()};
+    const cc=$('rcCount');if(cc)cc.textContent=money0(+cc.dataset.v);fit();count()};
   /* big type shrinks to fit when the condensed font isn't on this device */
   const fit=()=>el.querySelectorAll('.rcBody .rcBig').forEach(x=>{let f=parseFloat(getComputedStyle(x).fontSize);while(x.scrollWidth>x.clientWidth+1&&f>24){f-=4;x.style.fontSize=f+'px'}});
   const count=()=>{const c=$('rcCount');if(!c)return;const k=still()?1:Math.min(1,t/1600),e=1-Math.pow(1-k,3);c.textContent=money0(+c.dataset.v*e)};
