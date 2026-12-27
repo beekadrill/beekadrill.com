@@ -19,9 +19,9 @@
   '#donateBtn svg{color:var(--acc)}'+
   '#donateBtn:hover{border-color:var(--acc)}'+
   '#donateBtn:focus-visible,#donateSheet a:focus-visible,#donateSheet button:focus-visible{outline:3px solid var(--honey);outline-offset:3px}'+
-  '@media (max-width:400px){.hdr-right{gap:10px}.hdr-right .nav{gap:12px}}'+
-  '@media (max-width:379px){.hdr-right .nav a:first-child{display:none}}'+
-  '@media (max-width:340px){.brand{font-size:17px;gap:8px}#donateBtn{padding:0 10px}.hdr-right{gap:8px}}'+
+  '@media (max-width:400px){.brand{gap:8px}.hdr-right{gap:9px}.hdr-right .nav{gap:10px}#donateBtn{padding:0 10px}#donateBtn svg{display:none}}'+
+  '@media (max-width:460px){.hdr-right .nav a:first-child{display:none}}'+
+  '@media (max-width:360px){.hdr-right .nav{font-size:14px}.brand{font-size:17px;gap:6px}#donateBtn{padding:0 10px}.hdr-right{gap:8px}}'+
   '#donateSheet{position:fixed;inset:0;z-index:50;background:rgba(20,15,8,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}'+
   '#donateSheet[hidden]{display:none}'+
   '@media (min-width:600px){#donateSheet{align-items:center}}'+
