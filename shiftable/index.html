@@ -97,6 +97,10 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .ptag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}.ptag.pin{color:var(--acc,#0F6E66)}
 .post .pt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .post .pa{display:flex;gap:4px;justify-content:flex-end}.post .pa button{min-height:32px;padding:0 8px;font-size:13px}
+.post.sending{opacity:.6}.post .pst{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
+.post .pst i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:pspin .8s linear infinite}
+@keyframes pspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.post .pst i{animation:none}}
+.post.failed{border-color:#c0392b}.post.failed .pst{color:#c0392b}
 .demo{font-size:13px;color:var(--mut);text-align:center;max-width:420px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 14px}
 .err{color:var(--warn);font-weight:600;min-height:24px;font-size:15px}
 .login-week{display:block}.login-help{display:block}
@@ -313,7 +317,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,pickMode=null;
-const APP_VER=60;
+const APP_VER=61;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -435,7 +439,7 @@ function notifCard(){
 
 /* ---------- team board: posts kept 30 days, stored apart from the schedule and backups ---------- */
 const BOARD_DAYS=30,BOARD_MAX=400,BKEY='beekashift-board';
-let BOARD=[],boardFor=null,bDraft='';
+let BOARD=[],boardFor=null,bDraft='',PENDING=[];
 const EMAIL_RX=/\S+@\S+\.\S+/g;
 const cleanMsg=v=>String(v||'').replace(PHONE_RX,'').replace(EMAIL_RX,'').replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,300);
 const boardPrune=ps=>{const cut=Date.now()-BOARD_DAYS*864e5;return (ps||[]).filter(p=>p&&p.t>=cut).slice(-BOARD_MAX)};
@@ -470,6 +474,14 @@ async function boardDo(op,args={}){
     try{localStorage.setItem(BKEY,JSON.stringify(res))}catch(e){}BOARD=res;return true;
   }catch(e){if(op!=='board')toast('Couldn\'t reach the board. Try again.');return false}
 }
+function sendPending(q,cut){
+  const by=who;
+  boardDo('post',{text:q.raw}).then(ok=>{
+    if(who!==by)return;                       /* signed out meanwhile */
+    if(ok){PENDING=PENDING.filter(x=>x!==q);markSeen();if(cut)toast('Sent. Phone numbers and emails were removed.')}
+    else q.failed=true;
+    if(!modal)render()})
+}
 async function refreshBoard(){
   if(!who||document.visibilityState!=='visible')return;
   const before=JSON.stringify(BOARD);if(!await boardDo('board'))return;
@@ -478,13 +490,17 @@ async function refreshBoard(){
 setInterval(refreshBoard,60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshBoard()});
 function boardTime(t){const d=Date.now()-t;if(d<6e4)return 'just now';if(d<36e5)return Math.floor(d/6e4)+' min ago';if(d<864e5)return Math.floor(d/36e5)+' hr ago';return new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
+const pendLanded=q=>BOARD.some(p=>p.emp===q.emp&&p.text===q.text&&p.t>=q.t-120000);
 function teamView(){
+  PENDING=PENDING.filter(q=>q.failed||!pendLanded(q));
   const me=emp(who),ps=BOARD.slice().sort((a,b)=>(!!b.pin-!!a.pin)||b.t-a.t);
+  const pend=q=>{const e=emp(q.emp);return `<li class="post ${q.failed?'failed':'sending'}"><div class="ph"><b>${esc(e?e.name:'You')}</b><span class="muted">${q.failed?'Not sent':'just now'}</span></div><div class="pt">${esc(q.text)}</div>${q.failed?`<div class="pst">Couldn't send. Check your connection.</div><div class="pa"><button class="ghost" data-act="bdrop" data-id="${esc(q.id)}">Remove</button><button class="ghost" data-act="bretry" data-id="${esc(q.id)}">Try again</button></div>`:'<div class="pst"><i aria-hidden="true"></i>Sending…</div>'}</li>`};
+  const pins=ps.filter(p=>p.pin),rest=ps.filter(p=>!p.pin),pl=PENDING.slice().reverse();
   const item=p=>{const e=emp(p.emp),mine=p.emp===who;return `<li class="post${p.pin?' pinned':''}"><div class="ph"><b>${esc(e?e.name:'Former staff')}</b>${e?.mgr?'<span class="ptag">Manager</span>':''}${p.pin?'<span class="ptag pin">Pinned</span>':''}<span class="muted">${boardTime(p.t)}</span></div><div class="pt">${esc(p.text)}</div>${me.mgr||mine?`<div class="pa">${me.mgr?`<button class="ghost" data-act="bpin" data-id="${esc(p.id)}">${p.pin?'Unpin':'Pin to top'}</button>`:''}<button class="ghost" data-act="bdel" data-id="${esc(p.id)}">Delete</button></div>`:''}</li>`};
   return `<div class="team"><h1>Chat</h1>
   <div class="card bcomp"><label for="bmsg">Message everyone</label><textarea id="bmsg" rows="3" maxlength="300" placeholder="Shift notes, questions, reminders. No phone numbers or personal details.">${esc(bDraft)}</textarea>
   <div class="row" style="justify-content:space-between;align-items:center"><span class="muted" id="bleft" style="font-size:12px">${300-bDraft.length} characters left</span><button class="pri" data-act="bpost">Send</button></div></div>
-  ${ps.length?`<ul class="posts">${ps.map(item).join('')}</ul>`:`<div class="card muted" style="font-size:15px">No messages yet. Everything here is seen by everyone on the team.</div>`}
+  ${ps.length||pl.length?`<ul class="posts" aria-live="polite">${pins.map(item).join('')}${pl.map(pend).join('')}${rest.map(item).join('')}</ul>`:`<div class="card muted" style="font-size:15px">No messages yet. Everything here is seen by everyone on the team.</div>`}
   <div class="muted" style="font-size:12px;text-align:center">Messages are deleted automatically after 30 days. Phone numbers and emails are removed. Managers can delete any message.</div></div>`;
 }
 function goWeek(k){if(isArchWk(k)){openArch(k);return}exitArch();stash();const w=S.weeks[k]||(S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false});S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S);save();render()}
@@ -1287,7 +1303,7 @@ function placeAd(){
 function render(){
   if(S.open.some(o=>o.date&&o.date<todayIso())){S.open=S.open.filter(o=>!(o.date&&o.date<todayIso()));save()}
   if(!S.emps.every(e=>!e.code))hashLocalCodes();
-  if(!pickMode&&who!==boardFor){boardFor=who;bDraft='';BOARD=[];if(who)boardDo('board').then(ok=>{if(ok&&!modal)render()})}
+  if(!pickMode&&who!==boardFor){boardFor=who;bDraft='';BOARD=[];PENDING=[];if(who)boardDo('board').then(ok=>{if(ok&&!modal)render()})}
   if(who&&tab==='team')markSeen();
   const focusId=document.activeElement?.id;
   app.innerHTML=(who&&!pickMode?(emp(who)?.mgr?mgrApp():empApp()):loginView())+modalView();
@@ -1356,8 +1372,12 @@ app.addEventListener('click',ev=>{
       try{const r=await api('pushunsub',{token2:t});if(r.ok){PUSHST.on=false;PUSHST.prefs=r.prefs}try{localStorage.removeItem(PKEY)}catch(e){}try{await firebase.messaging().deleteToken()}catch(e){}snoozeAsk(365);toast('Notifications are off on this device')}catch(e){toast("Couldn't reach your workplace. Try again.")}
       PUSHST.busy=false;render()},
     bpost(){const v=bDraft.trim();if(!v){toast('Write something first');document.getElementById('bmsg')?.focus();return}
+      const text=cleanMsg(v);if(!text){toast('Write something first');return}
       const cut=v.search(PHONE_RX)>=0||v.search(EMAIL_RX)>=0;
-      boardDo('post',{text:v}).then(ok=>{if(ok){bDraft='';markSeen();render();toast(cut?'Sent. Phone numbers and emails were removed.':'Sent to the team')}})},
+      const q={id:'pend'+Math.random().toString(36).slice(2,10),emp:who,t:Date.now(),text,raw:v};
+      PENDING.push(q);bDraft='';render();sendPending(q,cut)},
+    bretry(){const q=PENDING.find(x=>x.id===id);if(!q)return;q.failed=false;q.t=Date.now();render();sendPending(q,false)},
+    bdrop(){const q=PENDING.find(x=>x.id===id);PENDING=PENDING.filter(x=>x.id!==id);if(q&&!bDraft){bDraft=q.raw}render()},
     bdel(){modal={type:'confirm',title:'Delete this message?',body:'It will be removed for everyone.',act:'bdodel',btn:'Delete',pid:id};render()},
     bdodel(){const pid=modal?.pid;modal=null;render();boardDo('delpost',{id:pid}).then(ok=>{if(ok){render();toast('Message deleted')}})},
     bpin(){const p=BOARD.find(x=>x.id===id);boardDo('pinpost',{id,pin:!p?.pin}).then(ok=>{if(ok){render();toast(p?.pin?'Unpinned':'Pinned to the top')}})},
