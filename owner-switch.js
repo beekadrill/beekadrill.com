@@ -7,6 +7,7 @@
   var me=document.currentScript,el=document.querySelector(me&&me.getAttribute('data-title')||'h1');
   if(!el)return;
   var K='rampify_owner',taps=[],note,timer;
+  el.style.pointerEvents='auto';   /* Beeka's NYE lets taps pass through its title */
   el.style.touchAction='manipulation';   /* quick taps shouldn't zoom the page */
   function say(t){
     if(!note){
