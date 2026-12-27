@@ -27,7 +27,7 @@
  "headline": "How Much Data Do Notifications Collect About You?",
  "description": "I wanted to add a simple bill reminder to Last Call. Then I found out who else sees a notification, and what sending one could share about you.",
  "datePublished": "2026-12-24",
- "dateModified": "2026-12-24",
+ "dateModified": "2026-12-27",
  "url": "https://beekadrill.com/articles/notifications-and-privacy/",
  "mainEntityOfPage": "https://beekadrill.com/articles/notifications-and-privacy/",
  "image": "https://beekadrill.com/og-home.png",
@@ -96,7 +96,7 @@ header.wrap{display:flex;align-items:center;justify-content:space-between;gap:16
 <nav class="nav" aria-label="Site"><a href="../../">Apps</a><a aria-current="page" href="../../articles/">Articles</a><a href="../../about/">About</a></nav></header>
 <main class="wrap"><article class="doc">
 <h1>How Much Data Do Notifications Collect About You?</h1>
-<p class="muted"><time datetime="2026-12-24">December 24, 2026</time></p>
+<p class="muted"><time datetime="2026-12-24">December 24, 2026</time> · Updated <time datetime="2026-12-27">December 27, 2026</time></p>
 
 <p>I wanted to add one small thing to <a href="../../lastcall/">Last Call</a>, my tips and bills app: a reminder when a bill is due. Your phone buzzes, it says you have a bill due tomorrow, and you pay it on time. Every app on your phone seems to do this. How hard could it be?</p>
 
@@ -120,16 +120,21 @@ header.wrap{display:flex;align-items:center;justify-content:space-between;gap:16
 
 <p>It mostly can. The server doesn’t need to know what you owe, or even that it’s about a bill. It only needs to know which device to wake up, and when. Your phone can do the rest, using the information it already has.</p>
 
-<h2>Where that leaves me</h2>
-<p>I haven’t turned notifications on in Last Call yet. If I do, these are the rules:</p>
+<h2>Why I turned it on</h2>
+<p>Once I had taken away everything I could, I looked at what was left, and it was a lot less than I expected. If you turn on bill reminders, this is everything the reminder server keeps:</p>
 <ul>
-<li><b>Off until you say so.</b> Nothing gets sent unless you turn reminders on.</li>
-<li><b>You see the list first.</b> Before you agree, the app shows you exactly what will be shared.</li>
-<li><b>Only what it takes to wake your phone.</b> That’s a random address for your device, a random key that protects your entry, and the time of your next reminder. No names, no bills, no amounts.</li>
-<li><b>Off means gone.</b> Turn reminders off and your entry is deleted.</li>
+<li><b>A notification address for your device.</b> It’s a random ID from Google, not your phone number.</li>
+<li><b>A fingerprint of a random key.</b> Your device makes the key, so only your device can change or delete its reminders.</li>
+<li><b>The time of your next reminder,</b> rounded to the hour. Nothing says what it’s for.</li>
+<li><b>The day your device last checked in,</b> so entries nobody uses are deleted after 60 days.</li>
 </ul>
+<p>There are no bill names, no amounts and no due dates. The alert that gets sent is empty, and your own device writes the message.</p>
 
-<p>Even then, it isn’t perfect. Google and Apple would still know that Last Call sent your phone something, and when. I’d rather tell you that than pretend otherwise. For anyone who doesn’t want even that much shared, I’m also considering a way to add your bills to your phone’s own calendar, with no server of mine involved.</p>
+<p>The other half was being 100% transparent about it. Reminders are off until you turn them on, and before you agree, Last Call shows you that same list. You know what’s shared before anything is shared. If you’re not comfortable with it, tap Cancel and nothing is sent. If you change your mind later, turning reminders off deletes your device’s entry.</p>
+
+<p>With so little data involved, and the choice left up to you, it was well worth it. Bill reminders are now in Last Call, under Tools, then Settings.</p>
+
+<p>It still isn’t perfect. Google, and Apple on Apple devices, can tell that Last Call sent your device something, and when. I’d rather tell you that than pretend otherwise. For anyone who doesn’t want even that much shared, I’m also considering a way to add your bills to your phone’s own calendar, with no server of mine involved.</p>
 
 <p>The easy version of this feature would have worked fine, and most people would never have known what it was sending. That’s what bothers me. If something as simple as a bill reminder takes this much thought to do privately, I have to wonder how many apps skipped the thinking.</p>
 
