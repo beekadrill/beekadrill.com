@@ -97,10 +97,6 @@ main{max-width:1320px;margin:0 auto;padding:24px 20px 48px;display:flex;flex-dir
 .ptag{font-size:11px;font-weight:600;padding:1px 7px;border-radius:999px;background:var(--soft);border:1px solid var(--line)}.ptag.pin{color:var(--acc,#0F6E66)}
 .post .pt{white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
 .post .pa{display:flex;gap:4px;justify-content:flex-end}.post .pa button{min-height:32px;padding:0 8px;font-size:13px}
-.post.sending{opacity:.6}.post .pst{font-size:12px;color:var(--mut);display:flex;align-items:center;gap:6px}
-.post .pst i{width:10px;height:10px;border-radius:50%;border:2px solid currentColor;border-right-color:transparent;animation:pspin .8s linear infinite}
-@keyframes pspin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.post .pst i{animation:none}}
-.post.failed{border-color:#c0392b}.post.failed .pst{color:#c0392b}
 .demo{font-size:13px;color:var(--mut);text-align:center;max-width:420px;background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 14px}
 .err{color:var(--warn);font-weight:600;min-height:24px;font-size:15px}
 .login-week{display:block}.login-help{display:block}
@@ -439,7 +435,7 @@ function notifCard(){
 
 /* ---------- team board: posts kept 30 days, stored apart from the schedule and backups ---------- */
 const BOARD_DAYS=30,BOARD_MAX=400,BKEY='beekashift-board';
-let BOARD=[],boardFor=null,bDraft='',PENDING=[];
+let BOARD=[],boardFor=null,bDraft='';
 const EMAIL_RX=/\S+@\S+\.\S+/g;
 const cleanMsg=v=>String(v||'').replace(PHONE_RX,'').replace(EMAIL_RX,'').replace(/[ \t]{2,}/g,' ').replace(/\n{3,}/g,'\n\n').trim().slice(0,300);
 const boardPrune=ps=>{const cut=Date.now()-BOARD_DAYS*864e5;return (ps||[]).filter(p=>p&&p.t>=cut).slice(-BOARD_MAX)};
@@ -474,14 +470,6 @@ async function boardDo(op,args={}){
     try{localStorage.setItem(BKEY,JSON.stringify(res))}catch(e){}BOARD=res;return true;
   }catch(e){if(op!=='board')toast('Couldn\'t reach the board. Try again.');return false}
 }
-function sendPending(q,cut){
-  const by=who;
-  boardDo('post',{text:q.raw}).then(ok=>{
-    if(who!==by)return;                       /* signed out meanwhile */
-    if(ok){PENDING=PENDING.filter(x=>x!==q);markSeen();if(cut)toast('Sent. Phone numbers and emails were removed.')}
-    else q.failed=true;
-    if(!modal)render()})
-}
 async function refreshBoard(){
   if(!who||document.visibilityState!=='visible')return;
   const before=JSON.stringify(BOARD);if(!await boardDo('board'))return;
@@ -490,17 +478,13 @@ async function refreshBoard(){
 setInterval(refreshBoard,60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')refreshBoard()});
 function boardTime(t){const d=Date.now()-t;if(d<6e4)return 'just now';if(d<36e5)return Math.floor(d/6e4)+' min ago';if(d<864e5)return Math.floor(d/36e5)+' hr ago';return new Date(t).toLocaleString('en-US',{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}
-const pendLanded=q=>BOARD.some(p=>p.emp===q.emp&&p.text===q.text&&p.t>=q.t-120000);
 function teamView(){
-  PENDING=PENDING.filter(q=>q.failed||!pendLanded(q));
   const me=emp(who),ps=BOARD.slice().sort((a,b)=>(!!b.pin-!!a.pin)||b.t-a.t);
-  const pend=q=>{const e=emp(q.emp);return `<li class="post ${q.failed?'failed':'sending'}"><div class="ph"><b>${esc(e?e.name:'You')}</b><span class="muted">${q.failed?'Not sent':'just now'}</span></div><div class="pt">${esc(q.text)}</div>${q.failed?`<div class="pst">Couldn't send. Check your connection.</div><div class="pa"><button class="ghost" data-act="bdrop" data-id="${esc(q.id)}">Remove</button><button class="ghost" data-act="bretry" data-id="${esc(q.id)}">Try again</button></div>`:'<div class="pst"><i aria-hidden="true"></i>Sending…</div>'}</li>`};
-  const pins=ps.filter(p=>p.pin),rest=ps.filter(p=>!p.pin),pl=PENDING.slice().reverse();
   const item=p=>{const e=emp(p.emp),mine=p.emp===who;return `<li class="post${p.pin?' pinned':''}"><div class="ph"><b>${esc(e?e.name:'Former staff')}</b>${e?.mgr?'<span class="ptag">Manager</span>':''}${p.pin?'<span class="ptag pin">Pinned</span>':''}<span class="muted">${boardTime(p.t)}</span></div><div class="pt">${esc(p.text)}</div>${me.mgr||mine?`<div class="pa">${me.mgr?`<button class="ghost" data-act="bpin" data-id="${esc(p.id)}">${p.pin?'Unpin':'Pin to top'}</button>`:''}<button class="ghost" data-act="bdel" data-id="${esc(p.id)}">Delete</button></div>`:''}</li>`};
   return `<div class="team"><h1>Chat</h1>
   <div class="card bcomp"><label for="bmsg">Message everyone</label><textarea id="bmsg" rows="3" maxlength="300" placeholder="Shift notes, questions, reminders. No phone numbers or personal details.">${esc(bDraft)}</textarea>
   <div class="row" style="justify-content:space-between;align-items:center"><span class="muted" id="bleft" style="font-size:12px">${300-bDraft.length} characters left</span><button class="pri" data-act="bpost">Send</button></div></div>
-  ${ps.length||pl.length?`<ul class="posts" aria-live="polite">${pins.map(item).join('')}${pl.map(pend).join('')}${rest.map(item).join('')}</ul>`:`<div class="card muted" style="font-size:15px">No messages yet. Everything here is seen by everyone on the team.</div>`}
+  ${ps.length?`<ul class="posts">${ps.map(item).join('')}</ul>`:`<div class="card muted" style="font-size:15px">No messages yet. Everything here is seen by everyone on the team.</div>`}
   <div class="muted" style="font-size:12px;text-align:center">Messages are deleted automatically after 30 days. Phone numbers and emails are removed. Managers can delete any message.</div></div>`;
 }
 function goWeek(k){if(isArchWk(k)){openArch(k);return}exitArch();stash();const w=S.weeks[k]||(S.weeks[k]={shifts:{},posted:{},postedAt:'',dirty:false});S.wk=k;S.shifts=w.shifts;S.posted=w.posted;S.postedAt=w.postedAt;S.dirty=w.dirty;setWeekLabels(k);syncDays(S);save();render()}
@@ -854,7 +838,7 @@ function key(k){
 }
 
 /* ---------- manager ---------- */
-const weekNav=()=>{const cur=wkOf(todayIso())===S.wk;return `<div class="row" role="group" aria-label="Change week" style="gap:4px"><button data-wk="-1" aria-label="Previous week" style="padding:0 14px">‹</button><button data-wk="0" ${cur?'disabled':''} style="font-size:14px">${cur?'This week':'Back to this week'}</button><button data-wk="1" aria-label="Next week" style="padding:0 14px">›</button></div>`};
+const weekNav=()=>{const cur=wkOf(todayIso())===S.wk;return `<div class="row" role="group" aria-label="Change week" style="gap:4px"><button data-wk="-1" aria-label="Previous week" style="padding:0 14px">‹</button><button data-wk="0" ${cur?'disabled':''} aria-label="Go to this week" style="font-size:14px;min-width:104px">This week</button><button data-wk="1" aria-label="Next week" style="padding:0 14px">›</button></div>`};
 function topBar(tabs){
   const me=emp(who);
   return `<header class="top"><div class="brand" role="img" aria-label="Beekashift"><span class="bk" aria-hidden="true">beeka</span><span class="sh" aria-hidden="true">shift</span></div><nav class="tabs" aria-label="Sections">${tabs.map(([id,l,b])=>`<button data-tab="${id}" ${tab===id?'aria-current="page"':''}>${l}${b?`<span class="badge">${b}</span>`:''}</button>`).join('')}</nav>
@@ -886,8 +870,9 @@ function schedView(){
   const sh_=(k,l)=>{const on=sk===k;return `<button class="sorth${on?' on':''}" data-ssort="${k}" ${!isClosed(+k.slice(1))&&k[0]==='d'&&gaps(+k.slice(1)).length?'style="color:var(--warn)"':''}>${l}<span aria-hidden="true">${on?(dir>0?' ▲':' ▼'):''}</span></button>`};
   const ariaS=k=>sk===k?`aria-sort="${dir>0?'ascending':'descending'}"`:'';
   const shortsAll=DAYS.map((_,d)=>d).filter(d=>gaps(d).length),shorts=shortsAll.filter(d=>DATES[d]>=todayIso());   // days that have passed can't be filled
-  return `<div class="head"><div><div class="sub">Click a cell to add or change shifts · click a day to sort by who\'s working${sk?` · <button class="ghost" data-ssort="" style="min-height:32px;padding:0 6px;font-size:14px;color:var(--acc)">Back to schedule order</button>`:''}</div><h1>Week of ${wkLabel()}</h1></div>
-  <div class="row">${weekNav()}${AV?`<button data-act="printopt">Print</button><span class="pendc">Archived · view only</span></div></div>`:`<button data-act="autofill">Auto-fill open spots</button><button data-act="printopt">Print</button>${Object.keys(S.shifts).length?`<button data-act="clearwk">Clear week</button>`:''}${S.dirty?`<span class="pendc">Unposted changes</span>`:''}${S.dirty||!S.postedAt?'<button class="pri" data-act="post">Post schedule</button>':'<span class="ok" style="padding:0 6px">✓ Posted</span>'}</div></div>`}
+  const hasSh=Object.keys(S.shifts).length>0,stat='min-width:150px;justify-content:center';
+  return `<div class="head"><div style="flex:1 1 380px;min-width:0"><div class="sub">Click a cell to add or change shifts · click a day to sort by who\'s working${sk?` · <button class="ghost" data-ssort="" style="min-height:32px;padding:0 6px;font-size:14px;color:var(--acc)">Back to schedule order</button>`:''}</div><h1>Week of ${wkLabel()}</h1></div>
+  <div class="row" style="flex:none;margin-left:auto;flex-wrap:nowrap">${weekNav()}<button data-act="autofill" ${AV?'disabled':''}>Auto-fill open spots</button><button data-act="printopt">Print</button><button data-act="clearwk" ${AV||!hasSh?'disabled':''}>Clear week</button>${AV?`<span class="pendc row" style="${stat};min-height:44px">Archived · view only</span>`:S.dirty||!S.postedAt?`<button class="pri" data-act="post" style="${stat}" title="${S.postedAt?'You have changes staff can\'t see yet':'Staff can\'t see this week yet'}">${S.postedAt?'Post changes':'Post schedule'}</button>`:`<span class="ok row" style="${stat};min-height:44px;border:1px solid var(--line);border-radius:10px">✓ Posted</span>`}</div></div>
   ${AV?`<div class="notice">This week is more than a year old, so it's kept in the archive. You can look at it and print it, but not change it. <button class="ghost" data-wk="0" style="min-height:32px;padding:0 4px;color:inherit;text-decoration:underline">Back to this week</button></div>`:coverage()}
   <div class="split"><div class="big card" style="padding:0;overflow:hidden"><div class="scroll"><table class="grid" style="min-width:960px">
   <thead><tr><th scope="col" style="width:15%" ${ariaS('name')}>${sh_('name','Employee')}</th>${DAYS.map((l,d)=>`<th scope="col" style="width:11%" ${ariaS('d'+d)}>${isClosed(d)?l:sh_('d'+d,l)}</th>`).join('')}<th scope="col" style="width:8%" ${ariaS('shifts')}>${sh_('shifts','Shifts')}</th></tr></thead>
@@ -1303,7 +1288,7 @@ function placeAd(){
 function render(){
   if(S.open.some(o=>o.date&&o.date<todayIso())){S.open=S.open.filter(o=>!(o.date&&o.date<todayIso()));save()}
   if(!S.emps.every(e=>!e.code))hashLocalCodes();
-  if(!pickMode&&who!==boardFor){boardFor=who;bDraft='';BOARD=[];PENDING=[];if(who)boardDo('board').then(ok=>{if(ok&&!modal)render()})}
+  if(!pickMode&&who!==boardFor){boardFor=who;bDraft='';BOARD=[];if(who)boardDo('board').then(ok=>{if(ok&&!modal)render()})}
   if(who&&tab==='team')markSeen();
   const focusId=document.activeElement?.id;
   app.innerHTML=(who&&!pickMode?(emp(who)?.mgr?mgrApp():empApp()):loginView())+modalView();
@@ -1372,12 +1357,8 @@ app.addEventListener('click',ev=>{
       try{const r=await api('pushunsub',{token2:t});if(r.ok){PUSHST.on=false;PUSHST.prefs=r.prefs}try{localStorage.removeItem(PKEY)}catch(e){}try{await firebase.messaging().deleteToken()}catch(e){}snoozeAsk(365);toast('Notifications are off on this device')}catch(e){toast("Couldn't reach your workplace. Try again.")}
       PUSHST.busy=false;render()},
     bpost(){const v=bDraft.trim();if(!v){toast('Write something first');document.getElementById('bmsg')?.focus();return}
-      const text=cleanMsg(v);if(!text){toast('Write something first');return}
       const cut=v.search(PHONE_RX)>=0||v.search(EMAIL_RX)>=0;
-      const q={id:'pend'+Math.random().toString(36).slice(2,10),emp:who,t:Date.now(),text,raw:v};
-      PENDING.push(q);bDraft='';render();sendPending(q,cut)},
-    bretry(){const q=PENDING.find(x=>x.id===id);if(!q)return;q.failed=false;q.t=Date.now();render();sendPending(q,false)},
-    bdrop(){const q=PENDING.find(x=>x.id===id);PENDING=PENDING.filter(x=>x.id!==id);if(q&&!bDraft){bDraft=q.raw}render()},
+      boardDo('post',{text:v}).then(ok=>{if(ok){bDraft='';markSeen();render();toast(cut?'Sent. Phone numbers and emails were removed.':'Sent to the team')}})},
     bdel(){modal={type:'confirm',title:'Delete this message?',body:'It will be removed for everyone.',act:'bdodel',btn:'Delete',pid:id};render()},
     bdodel(){const pid=modal?.pid;modal=null;render();boardDo('delpost',{id:pid}).then(ok=>{if(ok){render();toast('Message deleted')}})},
     bpin(){const p=BOARD.find(x=>x.id===id);boardDo('pinpost',{id,pin:!p?.pin}).then(ok=>{if(ok){render();toast(p?.pin?'Unpinned':'Pinned to the top')}})},
