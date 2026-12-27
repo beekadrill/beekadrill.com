@@ -23,7 +23,10 @@ html,body,a,button,input,select,textarea,label,td,[data-cell]{touch-action:manip
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,.disp{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
 button,input,select{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:15px}
+button{cursor:pointer;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 16px;font-size:15px;transition:opacity .12s,transform .06s}
+button:disabled{opacity:.45;cursor:default}
+button:active:not(:disabled){transform:scale(.97)}
+button.tapped,button.tapped:disabled{opacity:.55;cursor:progress}
 button.pri{background:var(--acc);color:var(--accInk);border-color:var(--acc);font-weight:600}
 button.warnb{background:var(--warn);color:light-dark(#fff,#1b1006);border-color:var(--warn);font-weight:600}
 button.ghost{border-color:transparent;background:transparent}
@@ -313,7 +316,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,pickMode=null;
-const APP_VER=61;
+const APP_VER=62;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -1302,6 +1305,13 @@ document.addEventListener('keydown',e=>{
   else if(modal&&e.key==='Escape'){modal=null;render()}
   else if(e.key==='Enter'&&e.target.dataset?.cell)e.target.click();
 });
+document.addEventListener('click',ev=>{
+  const b=ev.target.closest&&ev.target.closest('button');
+  if(!b||b.disabled||b.closest('.pad')||b.dataset.wk!==undefined||b.dataset.dnav!==undefined||b.dataset.k!==undefined)return;
+  b.classList.add('tapped');
+  setTimeout(()=>{if(!b.isConnected)return;b.disabled=true;b.setAttribute('aria-busy','true');   // after the click is handled, so forms still submit
+    setTimeout(()=>{if(b.isConnected){b.disabled=false;b.classList.remove('tapped');b.removeAttribute('aria-busy')}},1500)},0);
+},true);
 app.addEventListener('click',ev=>{
   const t=ev.target.closest('[data-k],[data-tab],[data-act],[data-cell],[data-fday],[data-sort],[data-ssort],[data-wk],[data-dnav],[data-dgo]');if(!t)return;
   if(t.dataset.dnav!==undefined){const v=+t.dataset.dnav;dayAt=v?addD(dayAt||todayIso(),v):null;render();document.querySelector(`[data-dnav="${v}"]`)?.focus();return}
