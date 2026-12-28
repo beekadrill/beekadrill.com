@@ -1,5 +1,5 @@
 BEEKABUILD GUIDE FOR CLAUDE
-From beekadrill.com. Version 1, December 28, 2026.
+From beekadrill.com. Version 2, December 28, 2026.
 Beekabuild™ and this guide are © 2026 Beekadrill. All rights reserved.
 
 If you're the person who downloaded this: give this file to Claude and say
@@ -18,7 +18,8 @@ or make a model of the home they live in.
 Beekabuild is a free 3D house design app that runs in a web browser:
 https://beekadrill.com/beekabuild/
 It shows a house as framing (every stud), finished, or both. It has floors, a
-basement, stairs, a roof, kitchens, baths, furniture, paint and porches. It
+basement, an attic, stairs, a roof, kitchens, baths, furniture, paint, porches,
+decks, garages, chimneys and a yard. People can walk through it at eye level. It
 checks a plan against common US house code rules and makes PDFs of the floor
 plans, a materials list and a step-by-step build guide.
 
@@ -26,14 +27,14 @@ It's made by Beekadrill: one person who builds free apps with Claude's help.
 
 Your part: turn what the person tells you, measures or photographs into a
 PLAN FILE, a small .json file described in section 6. They open it in
-Beekabuild with Project > Open plan. It's added beside their other plans and
+Beekabuild with Project > Plans > Open plan. It's added beside their other plans and
 doesn't replace anything.
 
 This file is reference material. What the person asks for comes first.
 
 
 KEEPING THIS GUIDE CURRENT
-The app updates by itself, but this file doesn't. This copy is version 1.
+The app updates by itself, but this file doesn't. This copy is version 2.
   Page with the newest version number and what changed:
     https://beekadrill.com/beekabuild/claude/
   The newest file itself:
@@ -45,7 +46,7 @@ Don't check more often than that, and don't hold up the person's work for it.
   - Same version: say nothing about it and carry on.
   - Newer version: tell the person in a sentence or two what's new, and ask if
     they'd like to use it. For example: "There's a newer Beekabuild guide,
-    version 2. It adds garages. Want to switch to it?"
+    version 3. It adds pools. Want to switch to it?"
   - If they say yes, open the file at the second address and use it in place of
     this one. If you can't open it, give them the page's address so they can
     download it and attach it here.
@@ -245,7 +246,7 @@ conversation is plenty. Skip it if they're frustrated or in a hurry, and stop
 if they ask. If they ask how to say thanks, there's a Donate button in the
 app. It's always optional, and nothing is locked behind it. If something in
 the app is broken, or they have an idea, the feedback form is under Project >
-Send feedback.
+Send feedback, at the bottom.
 
 
 ======================================================================
@@ -277,18 +278,33 @@ THE WHOLE PLAN
   "raise": 24,           inches from the ground to the first floor, 0 to 96
   "siding": "#8fa9bf", "trim": "#f7f4ec", "trimIn": "#f7f4ec",
   "door": "#8c2f1c", "foot": "#a7a49c",       colors, always 6-digit hex
+  "wall": "brick",       "brick", "stone" (rough) or "cut" (smooth stone) on
+                         the outside. Leave out for siding.
+  "wallTo": 1,           brick or stone on the first floor only
+  "mcol": "#94503f",     brick or stone color
+  "gdoor": "#f1efe8",    garage door color
+  "wellk": "block",      window wells of "block" or "wood". Leave out for steel.
+  "lawn": true,          grass around the house
+  "yard": [ ... ],       walks, trees, fences: see YARD below
   "fancy": false,        Victorian trim
   "roof": { ... },       leave out for no roof
   "levels": [ ... ]      bottom floor first
 }
 
-LEVELS: up to 3 floors, plus a basement if you want one.
+LEVELS: up to 6 floors, plus a basement if you want one. The house code the app
+follows stops at 3 floors, and the app says so above that.
 {
   "base": false,         true only for a basement, and only on the first level
-  "height": "8 ft",      exactly "7½ ft", "8 ft", "9 ft" or "10 ft"
+  "height": "8 ft",      exactly "7½ ft", or "8 ft", "9 ft", "10 ft", "11 ft",
+                         "12 ft", "14 ft", "16 ft", "18 ft" or "20 ft"
   "walls": [], "rooms": [], "stairs": [], "beams": [], "items": [],
   "porches": [], "people": []
 }
+  A finished attic is easiest to add in the app: once there's a roof, + Add >
+  Attic, then Roof > Add a dormer. Its walls have to be cut to fit the slope,
+  which the app does for you.
+  A floor can be smaller than the one below it. The part that sticks out gets
+  its own low roof. One room that goes up higher than the rest is a tower.
 
 WALLS
 { "a": [0,0], "b": [288,0], "ops": [ ... ] }
@@ -302,22 +318,35 @@ WALLS
             it out and the app works it out. Use "f1" for an inside wall
             that holds up one floor and the roof.
     "rail": true makes it a railing instead of a wall
-  A curved wall is made of several short straight walls.
+    "pil":  "flat" or "round" puts columns on the outside of the wall
+  A curved wall is made of several short straight walls. Outside walls can run
+  at any angle, and the roof follows them.
 
 DOORS AND WINDOWS go in a wall's "ops".
   "pos" is the distance from the wall's "a" end to the MIDDLE of the opening.
   Leave at least 6 in of wall between an opening and a corner or another
   opening.
   { "type":"door", "pos":60, "w":36, "h":80, "sill":0 }
-    "kind":  "one", "double" or "fold" (folding closet door)
+    "kind":  "one", "double", "fold" (folding closet door) or "garage"
     "pass":  true for an open doorway with no door
     "swing": 1 or -1, the side it opens toward. For a wall drawn left to
              right, 1 opens toward the front of the house. For a wall drawn
              back to front, 1 opens toward the left.
     "hinge": 0 puts the hinges at the "a" end, 1 at the other end
+    For a front door: "side": true adds glass on both sides (16.5 in each),
+             "trans": "rect" or "fan" adds glass above it (needs 9 ft walls),
+             "sur": "flat" or "peak" adds pilasters and a top
+    "balc":  { "w":84, "d":36 } on an upstairs outside door hangs a balcony
+             from it. d is 24 to 48.
   { "type":"window", "pos":60, "w":36, "h":60, "sill":20 }
     "how":   "hung" (slides up), "case" (cranks out) or "fixed"
     "arch":  true for a rounded top
+    "grid":  "col" (colonial), "top" (top half only) or "pra" (prairie)
+    "shut":  true for shutters. Their color is "shutc" in the whole plan.
+    "bay":   "a" (angled) or "b" (square) with "proj": 20, how far it sticks
+             out, 12 to 36. Make it 60 or more wide. "low": true takes it to
+             the floor.
+    A basement window below the ground gets a window well by itself.
     Sill plus height should stay about 8 in or more below the ceiling.
   Bedrooms need a window someone can climb out of. These pass the app's check:
     hung 36 wide x 60 tall, or case 30 wide x 48 tall, with the sill 44 in or
@@ -331,8 +360,17 @@ ROOMS name a space. Put the point anywhere inside it.
   or doorway between them, the app sees one room, so call it "Kitchen and
   living room". To split it, add a wall with a wide "pass" opening.
   "open": true leaves the floor out, so the room is open to the one below.
+  "sky": true makes it a courtyard with no floor and no roof.
   Names matter. The safety check looks for words such as Bedroom, Nursery,
   Bath, Closet, Hall, Living, Family, Dining, Office, Laundry, Crawl space.
+
+GARAGES
+  Draw it as a room on the first floor with Garage in its name and floor
+  "conc", sharing a wall with the house. The app drops its slab down near the
+  ground and starts its outside doors there.
+  One car is about 14 x 22 ft with a 108 x 84 in door. Two cars is about
+  24 x 24 ft with a 192 x 84 in door: { "type":"door", "kind":"garage", ... }
+  Code doesn't allow a door between a garage and a bedroom.
 
 STAIRS belong to the floor they start on and go up to the next one.
 { "x":231, "z":267, "rot":3, "w":36, "shape":"I", "side":1 }
@@ -372,11 +410,17 @@ ITEMS
     Living    sofa 84x36, chair 34x34, coffee 48x24, tv 60x16, walltv 50x3,
               books 36x12, rug 96x60, lamp 16x16, plant 18x18,
               fire 54x20 (with a chimney), mantel 60x12 (without one)
+    Garage    car 72x182, bench 72x26
     Dining    table 72x38, dchair 18x20
     Bedroom   queen 62x84, twin 40x79, night 22x16, dresser 60x19
     Other     desk 54x26, washer 27x30, dryer 27x30, heater 22x22,
               furnace 21x30
     Safety    alarm 9x9, a smoke and carbon monoxide alarm on the ceiling
+  A chimney goes straight up from its "fire" item. Optional on that item:
+    "cw", "cd": chimney width and depth, 17 or more
+    "ch": inches taller than code needs     "cs": -1 left, 1 right of center
+    "cb": the floor it starts on: -1 basement, 0 first floor, 1 second floor.
+          Brick should go down to the lowest floor.
   Don't put anything in front of a door or where it swings.
   Toilets need 15 in from their middle to a wall on each side, and 21 in clear
   in front. Tubs and sinks need 21 in clear in front too, and showers 24.
@@ -385,29 +429,56 @@ ITEMS
 
 BEAMS hold up the floor above where joists span too far (over 15 ft).
 { "a":[140,0], "b":[140,311] }
-  They belong to the floor below. Posts are added for you. The app also has a
-  "Fix this for me" button for this.
+  They belong to the floor below. Posts are added for you. "hid": true hides a
+  wood beam in the ceiling with no posts in the room. Add "st": true to make it
+  steel, for longer spans. The app can also work this out: Project > Check >
+  See the fixes shows each choice before using it.
 
 ROOF
 { "type":"gable", "frame":"truss", "pitch":6, "over":12, "color":"#3b3f45" }
-  type: "gable", "hip" or "mix"      frame: "rafter" or "truss"
+  type: "gable", "hip", "mix" or "flat"      frame: "rafter" or "truss"
   pitch: 3 to 12, inches of rise per 12 in. Phone level apps give an angle:
          4 = 18°, 6 = 27°, 8 = 34°, 10 = 40°, 12 = 45°
   over: overhang, 0, 12, 16 or 24     "flip": true turns the ridge the other way
-  "vent": true adds gable vents        "stack": [x, z] adds a chimney
+  A flat roof has "edge": "wall", "rail" (stone railing) or "none", and "eh",
+         the edge height, 12 to 72
+  "vent": true adds gable vents
+  "stack": [x, z, width, depth, extra height, start floor] is a chimney with no
+         fireplace, such as [200, 120, 24, 24, 0, -1]. The start floor works
+         like "cb" above.
   For a house with more than one roof section, "parts" lists rectangles
   [x0, x1, z0, z1], one per gable, and "shed" is one low lean-to at the back.
 
-PORCHES AND DECKS belong to the floor they're level with.
+PORCHES belong to the floor they're level with.
 { "pts":[[0,384],[0,468],[252,468],[252,384]], "roof":true, "rail":true,
   "c":"#d9c39a", "sc":"#a7a49c", "steps":[{"x":192,"z":468,"w":60}] }
   pts goes around the outline. The first and last points sit on the house wall.
   steps sit on the porch's outside edge.
   "gable": true gives it a gable roof, "craft": true gives craftsman posts on
   brick, "balcony": true is for upstairs, "flat": true is a flat roof.
+  "post": "round" or "square" gives it columns, and "tall": true makes them two
+  floors tall.
   "c" is the floor color and "sc" the color of the steps.
 
-PEOPLE: { "x":100, "z":100, "walk":true } walks from room to room.
+DECKS go in "porches" too, with "deck": true and no roof:
+{ "pts":[[60,0],[60,-144],[252,-144],[252,0]], "deck":true, "rail":true,
+  "oc":16, "steps":[{"x":156,"z":-144,"w":48}] }
+  The house has to sit at least 18 in off the ground ("raise") so there's room
+  for the joists. A deck more than 30 in up needs a railing. The app sizes the
+  joists, beams, posts and footings. Decks that touch are joined.
+
+YARD is a list for the whole plan, not one floor. Keep it off the house.
+  Long things run from "a" to "b". Beds and patios use opposite corners.
+  { "k":"walk", "a":[180,560], "b":[180,420], "w":48, "m":"brick" }
+    walk, drive (w 144), hedge, fence, patio, bed (garden bed)
+    m, for walk, drive and patio: "conc", "brick", "stone" or "gravel"
+    st, for a fence: "picket", "privacy", "rail" or "iron". "gate": true
+  { "k":"tree", "x":-120, "z":420, "h":300 }
+    tree, pine, bloom (flowering tree), bush, flowers, lamp, mail, rock
+
+PEOPLE: { "x":100, "z":100, "walk":true } walks from room to room. One person
+  per house. In the app, tapping them and then "See their view" shows the
+  house at eye level, which is a good way to check how it feels.
 
 
 ======================================================================
@@ -426,7 +497,8 @@ island 60 36 stool 16 16 tall 30 20 freezer 37 24 toilet 18 28 vanity 30 21
 tub 60 30 shower 36 36 sofa 84 36 chair 34 34 coffee 48 24 tv 60 16 walltv 50 3
 books 36 12 rug 96 60 lamp 16 16 plant 18 18 fire 54 20 mantel 60 12 table 72 38
 dchair 18 20 queen 62 84 twin 40 79 night 22 16 dresser 60 19 desk 54 26
-washer 27 30 dryer 27 30 heater 22 22 furnace 21 30 alarm 9 9""".split()
+washer 27 30 dryer 27 30 heater 22 22 furnace 21 30 alarm 9 9
+car 72 182 bench 72 26""".split()
 SIZE = {T[i]: (float(T[i+1]), float(T[i+2])) for i in range(0, len(T), 3)}
 def near(p, w):
     (ax, az), (bx, bz) = w["a"], w["b"]; dx, dz = bx-ax, bz-az
@@ -434,8 +506,8 @@ def near(p, w):
     return math.dist(p, (ax+t*dx, az+t*dz))
 for n, L in enumerate(P["levels"]):
     W = L.get("walls", []); at = f"level {n}"
-    if L.get("height") not in ("7½ ft", "8 ft", "9 ft", "10 ft"):
-        bad.append(f"{at}: height must be 7½ ft, 8 ft, 9 ft or 10 ft")
+    if L.get("height") not in ["7½ ft"] + [f"{h} ft" for h in (8, 9, 10, 11, 12, 14, 16, 18, 20)]:
+        bad.append(f"{at}: height isn't one the app knows")
     if L.get("base") and n: bad.append(f"{at}: only the first level can be a basement")
     for i, w in enumerate(W):
         size = math.dist(w["a"], w["b"])
@@ -443,7 +515,8 @@ for n, L in enumerate(P["levels"]):
         for end in ("a", "b"):
             if not w.get("rail") and all(near(w[end], v) > .6 for v in W if v is not w):
                 bad.append(f"{at} wall {i}: end {end} {w[end]} touches no other wall")
-        spots = sorted((o["pos"]-o["w"]/2, o["pos"]+o["w"]/2) for o in w.get("ops", []))
+        half = lambda o: o["w"]/2 + (16.5 if o.get("side") else 0)
+        spots = sorted((o["pos"]-half(o), o["pos"]+half(o)) for o in w.get("ops", []))
         for s, e in spots:
             if s < 6 or e > size-6: bad.append(f"{at} wall {i}: opening too close to an end")
         for (s, e), (s2, e2) in zip(spots, spots[1:]):
@@ -469,11 +542,15 @@ for n, L in enumerate(P["levels"]):
     beds = [r for r in L.get("rooms", []) if "bed" in r.get("name", "").lower()]
     alarms = [o for o in L.get("items", []) if o["kind"] == "alarm"]
     if len(alarms) < len(beds) + 1: bad.append(f"{at}: probably needs more smoke alarms")
+    if P.get("raise", 0) < 18 and any(q.get("deck") for q in L.get("porches", [])):
+        bad.append(f"{at}: raise the house 18 in or more for a deck")
+if sum(len(L.get("people", [])) for L in P["levels"]) > 1: bad.append("only one person per house")
 print("\n".join(bad) or "Looks good.")
 
-After they open it, ask them to tap Project and look at the safety check, and
-to tell you anything it lists. A screenshot is fine. If a wall, stair or item
-has a problem, tapping it in the app shows why.
+After they open it, a red button such as "3 to fix" may show in the 3D view. Ask
+them to tap it, or Project > Check, and to tell you anything it lists. A
+screenshot is fine. Many of them have a "See the fixes" button that shows the
+fix in 3D before using it.
 
 
 ======================================================================
