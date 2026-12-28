@@ -1,5 +1,5 @@
 /* Keeps Beekabuild working offline. Always tries the network first, so updates to the site show up. Raise the number after a change. */
-const CACHE='beekabuild-v4';
+const CACHE='beekabuild-v5';
 const FILES=['./', 'index.html', 'three.module.min.js', 'jspdf.umd.min.js', 'manifest.webmanifest', 'icon-32.png', 'icon-120.webp', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png', 'help/', 'terms/', 'fonts/barlow-latin-400-normal.woff2', 'fonts/barlow-latin-500-normal.woff2', 'fonts/barlow-latin-600-normal.woff2', 'fonts/barlow-latin-700-normal.woff2'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith('beekabuild-')&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
