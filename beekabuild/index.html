@@ -421,7 +421,10 @@ function parse(s,unit=12){s=String(s).trim().toLowerCase().replace(/[’′]/g,"
   if(!s)return NaN;if(s.includes("'")){const[f,i]=s.split("'");return +f*12+frac(i||'')}if(s.includes('"'))return frac(s);return frac(s)*unit}
 
 /* ---------- Scene ---------- */
-const stage=$('#stage'),R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'});stage.prepend(R.domElement);const cv=R.domElement;
+const stage=$('#stage');let R;
+try{R=new T.WebGLRenderer({antialias:true,powerPreference:'high-performance'})}
+catch(e){$('#hint').textContent='This browser can’t show 3D, which Beekabuild needs. Try another browser or device.';throw e}
+stage.prepend(R.domElement);const cv=R.domElement;
 cv.tabIndex=0;cv.setAttribute('aria-label','3D design window');
 R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const scene=new T.Scene,cam=new T.PerspectiveCamera(42,1,8,12000);
