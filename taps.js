@@ -4,7 +4,7 @@
 (function(){
   'use strict';
   var sent={},p=location.pathname;
-  var app=p.indexOf('/lastcall/')===0?'lastcall':p.indexOf('/beekadrive/')===0?'beekadrive':p.indexOf('/beekashift/')===0?'beekashift':'site';
+  var app=p.indexOf('/lastcall/')===0?'lastcall':p.indexOf('/beekadrive/')===0?'beekadrive':p.indexOf('/beekashift/')===0?'beekashift':p.indexOf('/beekabuild/')===0?'beekabuild':'site';
   function count(name){
     var k='tap.'+name;
     try{if(sent[name]||sessionStorage.getItem(k))return}catch(e){}
