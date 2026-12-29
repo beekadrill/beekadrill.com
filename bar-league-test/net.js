@@ -5,7 +5,8 @@ const shuffle=a=>{a=[...a];for(let i=a.length;i-->1;){const j=Math.floor(Math.ra
 const store={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const mk=k=>`<svg viewBox="0 0 44 44" aria-hidden="true">${MAS[(k|0)%8][1]}</svg>`;
 // The first letter of a room code says which relay the room uses.
-const RELAY={E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt'};
+// S uses the standard web port, so it gets through the most Wi-Fi networks. The login is shiftr.io's published public one.
+const RELAY={S:'wss://public:public@public.cloud.shiftr.io:443',E:'wss://broker.emqx.io:8084/mqtt',H:'wss://broker.hivemq.com:8884/mqtt'};
 // Optional: open the page with ?server=wss://... to use your own relay.
 const OWN=(()=>{const s=new URLSearchParams(location.search).get('server');return s&&/^wss?:\/\//.test(s)?s:null})();if(OWN)RELAY.X=OWN;
 const ABC='23456789ABCDEFGHJKMNPQRSTUVWXYZ',newCode=r=>r+Array.from(crypto.getRandomValues(new Uint32Array(8)),n=>ABC[n%ABC.length]).join('');
