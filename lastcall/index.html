@@ -240,7 +240,24 @@ textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:1
 .linkbtn{background:none;border:0;color:var(--accT);font-weight:700;padding:10px 0 2px;cursor:pointer;min-height:44px;text-align:left}
 .tcp{background:var(--acc2);border-radius:12px;padding:10px 12px;margin-top:6px;font-size:14px}
 .tcp .tl{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
-.drow{display:grid;grid-template-columns:minmax(0,1fr) 44px 68px 44px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.drow{display:grid;grid-template-columns:minmax(0,1fr) 44px 84px 44px;gap:6px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.porow{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.porow input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;width:100%;padding:0 10px;min-width:0;box-sizing:border-box}
+.porow input[data-kp]{text-align:center;font-size:17px}
+.warnTxt{color:#c0392b!important}
+.kpOnF{outline:3px solid var(--acc)!important;outline-offset:1px}
+.drow.kpOn{background:color-mix(in srgb,var(--acc) 8%,transparent);border-radius:10px}
+.kp{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -8px 24px rgba(0,0,0,.18);padding:6px 10px calc(8px + env(safe-area-inset-bottom,0px))}
+.kp[hidden]{display:none}
+.kpIn{max-width:520px;margin:0 auto}
+.kpHd{font-size:14px;font-weight:700;color:var(--mut);padding:2px 4px 6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpG{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,48px);gap:6px}
+.kpG button{-webkit-tap-highlight-color:transparent;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);font-size:22px;font-weight:700;cursor:pointer;touch-action:manipulation;-webkit-user-select:none;user-select:none}
+.kpG button:active{background:var(--line)}
+.kpG button:disabled{opacity:.3}
+.kpG .kpNext{grid-row:span 2;background:var(--acc);border-color:var(--acc);color:#fff;font-size:18px}
+.kpG .kpSm{font-size:16px}
+body.kpOpen{padding-bottom:260px}
 .drow:last-child{border-bottom:0}
 .drow b{display:block;font-weight:600}
 .drow input{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--bg);text-align:center;font-size:17px;width:100%}
@@ -1010,31 +1027,124 @@ function shiftTCLines(i){const el=$(`tcl${i}`);if(!el)return;
 const DEN=[['Bills',[['b100','$100 bills',100],['b50','$50 bills',50],['b20','$20 bills',20],['b10','$10 bills',10],['b5','$5 bills',5],['b2','$2 bills',2],['b1','$1 bills',1]]],
   ['Coins',[['c100','$1 coins',1],['c50','Half dollars',.5],['c25','Quarters',.25],['c10','Dimes',.1],['c5','Nickels',.05],['c1','Pennies',.01]]],
   ['Coin rolls',[['r25','Quarter rolls ($10)',10],['r10','Dime rolls ($5)',5],['r5','Nickel rolls ($2)',2],['r1','Penny rolls (50¢)',.5]]]];
-let DR=lsGet('drawer',{c:{},exp:''});
+const RARE=new Set(['b2','c100','c50']);
+let DR=lsGet('drawer',{c:{},exp:''});DR.c=DR.c||{};DR.a=DR.a||{};DR.po=Array.isArray(DR.po)?DR.po:[];
+let drMode=lsGet('drMode','#')==='$'?'$':'#';
 const cents=x=>Math.round(x*100);
-function drawerTotal(){let t=0;for(const [,rows] of DEN)for(const [k,,val] of rows)t+=cents(val)*Math.max(0,Math.floor(num(DR.c[k])));return t/100}
-function renderDrawer(){return `<section class="hero" id="dOut"></section>
-  <div class="card"><div class="f">${fld('dBank','Starting bank (float)',S.settings.drawerBank)}${fld('dExp','Expected cash (optional)',DR.exp)}</div>
-  <p class="muted" style="margin:10px 0 0">The bank is the cash the drawer starts with. Expected cash is what your report says you should have; leave it blank if you don't need over/short.</p></div>
-  ${DEN.map(([g,rows])=>`<h2>${g}</h2><div class="card">${rows.map(([k,l])=>`<div class="drow"><span><b>${l}</b><span class="muted" id="ds-${k}"></span></span>
-   <button class="ib" data-dm="${k}" aria-label="One less ${l}">−</button><input id="dc-${k}" type="number" inputmode="numeric" min="0" step="1" value="${esc(DR.c[k]??'')}" aria-label="Number of ${l}" placeholder="0">
+const denOf=k=>{for(const [,rows] of DEN)for(const r of rows)if(r[0]===k)return r};
+const cnt=k=>Math.max(0,Math.floor(num(DR.c[k])));
+/* what one row holds, in cents: a count in # mode, the dollars typed in $ mode */
+const rowC=k=>drMode==='$'?Math.max(0,cents(num(DR.a[k]))):cents(denOf(k)[2])*cnt(k);
+function drawerTotal(){let t=0;for(const [,rows] of DEN)for(const [k] of rows)t+=rowC(k);return t/100}
+const poTotal=()=>DR.po.reduce((s,p)=>s+Math.max(0,num(p.amt)),0);
+const showDen=k=>!RARE.has(k)||S.settings.drRare||rowC(k)>0;
+const drLog=()=>Array.isArray(S.drawerLog)?S.drawerLog:[];
+const trimAmt=c=>c?String(c/100).replace(/\.(\d)$/,'.$10'):'';
+const kpIn=(id,val,label,dec,extra='')=>`<input id="${id}" type="text" data-kp data-kl="${esc(label)}"${dec?' data-dec="1"':''} ${KPT?'inputmode="none"':'inputmode="'+(dec?'decimal':'numeric')+'"'} autocomplete="off" value="${esc(val??'')}" ${extra}>`;
+const KPT=matchMedia('(pointer:coarse)').matches;
+function renderDrawer(){const $$=drMode==='$';
+  return `<section class="hero" id="dOut"></section>
+  <div class="card"><div class="f"><label class="fl">Starting bank (float)${kpIn('dBank',S.settings.drawerBank,'Starting bank',1)}</label><label class="fl">Expected cash (optional)${kpIn('dExp',DR.exp,'Expected cash',1)}</label></div>
+  <p class="muted" style="margin:10px 0 0">The bank is the cash the drawer starts with. Expected cash is what your report says you should have. Payouts below are added back in before comparing, so there's no math to do.</p></div>
+  <h2>Paid out</h2><div class="card"><p class="muted" style="margin-top:0">Cash taken out of the drawer during the shift, like money owed to servers.</p><div id="poList">${poRows()}</div>
+  <button class="btn ghost" id="poAdd" style="margin-top:10px">+ Add a payout</button></div>
+  <h2>Count</h2><div class="seg" role="group" aria-label="How to count" style="grid-template-columns:repeat(2,minmax(0,1fr))"><button data-dmode="#" aria-pressed="${!$$}"># Number of each</button><button data-dmode="$" aria-pressed="${$$}">$ Dollar amount</button></div>
+  ${DEN.map(([g,rows])=>`<h2>${g}</h2><div class="card">${rows.filter(([k])=>showDen(k)).map(([k,l])=>`<div class="drow" data-row="${k}"><span><b>${l}</b><span class="muted" id="ds-${k}"></span></span>
+   <button class="ib" data-dm="${k}" aria-label="One less ${l}">−</button>${kpIn('dc-'+k,$$?DR.a[k]:DR.c[k],l+($$?', dollars':', how many'),$$,`aria-label="${$$?'Dollar amount of':'Number of'} ${esc(l)}" placeholder="${$$?'$0':'0'}"`)}
    <button class="ib" data-dp="${k}" aria-label="One more ${l}">+</button></div>`).join('')}</div>`).join('')}
-  <div class="acts" style="margin-top:16px"><button class="btn danger" id="dClear">Clear all counts</button></div>
-  <div id="dAsk" class="card" hidden style="margin-top:10px"><p style="margin-top:0"><b>Clear every count?</b> Your starting bank stays.</p><div class="two"><button class="btn danger" id="dYes">Clear</button><button class="btn ghost" id="dNo">Keep</button></div></div>`}
-function drawDrawer(){const t=drawerTotal(),bank=num(S.settings.drawerBank),drop=t-bank,ex=has(DR.exp),os=t-num(DR.exp);
-  for(const [,rows] of DEN)for(const [k,,val] of rows){const n=Math.max(0,Math.floor(num(DR.c[k]))),el=$('ds-'+k);if(el)el.textContent=n?`${n} × = ${money(cents(val)*n/100)}`:''}
+  <label class="toggle" for="drRare" style="margin-top:12px"><input type="checkbox" class="chk" id="drRare"${S.settings.drRare?' checked':''}> Show $2 bills, $1 coins and half dollars</label>
+  <div class="acts" style="margin-top:16px"><button class="btn" id="dSave">Save this count</button><button class="btn danger" id="dClear">Clear all counts</button></div>
+  <div id="dAsk" class="card" hidden style="margin-top:10px"><p style="margin-top:0"><b>Clear every count and payout?</b> Your starting bank and expected cash stay.</p><div class="two"><button class="btn danger" id="dYes">Clear</button><button class="btn ghost" id="dNo">Keep</button></div></div>
+  <h2>Count history</h2><div id="dHist">${histList()}</div>`}
+function poRows(){return DR.po.length?DR.po.map(p=>`<div class="porow"><input type="text" data-pon="${esc(p.id)}" maxlength="40" placeholder="Who or what (optional)" aria-label="Payout note" value="${esc(p.note||'')}">${kpIn('po-'+p.id,p.amt,'Payout'+(p.note?' to '+p.note:''),1,`data-poa="${esc(p.id)}" placeholder="$0" aria-label="Payout amount"`)}<button class="ib" data-pox="${esc(p.id)}" aria-label="Remove this payout">×</button></div>`).join(''):''}
+const KIND={open:'Opening',mid:'Mid-shift',close:'Closing'};
+const whenTxt=iso=>{const d=new Date(iso);return DAYS[d.getDay()].slice(0,3)+', '+short(d)+(d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():'')+' · '+d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'})};
+const osOf=h=>has(h.exp)?Math.round((h.total+h.paid-num(h.exp))*100)/100:null;
+const osTxt=o=>o==null?'':Math.abs(o)<.005?'Balanced':(o>0?'Over ':'Short ')+money(Math.abs(o));
+function histList(all){const L=drLog();if(!L.length)return`<div class="card"><p class="muted" style="margin:0">Save a count and it shows up here with the time, so you can look back if anyone has questions about a drawer.</p></div>`;
+  const shown=all?L:L.slice(0,8);
+  return`<div class="card">${shown.map(h=>{const o=osOf(h);return`<button class="tap li" data-dh="${esc(h.id)}"><span class="main"><b>${esc(KIND[h.kind]||'Count')}${h.note?' · '+esc(h.note):''}</b><span class="muted">${whenTxt(h.at)}${o!=null?' · '+osTxt(o):''}</span></span><span class="amt">${money(h.total)}</span></button>`}).join('')}</div>
+  ${!all&&L.length>8?`<button class="btn ghost" id="dHall" style="margin-top:10px">See all ${L.length} counts</button>`:''}`}
+function drawDrawer(){const t=drawerTotal(),bank=num(S.settings.drawerBank),drop=t-bank,po=poTotal(),ex=has(DR.exp),os=t+po-num(DR.exp);
+  for(const [,rows] of DEN)for(const [k,,val] of rows){const el=$('ds-'+k);if(!el)continue;
+    if(drMode==='$'){const c=cents(num(DR.a[k])),u=cents(val);el.className='muted';el.textContent=c<=0?'':c%u?`not an even amount of ${money(val)}`:`${c/u} × ${money(val)}`;if(c>0&&c%u)el.className='muted warnTxt'}
+    else{const n=cnt(k);el.className='muted';el.textContent=n?`${n} × = ${money(cents(val)*n/100)}`:''}}
   $('dOut').innerHTML=`<div class="lbl">Cash in drawer</div><div class="big">${money(t)}</div>
    <div class="tl"><span>Starting bank</span><b>${money(bank)}</b></div>
    <div class="tl"><span>${drop<0?'Short of your bank by':'Cash to drop / turn in'}<small>${drop<0?'the drawer has less than it started with':'total minus your bank'}</small></span><b>${money(Math.abs(drop))}</b></div>
-   ${ex?`<div class="tl"><span>${Math.abs(os)<.005?'Balanced':os>0?'Over':'Short'}<small>compared with expected ${money(num(DR.exp))}</small></span><b>${money(Math.abs(os))}</b></div>`:''}`}
-function bindDrawer(){drawDrawer();const keep=()=>{lsSet('drawer',DR);drawDrawer()};
-  for(const [,rows] of DEN)for(const [k] of rows)$('dc-'+k).oninput=()=>{DR.c[k]=$('dc-'+k).value;keep()};
-  const bump=(k,d)=>{const n=Math.max(0,Math.floor(num(DR.c[k]))+d);DR.c[k]=n?String(n):'';$('dc-'+k).value=DR.c[k];keep()};
-  document.querySelectorAll('[data-dp]').forEach(b=>b.onclick=()=>bump(b.dataset.dp,1));document.querySelectorAll('[data-dm]').forEach(b=>b.onclick=()=>bump(b.dataset.dm,-1));
+   ${po>0?`<div class="tl"><span>Paid out<small>${DR.po.filter(p=>num(p.amt)>0).length} payout${DR.po.filter(p=>num(p.amt)>0).length===1?'':'s'} from the drawer</small></span><b>${money(po)}</b></div>`:''}
+   ${ex?`<div class="tl"><span>${Math.abs(os)<.005?'Balanced':os>0?'Over':'Short'}<small>${po>0?'drawer + payouts':'drawer'} compared with expected ${money(num(DR.exp))}</small></span><b>${money(Math.abs(os))}</b></div>`:''}`}
+function drSwitch(m){if(m===drMode)return;let odd=0;
+  for(const [,rows] of DEN)for(const [k,,val] of rows){const u=cents(val);
+    if(m==='$'){const n=cnt(k);DR.a[k]=n?trimAmt(n*u):''}
+    else{const c=cents(num(DR.a[k]));if(c>0&&c%u)odd++;const n=Math.round(c/u);DR.c[k]=n?String(n):''}}
+  drMode=m;lsSet('drMode',m);lsSet('drawer',DR);kpClose();render();if(odd)toast(odd===1?'One row was rounded to the nearest whole bill or coin':odd+' rows were rounded to the nearest whole bill or coin')}
+function drSaveAsk(){openSheet(`<h2>Save this count</h2><p class="muted" style="margin-top:0">${money(drawerTotal())} in the drawer${poTotal()>0?', '+money(poTotal())+' paid out':''}. It's saved with today's date and time.</p>
+  <div class="seg" role="group" aria-label="Which count" id="dKind">${Object.entries(KIND).map(([k,l],i)=>`<button data-dk="${k}" aria-pressed="${i===(new Date().getHours()<14?0:2)}">${l}</button>`).join('')}</div>
+  <label class="fl">Note (optional)<input id="dNote" type="text" maxlength="60" placeholder="e.g. Bar 2, counted with Alex"></label>
+  <div class="two" style="margin-top:16px"><button class="btn" id="dSv">Save</button><button class="btn ghost" id="dCx">Cancel</button></div>`,()=>{
+  document.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>document.querySelectorAll('[data-dk]').forEach(x=>x.setAttribute('aria-pressed',x===b)));
+  $('dCx').onclick=closeSheet;
+  $('dSv').onclick=()=>{const rows={};for(const [,r] of DEN)for(const [k] of r){const c=rowC(k);if(c)rows[k]=c}
+    const kind=document.querySelector('[data-dk][aria-pressed=true]')?.dataset.dk||'close';
+    const h={id:uid(),at:new Date().toISOString(),kind,note:v('dNote').trim(),total:drawerTotal(),bank:num(S.settings.drawerBank),exp:has(DR.exp)?String(num(DR.exp)):'',paid:poTotal(),
+      po:DR.po.filter(p=>num(p.amt)>0).map(p=>({note:p.note||'',amt:num(p.amt)})),rows};
+    S.drawerLog=[h,...drLog()].slice(0,300);save();closeSheet();$('dHist').innerHTML=histList();bindHist();toast('Count saved')}})}
+function drHistShow(id){const h=drLog().find(x=>x.id===id);if(!h)return;const o=osOf(h);
+  const lines=[];for(const [g,rows] of DEN)for(const [k,l,val] of rows){const c=h.rows&&h.rows[k];if(!c)continue;const u=cents(val);lines.push(`<div class="li"><span class="main"><b>${l}</b>${c%u?'':`<span class="muted">${c/u} × ${money(val)}</span>`}</span><span class="amt">${money(c/100)}</span></div>`)}
+  openSheet(`<h2>${esc(KIND[h.kind]||'Count')} count</h2><p class="muted" style="margin-top:0">${whenTxt(h.at)}${h.note?'<br>'+esc(h.note):''}</p>
+   <div class="card" style="margin:0 0 10px"><div class="li"><span class="main"><b>Cash in drawer</b></span><span class="amt">${money(h.total)}</span></div><div class="li"><span class="main"><b>Starting bank</b></span><span class="amt">${money(h.bank)}</span></div>
+   <div class="li"><span class="main"><b>${h.total-h.bank<0?'Short of bank':'Cash to drop'}</b></span><span class="amt">${money(Math.abs(h.total-h.bank))}</span></div>
+   ${h.paid>0?`<div class="li"><span class="main"><b>Paid out</b>${h.po.map(p=>`<span class="muted" style="display:block">${p.note?esc(p.note)+': ':''}${money(p.amt)}</span>`).join('')}</span><span class="amt">${money(h.paid)}</span></div>`:''}
+   ${o!=null?`<div class="li"><span class="main"><b>${Math.abs(o)<.005?'Balanced':o>0?'Over':'Short'}</b><span class="muted">compared with expected ${money(num(h.exp))}</span></span><span class="amt">${money(Math.abs(o))}</span></div>`:''}</div>
+   ${lines.length?`<h2 style="font-size:18px;margin:14px 0 6px">What was counted</h2><div class="card" style="margin:0">${lines.join('')}</div>`:''}
+   <div class="two" style="margin-top:16px"><button class="btn ghost" id="dhClose">Close</button><button class="btn danger" id="dhDel">Delete</button></div>
+   <div id="dhAsk" hidden style="margin-top:10px"><p><b>Delete this saved count?</b> This can't be undone.</p><div class="two"><button class="btn danger" id="dhYes">Delete</button><button class="btn ghost" id="dhNo">Keep</button></div></div>`,()=>{
+   $('dhClose').onclick=closeSheet;$('dhDel').onclick=()=>{$('dhAsk').hidden=false};$('dhNo').onclick=()=>{$('dhAsk').hidden=true};
+   $('dhYes').onclick=()=>{S.drawerLog=drLog().filter(x=>x.id!==id);save();closeSheet();if($('dHist')){$('dHist').innerHTML=histList();bindHist()}toast('Count deleted')}})}
+function bindHist(all){document.querySelectorAll('[data-dh]').forEach(b=>b.onclick=()=>drHistShow(b.dataset.dh));const a=$('dHall');if(a)a.onclick=()=>{$('dHist').innerHTML=histList(true);bindHist(true)}}
+function bindPo(){const keep=()=>{lsSet('drawer',DR);drawDrawer()};
+  document.querySelectorAll('[data-poa]').forEach(i=>i.oninput=()=>{const p=DR.po.find(x=>x.id===i.dataset.poa);if(p){p.amt=i.value;keep()}});
+  document.querySelectorAll('[data-pon]').forEach(i=>i.oninput=()=>{const p=DR.po.find(x=>x.id===i.dataset.pon);if(p){p.note=i.value;lsSet('drawer',DR)}});
+  document.querySelectorAll('[data-pox]').forEach(b=>b.onclick=()=>{kpClose();DR.po=DR.po.filter(x=>x.id!==b.dataset.pox);keep();$('poList').innerHTML=poRows();bindPo()})}
+function bindDrawer(){kpClose();drawDrawer();const keep=()=>{lsSet('drawer',DR);drawDrawer()};
+  for(const [,rows] of DEN)for(const [k] of rows){const i=$('dc-'+k);if(i)i.oninput=()=>{if(drMode==='$')DR.a[k]=i.value;else DR.c[k]=i.value;keep()}}
+  const bump=(k,d)=>{const i=$('dc-'+k);if(!i)return;if(drMode==='$'){const u=cents(denOf(k)[2]),c=Math.max(0,cents(num(DR.a[k]))+d*u);DR.a[k]=trimAmt(c);i.value=DR.a[k]}
+    else{const n=Math.max(0,cnt(k)+d);DR.c[k]=n?String(n):'';i.value=DR.c[k]}keep()};
+  const hold=(b,k,d)=>{let t=null,iv=null,held=false;const stop=()=>{clearTimeout(t);clearInterval(iv)};
+    b.onpointerdown=()=>{held=false;stop();t=setTimeout(()=>{held=true;iv=setInterval(()=>bump(k,d),90)},450)};
+    b.onpointerup=b.onpointerleave=b.onpointercancel=stop;b.onclick=()=>{if(held){held=false;return}bump(k,d)};b.oncontextmenu=e=>e.preventDefault()};
+  document.querySelectorAll('[data-dp]').forEach(b=>hold(b,b.dataset.dp,1));document.querySelectorAll('[data-dm]').forEach(b=>hold(b,b.dataset.dm,-1));
+  document.querySelectorAll('[data-dmode]').forEach(b=>b.onclick=()=>drSwitch(b.dataset.dmode));
   $('dBank').oninput=()=>{S.settings.drawerBank=v('dBank');saveSettingsSoon();drawDrawer()};
   $('dExp').oninput=()=>{DR.exp=v('dExp');keep()};
+  $('poAdd').onclick=()=>{const p={id:uid(),amt:'',note:''};DR.po.push(p);lsSet('drawer',DR);$('poList').innerHTML=poRows();bindPo();const i=$('po-'+p.id);if(i){if(KPT)kpOpen(i);else i.focus()}};bindPo();
+  $('drRare').onchange=()=>{S.settings.drRare=$('drRare').checked;saveSettingsSoon();kpClose();render()};
+  $('dSave').onclick=()=>{kpClose();if(drawerTotal()<=0&&poTotal()<=0){toast('Count the drawer first');return}drSaveAsk()};
   $('dClear').onclick=()=>{$('dAsk').hidden=false};$('dNo').onclick=()=>{$('dAsk').hidden=true};
-  $('dYes').onclick=()=>{DR={c:{},exp:DR.exp};lsSet('drawer',DR);render();toast('Counts cleared')}}
+  $('dYes').onclick=()=>{DR={c:{},a:{},po:[],exp:DR.exp};lsSet('drawer',DR);kpClose();render();toast('Counts cleared')};bindHist()}
+/* number pad for the drawer: keeps the phone keyboard from covering half the screen */
+let kpCur=null;
+function kpEl(){let k=$('kp');if(k)return k;k=document.createElement('div');k.id='kp';k.className='kp';k.hidden=true;k.setAttribute('role','group');k.setAttribute('aria-label','Number pad');
+  k.innerHTML=`<div class="kpIn"><div class="kpHd"><span id="kpL"></span></div><div class="kpG">${['1','2','3','bs','4','5','6','clr','7','8','9','next','.','0','done'].map(x=>`<button type="button" data-kk="${x}" class="${x==='next'?'kpNext':x==='done'||x==='clr'?'kpSm':''}"${x==='bs'?' aria-label="Delete"':x==='clr'?' aria-label="Clear this box"':''}>${{bs:'⌫',clr:'Clear',next:'Next ↓',done:'Done'}[x]||x}</button>`).join('')}</div></div>`;
+  document.body.appendChild(k);
+  k.addEventListener('pointerdown',e=>e.preventDefault());
+  k.addEventListener('click',e=>{const b=e.target.closest('[data-kk]');if(!b||!kpCur)return;kpKey(b.dataset.kk)});return k}
+function kpOpen(inp){const k=kpEl();if(kpCur&&kpCur!==inp)kpMark(false);kpCur=inp;kpMark(true);if(document.activeElement!==inp)inp.focus({preventScroll:true});const dec=!!inp.dataset.dec;
+  $('kpL').textContent=inp.dataset.kl||'';k.querySelector('[data-kk="."]').disabled=!dec;k.hidden=false;document.body.classList.add('kpOpen');
+  const r=inp.getBoundingClientRect(),kh=k.getBoundingClientRect().height;if(r.bottom>innerHeight-kh-16||r.top<70)window.scrollBy({top:r.top-(innerHeight-kh)/2+r.height/2,behavior:'smooth'})}
+function kpMark(on){if(!kpCur)return;const row=kpCur.closest('.drow,.porow');(row||kpCur).classList.toggle('kpOn',on);kpCur.classList.toggle('kpOnF',on)}
+function kpClose(){const k=$('kp');if(k)k.hidden=true;kpMark(false);kpCur=null;document.body.classList.remove('kpOpen')}
+function kpKey(x){const i=kpCur;if(!document.body.contains(i)){kpClose();return}let s=i.value;
+  if(x==='done'){kpClose();return}
+  if(x==='next'){const all=[...document.querySelectorAll('input[data-kp]')].filter(e=>e.offsetParent);const n=all[all.indexOf(i)+1];if(n)kpOpen(n);else kpClose();return}
+  if(x==='bs')s=s.slice(0,-1);else if(x==='clr')s='';
+  else if(x==='.'){if(!i.dataset.dec||s.includes('.'))return;s=(s||'0')+'.'}
+  else{if(s.includes('.')&&s.split('.')[1].length>=2)return;if(s.replace('.','').length>=8)return;s=s==='0'?x:s+x}
+  i.value=s;i.dispatchEvent(new Event('input',{bubbles:true}))}
+if(KPT){document.addEventListener('focusin',e=>{const t=e.target;if(t.matches&&t.matches('input[data-kp]'))kpOpen(t);else if(kpCur&&!(t.closest&&t.closest('#kp')))kpClose()});
+  document.addEventListener('pointerdown',e=>{if(!kpCur)return;const t=e.target;if(t.closest('#kp')||t.closest('input[data-kp]')||t.closest('.ib'))return;kpClose()},true);
+  document.addEventListener('click',e=>{const t=e.target;if(t.matches&&t.matches('input[data-kp]'))kpOpen(t)})}
 
 /* ---------- sample ---------- */
 function loadSample(){if(Y.on){toast('Turn off Google Drive sync first');return}const t=new Date(),s=blank();s.sample=true;s.settings={wage:'8.88',setAside:'10'};
