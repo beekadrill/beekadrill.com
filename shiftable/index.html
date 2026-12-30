@@ -187,13 +187,13 @@ const pn=p=>posName(p).toLowerCase();
 const jobName=k=>(S.jobs.find(j=>j.k===k)||{}).name||posName(k);
 const pcls=p=>{const j=jobOfPos(p);return `jc${j?(j.c%10):9}${j&&j.k!==p?' alt':''}`};
 const TIMES=['10:15','11:00','11:30','12:00','2:30','3:00','3:30','4:00','4:30','5:00','5:30'];
-const LEGAL_DATE='December 19, 2026';const LEGAL_REV='rev. 7';
+const LEGAL_DATE='December 30, 2026';const LEGAL_REV='rev. 8';
 const LEGAL={
 privacy:{title:'Privacy Policy',html:`
 <p class="sub">Effective ${LEGAL_DATE} (${LEGAL_REV})</p>
 <p>Beekashift is a staff scheduling app made by Beekadrill (beekadrill.com). This policy explains what the app stores, why, and who can see it. "Your workplace" means the business that set up Beekashift and gave you a sign-in code.</p>
 <h3>What we store about you</h3>
-<p>The only personal detail Beekashift keeps about anyone is an employee's <b>first name and last initial</b> (for example, "Sam R."). It does not ask for or store full names, phone numbers, email addresses, home addresses, birth dates, photos, pay, or any government or financial ID.</p>
+<p>The only personal detail Beekashift keeps about anyone is an employee's <b>name, stored as it's typed by a manager</b>. It does not ask for phone numbers, email addresses, home addresses, birth dates, photos, pay, or any government or financial ID.</p>
 <p>To make the schedule work, it also keeps work information that goes with that name:</p>
 <ul>
 <li>a scrambled fingerprint of your 4-digit sign-in code (the code itself is never stored, so no one can look it up, not even managers)</li>
@@ -245,7 +245,7 @@ terms:{title:'Terms of Use',html:`
 <h3>4. Acceptable use</h3>
 <p>You agree not to:</p>
 <ul>
-<li>enter personal information about anyone beyond an employee's first name and last initial, such as names, phone numbers, email or home addresses, or a specific person's health details. Reservation notes are for party details only (for example \"birthday, high chair\" or \"1 nut allergy\"), never who the guest is. Chat messages follow the same rule: no contact details, health details or private matters about anyone</li>
+<li>enter personal information about anyone beyond an employee's name, such as phone numbers, email or home addresses, or a specific person's health details. Reservation notes are for party details only (for example \"birthday, high chair\" or \"1 nut allergy\"), never who the guest is. Chat messages follow the same rule: no contact details, health details or private matters about anyone</li>
 <li>access accounts, codes or data you aren't permitted to</li>
 <li>try to break, overload, copy or get around the app's security</li>
 <li>use the app, including Chat, for anything illegal, harmful, harassing or discriminatory</li>
@@ -1101,7 +1101,7 @@ function settingsView(){
    <div class="muted" style="font-size:13px">Auto-fill uses these times. You can change any shift afterward.</div></div>
    ${inClaude?'':`<div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Workplace connection</h2>${remote?`<div class="muted" style="font-size:13px">✓ Connected. Your schedule is saved in your Google Drive. Staff open this link once on their phone, then sign in with their code. To add it to a phone's home screen, open the link first, then use Add to Home Screen.</div><button class="pri" data-act="copylink">Copy staff link</button><button data-act="disconnect">Disconnect this device</button>`:`<div class="muted" style="font-size:13px">Demo mode: sample data saved only on this device. Connect a Google Apps Script to share the schedule with your team.</div><button class="pri" data-act="connect">Connect your workplace</button>`}</div>`}
    <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Privacy and terms</h2>
-   <div class="muted" style="font-size:13px">Beekashift only stores each employee's first name and last initial, plus their work schedule details. Everyone can read these from the sign-in screen and the bottom of each page.</div>
+   <div class="muted" style="font-size:13px">Beekashift stores each employee's name as it's typed by a manager, plus their work schedule details. Everyone can read these from the sign-in screen and the bottom of each page.</div>
    <button data-act="legal" data-id="privacy">Privacy Policy</button><button data-act="legal" data-id="terms">Terms of Use</button></div>
    <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Feedback</h2><div class="muted" style="font-size:13px">Found a bug or have an idea? Everyone can reach this form from the bottom of each page.</div><a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-weight:600;padding:10px 0">Open the feedback form ↗</a></div>
    <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Support Beekashift</h2><div class="muted" style="font-size:13px">Beekashift is made by one person. Donations help keep it going.</div><div class="row"><button data-act="donate"><span aria-hidden="true" style="color:var(--acc)">♥</span> Donate</button></div></div>
