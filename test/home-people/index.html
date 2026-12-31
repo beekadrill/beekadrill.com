@@ -196,24 +196,16 @@ footer>*{padding:6px 0}
   var wide=innerWidth;
   addEventListener('resize',function(){if(innerWidth!==wide){wide=innerWidth;center('auto');move()}});
 
-  /* parallax: how far each layer moves, compared with the stores (1 = together with them) */
-  var L=[['sky',.05,5],['far',.22,12],['near',.45,24]].map(function(l){return{el:document.getElementById(l[0]),swipe:l[1],mouse:l[2]}});
-  var mx=0,tx=0,busy=0;
+  /* parallax, only when the street is slid sideways (phones): how far each layer moves, compared with the stores (1 = together with them). When the whole street fits, nothing moves. */
+  var L=[['sky',.05],['far',.22],['near',.45]].map(function(l){return{el:document.getElementById(l[0]),swipe:l[1]}});
+  var busy=0;
   function move(){
     var mid=(slide.scrollWidth-slide.clientWidth)/2,off=mid>1?mid-slide.scrollLeft:0;
-    L.forEach(function(l){l.el.style.transform='translate3d('+(off*(still.matches?1:l.swipe)-mx*l.mouse).toFixed(2)+'px,0,0)'});
+    L.forEach(function(l){l.el.style.transform='translate3d('+(off*(still.matches?1:l.swipe)).toFixed(2)+'px,0,0)'});
   }
-  function tick(){
-    mx+=(tx-mx)*.08;if(Math.abs(tx-mx)<.002)mx=tx;
-    move();busy=mx!==tx?requestAnimationFrame(tick):0;
-  }
+  function tick(){busy=0;move()}
   function wake(){if(!busy)busy=requestAnimationFrame(tick)}
   slide.addEventListener('scroll',wake,{passive:true});
-  /* on a computer the street doesn't slide, so the city drifts a little with the mouse */
-  if(matchMedia('(hover:hover) and (pointer:fine)').matches){
-    document.querySelector('.night').addEventListener('mousemove',function(e){if(still.matches)return;tx=e.clientX/innerWidth*2-1;wake()});
-    document.documentElement.addEventListener('mouseleave',function(){tx=0;wake()});
-  }
   move();
   /* ---- people ---- */
   var K={"bartender":{"n":10,"seq":[0,1,2,3,4,5,6,7,4,5,6,7,4,8,2,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"hold":34,"ms":95},"manager":{"n":17,"seq":[0,1,2,3,4,5,6,5,4,7,8,7,9,7,8,10,11,10,12,13,14,15,16,0,0,0,0,0,0,0,0,0],"hold":26,"ms":130},"mechanic":{"n":6,"seq":[0,1,2,2,1,0,3,4,4,3,0,1,2,2,1,0,3,4,5,5,5,5,5,5,5,5,5,5,5,5],"hold":16,"ms":100},"carpenter":{"n":7,"seq":[0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,6,6,6,6,6,6,6,6,6,6,6,6],"hold":18,"ms":95},"foreman":{"n":15,"seq":[0,1,2,3,4,5,6,7,8,9,10,11,4,5,6,7,8,12,13,14,0,0,0,0,0,0,0,0,0,0,0,0],"hold":44,"ms":110}};   /* each worker's drawings, in playing order; "hold" = extra rest at the end, "ms" = time per drawing */
