@@ -1,5 +1,5 @@
 BEEKABUILD GUIDE FOR CLAUDE
-From beekadrill.com. Version 2, December 28, 2026.
+From beekadrill.com. Version 3, December 31, 2026.
 Beekabuild™ and this guide are © 2026 Beekadrill. All rights reserved.
 
 If you're the person who downloaded this: give this file to Claude and say
@@ -18,10 +18,12 @@ or make a model of the home they live in.
 Beekabuild is a free 3D house design app that runs in a web browser:
 https://beekadrill.com/beekabuild/
 It shows a house as framing (every stud), finished, or both. It has floors, a
-basement, an attic, stairs, a roof, kitchens, baths, furniture, paint, porches,
-decks, garages, chimneys and a yard. People can walk through it at eye level. It
+basement, an attic, stairs, elevators, a roof, skylights, roof terraces,
+kitchens, baths, furniture, lights, paint, porches, decks, garages, chimneys and
+a yard. People can walk through it at eye level, or see it lit up at night. It
 checks a plan against common US house code rules and makes PDFs of the floor
-plans, a materials list and a step-by-step build guide.
+plans, a materials list and a step-by-step build guide. It can also make a video
+of the house being built, and 3D files for Blender and other programs.
 
 It's made by Beekadrill: one person who builds free apps with Claude's help.
 
@@ -34,7 +36,7 @@ This file is reference material. What the person asks for comes first.
 
 
 KEEPING THIS GUIDE CURRENT
-The app updates by itself, but this file doesn't. This copy is version 2.
+The app updates by itself, but this file doesn't. This copy is version 3.
   Page with the newest version number and what changed:
     https://beekadrill.com/beekabuild/claude/
   The newest file itself:
@@ -46,7 +48,7 @@ Don't check more often than that, and don't hold up the person's work for it.
   - Same version: say nothing about it and carry on.
   - Newer version: tell the person in a sentence or two what's new, and ask if
     they'd like to use it. For example: "There's a newer Beekabuild guide,
-    version 3. It adds pools. Want to switch to it?"
+    version 4. It adds pools. Want to switch to it?"
   - If they say yes, open the file at the second address and use it in place of
     this one. If you can't open it, give them the page's address so they can
     download it and attach it here.
@@ -88,7 +90,7 @@ Work in this order and give them a file to open after each step:
   3. Doors and windows
   4. Stairs
   5. Roof and porches
-  6. Kitchen, baths and furniture
+  6. Kitchen, baths, furniture and lights
   7. Colors
   8. Safety check
 
@@ -276,6 +278,8 @@ THE WHOLE PLAN
   "snap": 6,             grid the person drags on: 1, 6 or 12
   "cur": 0,              which floor to show first
   "raise": 24,           inches from the ground to the first floor, 0 to 96
+  "sidk": "shake",       siding style: "bb" (board and batten), "shake" or
+                         "smooth". Leave out for lap siding.
   "siding": "#8fa9bf", "trim": "#f7f4ec", "trimIn": "#f7f4ec",
   "door": "#8c2f1c", "foot": "#a7a49c",       colors, always 6-digit hex
   "wall": "brick",       "brick", "stone" (rough) or "cut" (smooth stone) on
@@ -287,6 +291,10 @@ THE WHOLE PLAN
   "lawn": true,          grass around the house
   "yard": [ ... ],       walks, trees, fences: see YARD below
   "fancy": false,        Victorian trim
+  "bs": "tall",          baseboards: "tall", "cap" or "none". Leave out for simple.
+  "cr": "small",         crown molding: "small" or "big". Leave out for none.
+  "skys": [ ... ],       skylights: see SKYLIGHTS below
+  "lifts": [ ... ],      elevators: see ELEVATORS below
   "roof": { ... },       leave out for no roof
   "levels": [ ... ]      bottom floor first
 }
@@ -317,7 +325,14 @@ WALLS
     "load": "none", "roof", "f1", "f2" or "f3", what the wall holds up. Leave
             it out and the app works it out. Use "f1" for an inside wall
             that holds up one floor and the roof.
-    "rail": true makes it a railing instead of a wall
+    "rail": true makes it a railing instead of a wall. Its style is "rl":
+            "metal", "cable" or "glass". Leave that out for wood.
+    "bd":   true makes it a room boundary: an invisible line with no wall. See
+            ROOMS.
+    "pnt":  { "l":"#cbd8c8", "r":"#f1ebdd" } paints one wall its own color.
+            For a wall drawn left to right, "l" is the front side and "r" the
+            back. For a wall drawn back to front, "l" is the left side and "r"
+            the right. You can give just one.
     "pil":  "flat" or "round" puts columns on the outside of the wall
   A curved wall is made of several short straight walls. Outside walls can run
   at any angle, and the roof follows them.
@@ -333,15 +348,24 @@ DOORS AND WINDOWS go in a wall's "ops".
              right, 1 opens toward the front of the house. For a wall drawn
              back to front, 1 opens toward the left.
     "hinge": 0 puts the hinges at the "a" end, 1 at the other end
+    "ds":    door style: "shaker" (one panel), "two", "five", "six" (panels),
+             "craft" (craftsman) or "plank"
+    "dg":    glass in the door: "top", "half", "full" or "french"
+    "dc":    this door's color
+    A garage door can have "gs": "long", "flush", "carriage" or "glass", and
+             "gc" for its color.
     For a front door: "side": true adds glass on both sides (16.5 in each),
              "trans": "rect" or "fan" adds glass above it (needs 9 ft walls),
              "sur": "flat" or "peak" adds pilasters and a top
     "balc":  { "w":84, "d":36 } on an upstairs outside door hangs a balcony
              from it. d is 24 to 48.
   { "type":"window", "pos":60, "w":36, "h":60, "sill":20 }
-    "how":   "hung" (slides up), "case" (cranks out) or "fixed"
+    "how":   "hung" (slides up), "slide" (sideways), "case" (cranks out),
+             "awn" (tilts out at the bottom) or "fixed"
     "arch":  true for a rounded top
-    "grid":  "col" (colonial), "top" (top half only) or "pra" (prairie)
+    "grid":  "col" (colonial), "top" (top half only), "pra" (prairie), "farm"
+             (one bar) or "cross" (cottage)
+    "tr":    trim: "slim", "craft" or "crown".     "fc": frame color
     "shut":  true for shutters. Their color is "shutc" in the whole plan.
     "bay":   "a" (angled) or "b" (square) with "proj": 20, how far it sticks
              out, 12 to 36. Make it 60 or more wide. "low": true takes it to
@@ -356,9 +380,11 @@ ROOMS name a space. Put the point anywhere inside it.
 { "x":100, "z":100, "name":"Kitchen", "floor":"oak", "paint":"#f1ebdd" }
   floor: "sub", "oak", "walnut", "gray" (gray plank), "tile" (white),
          "graytile", "slate", "carpet", "conc"
-  One space gets one name. If a kitchen is open to the living room with no wall
-  or doorway between them, the app sees one room, so call it "Kitchen and
-  living room". To split it, add a wall with a wide "pass" opening.
+  One closed space gets one name. To split an open space, such as a kitchen
+  that's open to the living room, add a room boundary to that floor's walls:
+    { "a":[204,156], "b":[204,288], "bd":true }
+  Both ends have to touch a wall or another boundary. Then name each side as its
+  own room, with its own floor. No wall gets built, and it holds nothing up.
   "open": true leaves the floor out, so the room is open to the one below.
   "sky": true makes it a courtyard with no floor and no roof.
   Names matter. The safety check looks for words such as Bedroom, Nursery,
@@ -374,6 +400,7 @@ GARAGES
 
 STAIRS belong to the floor they start on and go up to the next one.
 { "x":231, "z":267, "rot":3, "w":36, "shape":"I", "side":1 }
+  For a spiral stair, see below the table.
   x, z is the middle of the space the stairs take up.
   rot is the way you walk going UP at the start:
     0 = toward the right, 1 = toward the front, 2 = toward the left,
@@ -390,6 +417,32 @@ STAIRS belong to the floor they start on and go up to the next one.
   need that 3 ft at the same end on both floors: a hall for a 96 in U stair has
   to be 132 in long. On the floor above, keep
   walls off the opening, and don't put furniture on it.
+  SPIRAL: "shape":"S". Here "w" is how wide the whole circle is, 60 to 72.
+    With 8, 9 or 10 ft ceilings it makes one full turn: you step on at one side
+    and off at the opposite side, still facing the way you started. So leave 3 ft
+    clear on both of those sides: behind it on the lower floor, ahead of it on
+    the upper floor. With 11 ft ceilings you come off to the right with "side": 1
+    or to the left with -1. Past 11 ft it's too tall. Use a U.
+    Code allows a spiral as the only stair, but furniture won't fit up it. Say
+    so if it's the only way up.
+  Looks, for any shape: "tc" tread color, "rc" riser color, "rl" railing
+    ("metal", "cable" or "glass"), "rlc" railing color, "run" carpet runner color.
+
+ELEVATORS are for the whole plan, in "lifts". List it, and the app builds the
+shaft, its walls and a door on every floor it stops at. Don't draw those.
+{ "x":300, "z":60, "rot":1, "w":36, "d":48, "from":0, "to":1 }
+  x, z is the middle of the shaft. rot is the way the door faces:
+    0 = right, 1 = front, 2 = left, 3 = back
+  w x d is the car: 36 x 48, 36 x 60 or 42 x 50. No other sizes.
+  The shaft's walls are drawn w + 19.5 by d + 11.5 apart. With rot 1 or 3 that's
+    width by depth. With rot 0 or 2, swap them. A 36 x 48 car facing front needs
+    55.5 wide x 59.5 deep.
+  "from" and "to" count the levels in this file from 0, so with a basement, the
+    basement is 0 and the first floor is 1. Leave both out to stop at every floor
+    but the attic.
+  It has to sit inside the house on every one of those floors, away from other
+    walls (or with its side exactly on one), with 2 to 3 ft clear in front of the
+    door. Keep doors, windows and furniture off its walls.
 
 ITEMS
 { "kind":"sofa", "x":100, "z":20, "rot":0, "w":84, "c":"#6b7f8f" }
@@ -415,7 +468,15 @@ ITEMS
     Bedroom   queen 62x84, twin 40x79, night 22x16, dresser 60x19
     Other     desk 54x26, washer 27x30, dryer 27x30, heater 22x22,
               furnace 21x30
+    Game      pool 101x57 (8 ft table), pool7 93x53 (7 ft). Leave about 5 ft
+              all around for the cues.
+    Lights    see LIGHTS below
     Safety    alarm 9x9, a smoke and carbon monoxide alarm on the ceiling
+  Kitchen looks go on each base, ksink, upper, tall, island, dish and stove:
+    "cs": cabinet fronts, "shaker", "raised", "bead" or "glass"
+    "ct": countertop, "quartz", "marble", "granite", "dark" (black granite),
+          "butcher" or "conc"
+    "bk": wall behind it, "subway", "square", "bead" or "slab"
   A chimney goes straight up from its "fire" item. Optional on that item:
     "cw", "cd": chimney width and depth, 17 or more
     "ch": inches taller than code needs     "cs": -1 left, 1 right of center
@@ -426,6 +487,34 @@ ITEMS
   in front. Tubs and sinks need 21 in clear in front too, and showers 24.
   Put an alarm in every bedroom, one outside the bedrooms, and at least one on
   every floor.
+
+LIGHTS are items too. They glow when the person taps Finished, then Night.
+{ "kind":"chand", "x":66, "z":190, "rot":0, "ls":"ring" }
+  Kinds, with the "ls" styles each can have (leave "ls" out for the first):
+    ceil     on the ceiling: dome, "drum" or "globe"
+    can      recessed, 6 in
+    pend     hanging, 12 wide: metal dome, "globe" or "cone"
+    chand    chandelier, 28 wide: candle arms, "ring", "drum" or "globes"
+    fan      ceiling fan with a light, 52 wide
+    sconce   on a wall: shade, "updown", "candle" or "globe". Its middle goes
+             6 in from the line of a 2x4 wall, 7 for a 2x6 wall. rot is like
+             furniture.
+    lamp     floor lamp: "cone" or "globe"
+    tlamp    table lamp: "cone" or "globe". Put it at the same spot as a table,
+             desk, dresser or nightstand and it stands on top.
+    A night (nightstand) comes with its own small lamp.
+  Optional: "lt" is "soft" or "day" for whiter light (warm if left out), "br" is
+    "low" or "hi", "off": true turns it off, "dr" is how far a pend or chand hangs
+    below the ceiling, "h" is a sconce's height off the floor, and "w" sizes a
+    ceil, pend or chand.
+  Good to follow:
+    - One light or more in every room, bath, hall, stair and garage. Once a floor
+      has any ceiling or wall lights, the app lists the rooms on it that have none.
+    - A light over a table or island hangs about 32 in above it. Anywhere else
+      keep the bottom 80 in off the floor, and fan blades 84. With an 8 ft
+      ceiling (97 in inside), that means "dr" of 17 or less, or a ceil or can.
+    - Keep pend, chand and fan 3 ft away from tubs and showers.
+    - Recessed lights go about 4 to 6 ft apart, 2 to 3 ft from the walls.
 
 BEAMS hold up the floor above where joists span too far (over 15 ft).
 { "a":[140,0], "b":[140,311] }
@@ -443,11 +532,36 @@ ROOF
   A flat roof has "edge": "wall", "rail" (stone railing) or "none", and "eh",
          the edge height, 12 to 72
   "vent": true adds gable vents
+  "mat": "metal", "tile" or "shake". Leave out for shingles. Tile needs a pitch
+         of 3 or more, and so do shakes.
   "stack": [x, z, width, depth, extra height, start floor] is a chimney with no
          fireplace, such as [200, 120, 24, 24, 0, -1]. The start floor works
          like "cb" above.
   For a house with more than one roof section, "parts" lists rectangles
   [x0, x1, z0, z1], one per gable, and "shed" is one low lean-to at the back.
+
+SKYLIGHTS are for the whole plan, in "skys", and need a roof.
+{ "x":120, "z":80, "w":30.5, "l":46.5 }
+  x, z is the middle, seen from above. w is across the slope and l runs down it.
+  Usual sizes: 22.5x22.5, 22.5x46.5, 30.5x46.5, 46.5x46.5
+  Keep the whole thing on one slope, a foot or more from the ridge, the eaves and
+  any hip or valley.
+  With "frame":"truss" it can only be 22.5 wide, and it has to land between two
+  trusses. Use "rafter" for anything bigger.
+
+ROOF TERRACES are for a floor that's smaller than the one below it. They turn the
+roof it leaves uncovered into a place to walk out on. They go in the UPPER
+floor's level:
+  "terrs": [ { "x":150, "z":60, "edge":"rail", "floor":"graytile" } ]
+  x, z is any point on the uncovered part. edge is "wall" or "rail" (stone).
+  floor is any of the room floors.
+  The upper floor needs an outside door that opens onto it. The house needs a
+  roof too, and that part of it goes flat by itself.
+  The upper floor's outside wall along the terrace needs a wall or a beam right
+  under it on the floor below. The app says so if it's missing.
+  A terrace on top of the highest floor only works with a flat main roof.
+  It needs an engineer in real life: people and furniture weigh far more than
+  an ordinary roof is built to hold. Say so.
 
 PORCHES belong to the floor they're level with.
 { "pts":[[0,384],[0,468],[252,468],[252,384]], "roof":true, "rail":true,
@@ -458,7 +572,8 @@ PORCHES belong to the floor they're level with.
   brick, "balcony": true is for upstairs, "flat": true is a flat roof.
   "post": "round" or "square" gives it columns, and "tall": true makes them two
   floors tall.
-  "c" is the floor color and "sc" the color of the steps.
+  "c" is the floor color and "sc" the color of the steps. "rl" is the railing:
+  "metal", "cable" or "glass", with its color in "rlc". Decks can use these too.
 
 DECKS go in "porches" too, with "deck": true and no roof:
 { "pts":[[60,0],[60,-144],[252,-144],[252,0]], "deck":true, "rail":true,
@@ -498,8 +613,11 @@ tub 60 30 shower 36 36 sofa 84 36 chair 34 34 coffee 48 24 tv 60 16 walltv 50 3
 books 36 12 rug 96 60 lamp 16 16 plant 18 18 fire 54 20 mantel 60 12 table 72 38
 dchair 18 20 queen 62 84 twin 40 79 night 22 16 dresser 60 19 desk 54 26
 washer 27 30 dryer 27 30 heater 22 22 furnace 21 30 alarm 9 9
-car 72 182 bench 72 26""".split()
+car 72 182 bench 72 26 pool 101 57 pool7 93 53
+ceil 14 14 can 6 6 pend 12 12 chand 28 28 fan 52 52 sconce 7 7 tlamp 12 12""".split()
 SIZE = {T[i]: (float(T[i+1]), float(T[i+2])) for i in range(0, len(T), 3)}
+ON_ANY = ("rug", "alarm", "fire", "walltv", "ceil", "can", "pend", "chand", "fan", "sconce", "tlamp")
+TALL = {"7½ ft": 91.1, "8 ft": 97.1}
 def near(p, w):
     (ax, az), (bx, bz) = w["a"], w["b"]; dx, dz = bx-ax, bz-az
     t = max(0, min(1, ((p[0]-ax)*dx + (p[1]-az)*dz) / (dx*dx + dz*dz)))
@@ -529,10 +647,16 @@ for n, L in enumerate(P["levels"]):
                     bad.append(f"{at}: {what} at {o['x']}, {o['z']} is outside the house")
     for o in L.get("items", []):
         if o["kind"] not in SIZE: bad.append(f"{at}: unknown item {o['kind']}"); continue
-        if o["kind"] in ("rug", "alarm", "fire", "walltv"): continue
+        if o["kind"] in ("pend", "chand") and o.get("dr"):
+            low = TALL.get(L["height"], 12*float(L["height"].split()[0].replace("7½", "7.5")) + 1.1) - o["dr"]
+            under = any(t["kind"] in ("table", "island", "desk", "coffee", "pool", "pool7") and
+                        math.dist((t["x"], t["z"]), (o["x"], o["z"])) < 40 for t in L["items"])
+            if low < 80 and not under: bad.append(f"{at}: {o['kind']} at {o['x']}, {o['z']} hangs low enough to walk into")
+        if o["kind"] in ON_ANY: continue
         w, d = SIZE[o["kind"]]; w = o.get("w", w)
         if abs(math.sin(o.get("rot", 0))) > .7: w, d = d, w
         for v in W:      # does it stick into a wall? (straight walls only)
+            if v.get("bd"): continue
             t = 1.75 if P.get("stud") != "2x6" else 2.75
             if L.get("base"): t = 4 if v.get("stud", "conc") == "conc" else 1.75
             x0, x1 = sorted((v["a"][0], v["b"][0])); z0, z1 = sorted((v["a"][1], v["b"][1]))
@@ -542,8 +666,23 @@ for n, L in enumerate(P["levels"]):
     beds = [r for r in L.get("rooms", []) if "bed" in r.get("name", "").lower()]
     alarms = [o for o in L.get("items", []) if o["kind"] == "alarm"]
     if len(alarms) < len(beds) + 1: bad.append(f"{at}: probably needs more smoke alarms")
+    if L.get("terrs"):
+        if not P.get("roof"): bad.append(f"{at}: a roof terrace needs a roof")
+        if not n: bad.append(f"{at}: a terrace goes in the floor above the roof it uses")
     if P.get("raise", 0) < 18 and any(q.get("deck") for q in L.get("porches", [])):
         bad.append(f"{at}: raise the house 18 in or more for a deck")
+for i, e in enumerate(P.get("lifts", [])):
+    if (e.get("w", 36), e.get("d", 48)) not in ((36, 48), (36, 60), (42, 50)): bad.append(f"elevator {i}: not a size the app has")
+    wide, deep = e.get("w", 36) + 19.5, e.get("d", 48) + 11.5
+    if e.get("rot", 0) % 2 == 0: wide, deep = deep, wide
+    x0, x1, z0, z1 = e["x"]-wide/2, e["x"]+wide/2, e["z"]-deep/2, e["z"]+deep/2
+    for n in range(e.get("from", 0), e.get("to", len(P["levels"])-1) + 1):
+        for j, w in enumerate(P["levels"][n]["walls"]):
+            X, Z = sorted((w["a"][0], w["b"][0])), sorted((w["a"][1], w["b"][1]))
+            if X[1] > x0+1 and X[0] < x1-1 and Z[1] > z0+1 and Z[0] < z1-1: bad.append(f"elevator {i}: wall {j} on level {n} runs through it")
+if P.get("skys") and not P.get("roof"): bad.append("skylights need a roof")
+if P.get("roof", {}).get("frame") == "truss" and any(s.get("w", 46.5) > 22.5 for s in P.get("skys", [])):
+    bad.append("a skylight wider than 22.5 needs a roof with rafters, not trusses")
 if sum(len(L.get("people", [])) for L in P["levels"]) > 1: bad.append("only one person per house")
 print("\n".join(bad) or "Looks good.")
 
@@ -551,6 +690,14 @@ After they open it, a red button such as "3 to fix" may show in the 3D view. Ask
 them to tap it, or Project > Check, and to tell you anything it lists. A
 screenshot is fine. Many of them have a "See the fixes" button that shows the
 fix in 3D before using it.
+
+ONCE THEY LIKE IT, tell them what else the app can do with it. These are all in
+Project > Print, and you can't make them yourself:
+  - Floor plans, a materials list and a step-by-step build guide, as PDFs
+  - "Watch your house get built": a video of 30, 60 or 90 seconds, wide or
+    vertical, that they can save and share. Big houses look best at 60 or 90.
+  - 3D files: .glb for Blender, with colors and lights, and .obj for the plain
+    shapes
 
 
 ======================================================================
@@ -580,12 +727,14 @@ A one-bedroom cabin, 28 by 24 ft. Copy its shape and change it.
    {"a": [204, 0], "b": [204, 156], "ops": [{"type": "door", "pos": 134, "w": 30, "h": 80, "sill": 0, "swing": -1}]},
    {"a": [132, 0], "b": [132, 108], "ops": []},
    {"a": [132, 108], "b": [204, 108], "ops": [{"type": "door", "pos": 24, "w": 28, "h": 80, "sill": 0, "swing": -1}]},
-   {"a": [204, 156], "b": [336, 156], "ops": []}
+   {"a": [204, 156], "b": [336, 156], "ops": []},
+   {"a": [204, 156], "b": [204, 288], "bd": true}
   ],
   "rooms": [
    {"x": 168, "z": 40, "name": "Bathroom", "floor": "tile", "paint": "#b9cfd9"},
    {"x": 270, "z": 80, "name": "Bedroom", "floor": "carpet", "paint": "#cbd8c8"},
-   {"x": 170, "z": 220, "name": "Kitchen and living room", "floor": "oak", "paint": "#f1ebdd"}
+   {"x": 100, "z": 220, "name": "Kitchen", "floor": "oak", "paint": "#f1ebdd"},
+   {"x": 270, "z": 220, "name": "Living room", "floor": "oak", "paint": "#f1ebdd"}
   ],
   "items": [
    {"kind": "ksink", "x": 60, "z": 15, "rot": 0},
@@ -603,7 +752,12 @@ A one-bedroom cabin, 28 by 24 ft. Copy its shape and change it.
    {"kind": "night", "x": 324, "z": 30, "rot": -1.5708},
    {"kind": "sofa", "x": 252, "z": 177, "rot": 0},
    {"kind": "coffee", "x": 252, "z": 226, "rot": 0},
-   {"kind": "alarm", "x": 240, "z": 80, "rot": 0},
+   {"kind": "ceil", "x": 66, "z": 60, "rot": 0},
+   {"kind": "chand", "x": 66, "z": 190, "rot": 0, "dr": 35},
+   {"kind": "ceil", "x": 270, "z": 222, "rot": 0, "ls": "drum"},
+   {"kind": "ceil", "x": 268, "z": 80, "rot": 0},
+   {"kind": "ceil", "x": 168, "z": 60, "rot": 0, "lt": "soft"},
+   {"kind": "alarm", "x": 236, "z": 110, "rot": 0},
    {"kind": "alarm", "x": 170, "z": 160, "rot": 0}
   ],
   "porches": [
