@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <title>Beekadrill home page test</title>
-<!-- Hidden test of the new home page (Dec 2026), evening street. Nothing links here. No visit counter or ads while testing. -->
+<!-- Hidden test of the new home page (Dec 2026), evening street WITH PEOPLE: walkers and a worker at each building. The version without them is /test/home/. Nothing links here. No visit counter or ads while testing. -->
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#0c1829">
@@ -46,6 +46,14 @@ h1{margin:0;font-size:clamp(36px,min(5.8vw,9vh),76px);line-height:1.08;text-wrap
 /* phones: room to slide past both ends, so the first and last building can reach the middle */
 @media (max-width:819px){.slide::before,.slide::after{content:"";flex:none;width:calc(50vw - var(--s)*.11875)}.slide::after{width:calc(50vw - var(--s)*.109375)}.scene{margin:0}}
 @media (min-width:820px){.slide{overflow:hidden;justify-content:center}}
+/* people: each one is a strip of drawings played like a flipbook. Workers stay with their building, walkers cross the whole street. */
+.people,.walk{position:absolute;inset:0;pointer-events:none}
+.p{position:absolute;display:block;overflow:hidden}
+.scene .p img{position:absolute;inset:0 auto 0 0;height:100%;max-width:none}
+.walk{--l:max(0px,calc((100vw - var(--s))/2));--r:var(--l);left:calc(var(--l)*-1);right:calc(var(--r)*-1);overflow:hidden}
+@media (max-width:819px){.walk{--l:calc(50vw - var(--s)*.11875);--r:calc(50vw - var(--s)*.109375)}}
+.w{position:absolute;left:0;top:0;width:calc(var(--s)*0.04365);height:calc(var(--h)*0.18069)}
+.w .p{inset:0}.w .p img{width:2600%;transform:translateX(-96.15385%)}
 #mark{pointer-events:none;transform:translate(190px,218px)}
 .tabs{background:var(--road);display:flex;padding:8px clamp(8px,4vw,56px) 0}
 .tab{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 12px;border-radius:16px 16px 0 0;color:var(--cream);text-decoration:none;
@@ -100,6 +108,8 @@ footer>*{padding:6px 0}
 <svg class="lay" id="near" viewBox="-1100 0 3800 612" aria-hidden="true"><path fill="#232e49" d="M-1100 540V394h22v0h45V540zM-1033 540V437h15v0h32V540zM-986 540V420h21v-18h43V540zM-922 540V331h24v-10h49V540zM-849 540V408h20v-18h41V540zM-788 540V385h17v-10h35V540zM-736 540V399h21v0h43V540zM-672 540V349h19v0h38V540zM-615 540V324h29v0h58V540zM-528 540V402h28v0h57V540zM-443 540V386h28v-10h57V540zM-358 540V425h27v0h56V540zM-275 540V340h30v-10h62V540zM-183 540V406h32v-18h64V540zM-87 540V350h20v0h41V540zM-26 540V325h32v0h66V540zM72 540V362h27v0h54V540zM153 540V437h15v0h31V540zM199 540V414h32v-18h65V540zM296 540V432h15v-18h31V540zM342 540V396h27v-18h56V540zM425 540V397h32v-10h66V540zM523 540V351h29v-10h58V540zM610 540V371h32v-10h64V540zM706 540V390h29v0h59V540zM794 540V398h24v0h49V540zM867 540V329h27v-18h56V540zM950 540V365h17v0h36V540zM1003 540V375h21v-10h42V540zM1066 540V359h25v-10h52V540zM1143 540V431h23v0h47V540zM1213 540V380h17v0h36V540zM1266 540V337h20v0h41V540zM1327 540V352h26v0h53V540zM1406 540V341h22v0h45V540zM1473 540V419h23v-18h46V540zM1542 540V414h26v-10h54V540zM1622 540V318h15v-10h31V540zM1668 540V355h20v0h42V540zM1730 540V367h20v-18h42V540zM1792 540V339h24v-18h50V540zM1866 540V365h15v0h32V540zM1913 540V433h29v-18h60V540zM2002 540V403h26v0h52V540zM2080 540V384h21v-18h44V540zM2145 540V402h16v0h33V540zM2194 540V353h18v-18h37V540zM2249 540V355h32v-10h65V540zM2346 540V347h20v0h42V540zM2408 540V361h16v0h34V540zM2458 540V332h19v-18h38V540zM2515 540V390h26v-10h52V540zM2593 540V360h29v0h58V540zM2680 540V395h6v-18h14V540z"/><path fill="#f0bd6c" opacity=".5" d="M-1094 510h4v7h-4zM-1081 408h4v7h-4zM-1081 476h4v7h-4zM-1068 459h4v7h-4zM-1068 493h4v7h-4zM-1068 510h4v7h-4zM-1055 425h4v7h-4zM-1027 451h4v7h-4zM-980 468h4v7h-4zM-967 485h4v7h-4zM-941 434h4v7h-4zM-903 396h4v7h-4zM-903 481h4v7h-4zM-890 379h4v7h-4zM-890 464h4v7h-4zM-890 515h4v7h-4zM-877 345h4v7h-4zM-864 362h4v7h-4zM-864 379h4v7h-4zM-864 430h4v7h-4zM-864 515h4v7h-4zM-843 473h4v7h-4zM-843 490h4v7h-4zM-817 490h4v7h-4zM-804 439h4v7h-4zM-804 473h4v7h-4zM-769 399h4v7h-4zM-756 399h4v7h-4zM-730 447h4v7h-4zM-717 464h4v7h-4zM-717 515h4v7h-4zM-704 481h4v7h-4zM-666 363h4v7h-4zM-666 380h4v7h-4zM-666 397h4v7h-4zM-666 431h4v7h-4zM-666 482h4v7h-4zM-653 363h4v7h-4zM-653 465h4v7h-4zM-653 499h4v7h-4zM-640 363h4v7h-4zM-640 397h4v7h-4zM-640 414h4v7h-4zM-609 355h4v7h-4zM-609 372h4v7h-4zM-609 457h4v7h-4zM-596 423h4v7h-4zM-583 474h4v7h-4zM-570 406h4v7h-4zM-570 440h4v7h-4zM-570 457h4v7h-4zM-570 508h4v7h-4zM-557 474h4v7h-4zM-470 416h4v7h-4zM-437 400h4v7h-4zM-437 417h4v7h-4zM-437 502h4v7h-4zM-424 485h4v7h-4zM-411 502h4v7h-4zM-398 434h4v7h-4zM-385 417h4v7h-4zM-385 485h4v7h-4zM-352 439h4v7h-4zM-326 439h4v7h-4zM-326 473h4v7h-4zM-313 490h4v7h-4zM-313 507h4v7h-4zM-269 439h4v7h-4zM-256 405h4v7h-4zM-256 507h4v7h-4zM-243 371h4v7h-4zM-243 388h4v7h-4zM-243 490h4v7h-4zM-230 473h4v7h-4zM-217 371h4v7h-4zM-217 422h4v7h-4zM-217 473h4v7h-4zM-204 388h4v7h-4zM-204 456h4v7h-4zM-204 490h4v7h-4zM-177 471h4v7h-4zM-177 488h4v7h-4zM-151 488h4v7h-4zM-138 420h4v7h-4zM-138 471h4v7h-4zM-138 488h4v7h-4zM-125 420h4v7h-4zM-112 488h4v7h-4zM-81 449h4v7h-4zM-81 466h4v7h-4zM-81 483h4v7h-4zM-68 449h4v7h-4zM-68 500h4v7h-4zM-55 398h4v7h-4zM-55 517h4v7h-4zM-42 466h4v7h-4zM-42 500h4v7h-4zM-20 458h4v7h-4zM-7 339h4v7h-4zM6 390h4v7h-4zM6 407h4v7h-4zM6 458h4v7h-4zM19 373h4v7h-4zM32 339h4v7h-4zM32 441h4v7h-4zM45 356h4v7h-4zM78 478h4v7h-4zM91 478h4v7h-4zM104 478h4v7h-4zM104 495h4v7h-4zM117 461h4v7h-4zM117 495h4v7h-4zM117 512h4v7h-4zM130 410h4v7h-4zM159 451h4v7h-4zM218 513h4v7h-4zM231 462h4v7h-4zM244 462h4v7h-4zM315 463h4v7h-4zM315 514h4v7h-4zM348 444h4v7h-4zM348 461h4v7h-4zM348 478h4v7h-4zM374 512h4v7h-4zM387 495h4v7h-4zM444 513h4v7h-4zM457 445h4v7h-4zM470 411h4v7h-4zM470 513h4v7h-4zM483 428h4v7h-4zM483 462h4v7h-4zM496 411h4v7h-4zM496 428h4v7h-4zM496 479h4v7h-4zM496 513h4v7h-4zM542 382h4v7h-4zM555 433h4v7h-4zM555 501h4v7h-4zM568 399h4v7h-4zM568 433h4v7h-4zM581 416h4v7h-4zM594 416h4v7h-4zM594 450h4v7h-4zM594 467h4v7h-4zM594 484h4v7h-4zM616 419h4v7h-4zM616 487h4v7h-4zM629 453h4v7h-4zM629 487h4v7h-4zM629 504h4v7h-4zM642 436h4v7h-4zM642 470h4v7h-4zM655 402h4v7h-4zM668 385h4v7h-4zM668 436h4v7h-4zM668 453h4v7h-4zM738 455h4v7h-4zM751 404h4v7h-4zM751 506h4v7h-4zM764 421h4v7h-4zM800 514h4v7h-4zM813 429h4v7h-4zM813 480h4v7h-4zM826 497h4v7h-4zM852 497h4v7h-4zM873 496h4v7h-4zM886 360h4v7h-4zM886 445h4v7h-4zM886 479h4v7h-4zM886 496h4v7h-4zM899 377h4v7h-4zM899 428h4v7h-4zM899 513h4v7h-4zM912 360h4v7h-4zM912 377h4v7h-4zM912 462h4v7h-4zM925 496h4v7h-4zM956 447h4v7h-4zM956 515h4v7h-4zM969 430h4v7h-4zM969 481h4v7h-4zM982 430h4v7h-4zM982 464h4v7h-4zM982 498h4v7h-4zM1009 406h4v7h-4zM1009 491h4v7h-4zM1022 406h4v7h-4zM1035 474h4v7h-4zM1035 491h4v7h-4zM1048 389h4v7h-4zM1048 406h4v7h-4zM1048 491h4v7h-4zM1048 508h4v7h-4zM1072 441h4v7h-4zM1085 390h4v7h-4zM1085 509h4v7h-4zM1098 390h4v7h-4zM1111 441h4v7h-4zM1111 458h4v7h-4zM1111 475h4v7h-4zM1124 424h4v7h-4zM1124 492h4v7h-4zM1124 509h4v7h-4zM1149 445h4v7h-4zM1149 479h4v7h-4zM1149 513h4v7h-4zM1175 445h4v7h-4zM1175 479h4v7h-4zM1188 462h4v7h-4zM1188 479h4v7h-4zM1219 496h4v7h-4zM1232 394h4v7h-4zM1232 411h4v7h-4zM1232 496h4v7h-4zM1245 428h4v7h-4zM1245 445h4v7h-4zM1272 368h4v7h-4zM1272 402h4v7h-4zM1285 385h4v7h-4zM1285 402h4v7h-4zM1298 419h4v7h-4zM1311 351h4v7h-4zM1311 419h4v7h-4zM1333 400h4v7h-4zM1333 417h4v7h-4zM1359 383h4v7h-4zM1372 400h4v7h-4zM1372 434h4v7h-4zM1385 468h4v7h-4zM1412 491h4v7h-4zM1425 474h4v7h-4zM1438 355h4v7h-4zM1438 440h4v7h-4zM1451 440h4v7h-4zM1505 467h4v7h-4zM1548 445h4v7h-4zM1574 445h4v7h-4zM1574 496h4v7h-4zM1587 462h4v7h-4zM1628 434h4v7h-4zM1628 502h4v7h-4zM1641 332h4v7h-4zM1641 417h4v7h-4zM1674 437h4v7h-4zM1674 471h4v7h-4zM1687 369h4v7h-4zM1687 454h4v7h-4zM1700 403h4v7h-4zM1713 471h4v7h-4zM1736 398h4v7h-4zM1736 466h4v7h-4zM1749 500h4v7h-4zM1762 415h4v7h-4zM1762 483h4v7h-4zM1775 398h4v7h-4zM1775 415h4v7h-4zM1775 432h4v7h-4zM1798 404h4v7h-4zM1837 455h4v7h-4zM1837 489h4v7h-4zM1850 370h4v7h-4zM1850 387h4v7h-4zM1872 430h4v7h-4zM1872 481h4v7h-4zM1898 447h4v7h-4zM1898 481h4v7h-4zM1919 515h4v7h-4zM1958 515h4v7h-4zM1971 498h4v7h-4zM1984 481h4v7h-4zM2021 485h4v7h-4zM2034 485h4v7h-4zM2086 483h4v7h-4zM2099 415h4v7h-4zM2099 466h4v7h-4zM2125 398h4v7h-4zM2125 483h4v7h-4zM2164 501h4v7h-4zM2177 416h4v7h-4zM2200 367h4v7h-4zM2200 435h4v7h-4zM2213 418h4v7h-4zM2226 367h4v7h-4zM2226 401h4v7h-4zM2226 469h4v7h-4zM2255 403h4v7h-4zM2268 437h4v7h-4zM2307 386h4v7h-4zM2307 437h4v7h-4zM2307 471h4v7h-4zM2320 454h4v7h-4zM2320 471h4v7h-4zM2352 463h4v7h-4zM2365 378h4v7h-4zM2365 395h4v7h-4zM2378 463h4v7h-4zM2378 514h4v7h-4zM2391 395h4v7h-4zM2391 480h4v7h-4zM2414 392h4v7h-4zM2440 375h4v7h-4zM2440 443h4v7h-4zM2464 346h4v7h-4zM2464 380h4v7h-4zM2464 482h4v7h-4zM2477 380h4v7h-4zM2477 397h4v7h-4zM2477 516h4v7h-4zM2490 363h4v7h-4zM2490 516h4v7h-4zM2521 421h4v7h-4zM2521 489h4v7h-4zM2534 404h4v7h-4zM2534 489h4v7h-4zM2547 404h4v7h-4zM2547 421h4v7h-4zM2560 472h4v7h-4zM2573 489h4v7h-4zM2599 510h4v7h-4zM2625 476h4v7h-4zM2638 391h4v7h-4zM2638 425h4v7h-4zM2638 442h4v7h-4zM2638 459h4v7h-4zM2638 476h4v7h-4zM2638 493h4v7h-4zM2651 425h4v7h-4zM2664 459h4v7h-4z"/></svg>
 <div class="slide" id="slide"><div class="scene">
 <img src="stores-2000.webp" srcset="stores-2000.webp 2000w, stores-3200.webp 3200w" sizes="(min-width:820px) 100vw, 790px" width="1600" height="612" alt="" fetchpriority="high">
+<div class="people" aria-hidden="true"><span class="p wk" id="bartender" style="left:6.000%;top:71.405%;width:3.000%;height:8.497%"><img src="bartender.webp" alt="" style="width:1000%" fetchpriority="low"></span><span class="p wk" id="manager" style="left:27.375%;top:70.425%;width:4.125%;height:13.072%"><img src="manager.webp" alt="" style="width:1700%" fetchpriority="low"></span><span class="p wk" id="mechanic" style="left:55.812%;top:70.098%;width:3.625%;height:18.464%;transform:scaleX(-1)"><img src="mechanic.webp" alt="" style="width:600%" fetchpriority="low"></span><span class="p wk" id="carpenter" style="left:78.045%;top:71.451%;width:3.430%;height:18.895%;transform:scaleX(-1)"><img src="carpenter.webp" alt="" style="width:700%" fetchpriority="low"></span><span class="p wk" id="foreman" style="left:93.978%;top:72.092%;width:3.797%;height:18.255%;transform:scaleX(-1)"><img src="foreman.webp" alt="" style="width:1500%" fetchpriority="low"></span><svg viewBox="0 0 1600 612"><rect x="120" y="484" width="14" height="4" rx="2" fill="#1c120d"/><rect x="126" y="488" width="2.5" height="2" fill="#1c120d"/><rect x="462.500" y="431" width="3" height="80" fill="#0d2927"/></svg></div>
+<div class="walk" id="walk" aria-hidden="true"><span class="w" id="w1"><span class="p"><img src="w1.webp" alt="" fetchpriority="low"></span></span><span class="w" id="w2"><span class="p"><img src="w2.webp" alt="" fetchpriority="low"></span></span><span class="w" id="w3"><span class="p"><img src="w3.webp" alt="" fetchpriority="low"></span></span><span class="w" id="w4"><span class="p"><img src="w4.webp" alt="" fetchpriority="low"></span></span></div>
 <svg viewBox="0 0 1600 612" role="group" aria-label="A street at night. Each building is one of the apps.">
 <a href="#last-call" data-app="last-call" aria-label="Last Call: tips, shifts and bills"><rect x="42" y="240" width="296" height="320" rx="8"/></a>
 <a href="#beekashift" data-app="beekashift" aria-label="Beekashift: staff scheduling for restaurants"><rect x="346" y="284" width="322" height="276" rx="8"/></a>
@@ -198,6 +208,62 @@ footer>*{padding:6px 0}
   function wake(){if(!busy)busy=requestAnimationFrame(tick)}
   slide.addEventListener('scroll',wake,{passive:true});
   move();
+  /* ---- people ---- */
+  var K={"bartender":{"n":10,"seq":[0,1,2,3,4,5,6,7,4,5,6,7,4,8,2,9,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0],"hold":34,"ms":95},"manager":{"n":17,"seq":[0,1,2,3,4,5,6,5,4,7,8,7,9,7,8,10,11,10,12,13,14,15,16,0,0,0,0,0,0,0,0,0],"hold":26,"ms":130},"mechanic":{"n":6,"seq":[0,1,2,2,1,0,3,4,4,3,0,1,2,2,1,0,3,4,5,5,5,5,5,5,5,5,5,5,5,5],"hold":16,"ms":100},"carpenter":{"n":7,"seq":[0,1,2,3,4,5,0,1,2,3,4,5,0,1,2,3,4,5,6,6,6,6,6,6,6,6,6,6,6,6],"hold":18,"ms":95},"foreman":{"n":15,"seq":[0,1,2,3,4,5,6,7,8,9,10,11,4,5,6,7,8,12,13,14,0,0,0,0,0,0,0,0,0,0,0,0],"hold":44,"ms":110}};   /* each worker's drawings, in playing order; "hold" = extra rest at the end, "ms" = time per drawing */
+  /* walkers: feet height, seconds per stride, direction, where they stand when still, windows they may stop at */
+  var W=[['w1',560,1.3,1,300,[190,845]],['w2',556,1.42,-1,700,[470]],['w3',563,1.55,1,1080,[1425]],['w4',558,1.24,-1,1390,[845,150]]];
+  var box=document.getElementById('walk'),SC=.97,STRIDE=60*SC,live=[],on=false,gen=0,seen=true;
+  function play(el,kf,o){var a=el.animate(kf,o);live.push(a);if(!seen)a.pause();return a}
+  function workers(){
+    Object.keys(K).forEach(function(id,i){
+      var k=K[id],n=k.seq.length+k.hold,kf=[],last=-1;
+      for(var f=0;f<k.seq.length;f++)if(k.seq[f]!==last){last=k.seq[f];kf.push({transform:'translateX('+(-100*last/k.n)+'%)',offset:f/n,easing:'steps(1,end)'})}
+      kf.push({transform:'translateX('+(-100*last/k.n)+'%)',offset:1});
+      play(document.querySelector('#'+id+' img'),kf,{duration:n*k.ms,iterations:Infinity,delay:-i*1700});
+    });
+  }
+  function units(){var u=scene.offsetWidth/1600;return{u:u,pad:(scene.getBoundingClientRect().left-box.getBoundingClientRect().left)/u}}
+  function pos(w,x,g){return'translate3d('+((x-36*SC+g.pad)*g.u).toFixed(1)+'px,'+((w[1]-109*SC)*g.u).toFixed(1)+'px,0) scaleX('+w[3]+')'}
+  function stroll(w,first,g,my){
+    var el=document.getElementById(w[0]),img=el.querySelector('img'),d=w[3],T=w[2]*1000,end=(d>0?box.offsetWidth/g.u-g.pad:-g.pad)+d*45,start=(d>0?-g.pad:box.offsetWidth/g.u-g.pad)-d*45;
+    var stop=first||Math.random()<.4?null:w[5][Math.floor(Math.random()*w[5].length)]+Math.random()*40-20;
+    function pic(f){img.style.transform='translateX('+(-100*f/26)+'%)'}
+    function legs(){return play(img,[{transform:'translateX(0)'},{transform:'translateX('+(-2400/26)+'%)'}],{duration:T,iterations:Infinity,easing:'steps(24,end)'})}
+    function drop(a){a.cancel();live=live.filter(function(b){return b!==a})}
+    function go(a,b,then){
+      if(my!==gen)return;
+      var l=legs(),m=play(el,[{transform:pos(w,a,g)},{transform:pos(w,b,g)}],{duration:Math.abs(b-a)/STRIDE*T,fill:'both'});
+      m.onfinish=function(){el.style.transform=pos(w,b,g);drop(m);drop(l);then()};
+    }
+    function wait(ms,f,then){pic(f);var m=play(el,[{opacity:1},{opacity:1}],{duration:ms});m.onfinish=function(){drop(m);if(my===gen)then()}}
+    function again(){w[3]=Math.random()<.5?1:-1;wait(500+Math.random()*5000,0,function(){stroll(w,false,g,my)})}
+    if(first)return go(w[4],end,again);
+    if(stop===null)return go(start,end,again);
+    /* arrive with the legs together: whole strides only */
+    var n=Math.floor(Math.abs(stop-start)/STRIDE);
+    go(stop-d*(n+1)*STRIDE,stop,function(){wait(260,24,function(){wait(2600+Math.random()*2600,25,function(){wait(260,24,function(){go(stop,end,again)})})})});
+  }
+  function people(){
+    gen++;live.forEach(function(a){a.onfinish=null;a.cancel()});live=[];
+    var g=units();
+    W.forEach(function(w){document.getElementById(w[0]).style.transform=pos(w,w[4],g);document.querySelector('#'+w[0]+' img').style.transform=''});
+    if(still.matches||!on||!box.animate)return;
+    workers();W.forEach(function(w){stroll(w,true,g,gen)});
+  }
+  W.forEach(function(w){document.getElementById(w[0]).style.zIndex=w[1]});
+  function begin(){
+    on=true;people();
+    /* a phone that can't keep up gets people standing still instead */
+    var t=[];
+    (function look(n){t.push(n);if(t.length<90)requestAnimationFrame(look);else{var d=[];for(var i=31;i<t.length;i++)d.push(t[i]-t[i-1]);d.sort(function(a,b){return a-b});if(d[Math.floor(d.length/2)]>70){on=false;people()}}})(performance.now());
+  }
+  people();
+  if(document.readyState==='complete')begin();else addEventListener('load',begin);
+  if(still.addEventListener)still.addEventListener('change',people);
+  var ww=innerWidth,wh=scene.offsetWidth;
+  addEventListener('resize',function(){if(scene.offsetWidth!==wh||innerWidth!==ww){ww=innerWidth;wh=scene.offsetWidth;people()}});
+  /* nobody moves while the street is off the screen: saves battery */
+  if(window.IntersectionObserver)new IntersectionObserver(function(e){seen=e[e.length-1].isIntersecting;live.slice().forEach(function(a){if(seen)a.play();else a.pause()})}).observe(document.getElementById('street'));
   document.getElementById('y').textContent=new Date().getFullYear();
 })();
 </script>
