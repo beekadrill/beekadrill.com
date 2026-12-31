@@ -101,12 +101,13 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
 <nav class="nav" aria-label="Site"><a href="../../">Apps</a><a href="../../articles/">Articles</a><a href="../../about/">About</a></nav></header>
 <main class="wrap"><article class="doc">
 <h1>Beekabuild™</h1>
-<p>Free 3D house design in your browser. Draw walls and see every stud, add floors, a roof, decks, a garage and furniture, walk through it at eye level, check it against common building code rules, and print floor plans with a materials list.</p>
+<p>Free 3D house design in your browser. Draw walls and see every stud, add floors, a roof, decks, a garage and furniture, walk through it at eye level, check it against common building code rules, print floor plans with a materials list, and save a video of it being built.</p>
 <p><a class="go" style="display:inline-flex;align-items:center;min-height:46px;padding:0 20px;border-radius:12px;background:#2459b8;color:#fff;font-weight:650;text-decoration:none" href="../">Open Beekabuild</a></p>
 <p><img src="../og.png" alt="A farmhouse in Beekabuild, half shown as framing and half finished" width="1200" height="630" style="max-width:100%;height:auto;border-radius:16px"></p>
 
 
-<h2>Start a plan</h2><ul><li>Tap <b>Walls</b> and drag to place one. <b>Room</b> draws four walls at once. Walls that connect become a room.</li><li>Tap <b>Openings</b>, then a wall, to add a <b>Door</b> or <b>Window</b>.</li><li><b>Inside</b> has stairs, kitchens, bathrooms, furniture and people. <b>Outside</b> has porches, decks, garages, a chimney and the yard.</li><li>Want to be led through it? In <b>Project</b>, under <b>Plans</b>, turn on <b>Build steps on screen</b>.</li><li>Tap anything with <b>Select</b> to change it. Once it's selected, drag to move it.</li></ul>
+
+<h2>Start a plan</h2><ul><li>Tap <b>Walls</b> and drag to place one. <b>Room</b> draws four walls at once. Walls that connect become a room.</li><li>Tap <b>Openings</b>, then a wall, to add a <b>Door</b> or <b>Window</b>.</li><li><b>Inside</b> has stairs, kitchens, bathrooms, furniture and people. <b>Inside</b> also has the <b>Elevator</b> and pool tables, and spiral is one of the stair shapes. <b>Outside</b> has porches, decks, garages, roof terraces, skylights, a chimney and the yard.</li><li>Want to be led through it? In <b>Project</b>, under <b>Plans</b>, turn on <b>Build steps on screen</b>.</li><li>Tap anything with <b>Select</b> to change it. Once it's selected, drag to move it.</li></ul>
 
 <h2>Look around</h2><ul><li>Drag to turn the view. Use two fingers to move and zoom.</li><li><b>Framing</b> shows the lumber, <b>Finished</b> shows the house, and <b>X-ray</b> shows both.</li><li>Switch floors on the left side. <b>+ Add</b> puts on another floor, a basement, an attic or a roof.</li><li>Put a <b>Person</b>, under <b>Inside</b>, in the house. Tap them and pick <b>See their view</b> to look around at eye level. Walk with the round pad or the W A S D keys, or let them wander.</li></ul>
 
@@ -138,15 +139,26 @@ footer.wrap{border-top:1px solid var(--line);padding-top:24px;padding-bottom:40p
 
 <h2>Lists and PDFs</h2><p><b>Project</b>, under <b>Print</b>, counts the materials. It can also make a PDF of the floor plans and materials, and a step-by-step build guide.</p>
 
+<h2>Build video</h2><p>In <b>Project</b>, under <b>Print</b>, tap <b>Watch your house get built</b>. It follows the steps in your build guide. Pick a length and a shape, then tap <b>Save video</b>. Wiring, pipes and ducts aren’t drawn, so those steps only show the words.</p>
+<h2>3D files</h2><p>Also under <b>Print</b>. The <b>.glb</b> file has the finished house, its colors and its lights, and opens in Blender with File, Import, glTF 2.0. The <b>.obj</b> files have the shapes and plain colors, for the finished house or just the framing. They leave out lights, furniture and the yard.</p>
+
 <h2>Your plans</h2><p>No account and no sign-up. Plans are saved in this browser on this device and aren't sent to Beekadrill. Clearing your browser data erases them, so keep a copy:</p><ul><li><b>Save plan</b> in Project, under Plans, makes a file. <b>Open plan</b> brings it back on any device.</li><li><b>Google Drive backup</b>, also under Plans, is optional. It keeps your plans in your own Google Drive, in a folder named Beekabuild, and can only see files it made. Sign in on another device and your plans appear there too.</li></ul>
 
 <h2>Window wells</h2><p>A basement window below ground gets a window well by itself, sized to code. If the window is big enough to climb out of, the well is big enough too, with a ladder once it's more than 44 inches deep. Tap the window to change the size, material or cover.</p>
 
 <h2>Chimneys</h2><p>A chimney comes with its fireplace. Tap <b>Roof</b>, then tap the chimney. Drag it to move it, or drag the round handles to change its width, depth and height. <b>Goes down to</b> sets the floor it starts on, even the basement.</p>
 
-<h2>What it checks</h2><p>Stud size and spacing, joist and rafter spans, stairs, space around bathroom fixtures, bedroom windows big enough to escape through, smoke and carbon monoxide alarms, room sizes, hall widths and the main door, decks, and the doors and walls between a garage and the house. They're based on the model US house code. Name your rooms so the checks know which are bedrooms. It doesn't check everything, and your city's rules may differ.</p>
-<h2>Get help from Claude</h2>
-<p>Claude, the AI made by Anthropic, can turn your measurements and photos into a plan. <a href="../claude/">Build it with Claude</a> has the free file to give it.</p>
+<h2>Smoke and carbon monoxide alarms</h2><p>In <b>Project</b>, under <b>Check</b>, tap <b>Show where the alarms go</b>. The app puts one everywhere the code asks for, and counts them in the materials list and build guide. Tap <b>Place them so I can move them</b> to set them yourself.</p>
+
+<h2>Colors and styles</h2><p>Tap a wall to paint it, inside or out. You can also tap a window, door, dormer, stair, cabinet, porch or deck to change its style and color, then use that look on all of them. Roof material is in the Roof panel. Baseboards and crown molding are in Project, under Look.</p>
+<h2>Lights</h2><p>Tap Inside, then Lights, to add ceiling lights, chandeliers, sconces and lamps. Tap one to change its style, height and brightness. In Finished view, tap Night to see the house lit by them.</p>
+<h2>Open floor plans</h2><p>Tap Walls, then Boundary, and drag from wall to wall. The open space becomes two rooms, each with its own name and flooring, and no wall gets built.</p>
+
+<h2>Merge and split walls</h2><p>Tap a wall to split it in two or merge it with one in the same line. Drag one part of a split wall and it steps in or out by itself.</p>
+
+<h2>Moving beams and posts</h2><p>While you look at a beam fix, tap <b>Move the beams and posts</b>. Drag the red dot for the beam and the blue dots for posts. Green shows where they can go, and the app warns you when the joists or posts end up too far apart. It works on any beam in Framing view too.</p>
+
+<h2>What it checks</h2><p>Stud size and spacing, joist and rafter spans, stairs, space around bathroom fixtures, bedroom windows big enough to escape through, room sizes, hall widths and the main door, decks, and the doors and walls between a garage and the house. They're based on the model US house code. Name your rooms so the checks know which are bedrooms. It doesn't check everything, and your city's rules may differ.</p>
 <h2>Use it like an app</h2>
 <p>To add it to your phone, use Share, then Add to Home Screen on iPhone, or the browser menu, then Add to Home screen on Android. Open it once while you're online and it keeps working without a signal. On iPhone, the Home Screen app keeps its own separate plans, so pick one and stick with it, or turn on Google Drive backup in both.</p>
 <h2>Safety</h2>
