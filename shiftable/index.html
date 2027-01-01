@@ -156,6 +156,21 @@ tbody tr:last-child>*{border-bottom:0}
 .chk{display:flex;flex-direction:row;align-items:center;gap:6px;font-weight:500;color:var(--ink);font-size:14px}
 .chk input{min-height:20px;width:20px}
 @media(max-width:600px){.head h1{font-size:28px}main{padding:18px 14px 40px}.top{padding:8px 14px}}
+.guide{max-width:760px;margin:0 auto;padding:16px 16px 96px;display:flex;flex-direction:column;gap:14px}
+.ghead{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}.ghead h1{font-size:28px}
+.gdots{display:flex;gap:6px}.gdots button{flex:1;min-height:8px;height:8px;padding:0;border-radius:4px;border:0;background:var(--line)}.gdots button.past{background:var(--acc);opacity:.45}.gdots button.on{background:var(--acc)}
+.gmain{display:flex;flex-direction:column;gap:14px}.gsec{display:flex;flex-direction:column;gap:10px}.gsec h2{font-size:19px}
+.gfoot{position:fixed;left:0;right:0;bottom:0;z-index:5;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px max(16px,calc((100vw - 760px)/2 + 16px));background:var(--card);border-top:1px solid var(--line)}
+.gdays,.groles{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px 14px}.grole span{line-height:1.2}
+.gseg{display:flex;flex-wrap:wrap;gap:6px 18px}.glabel{font-size:13px;font-weight:600;color:var(--mut);margin-bottom:4px}
+.ghours{display:flex;flex-direction:column;gap:8px}.ghr{display:grid;grid-template-columns:44px minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center}.ghr input{min-width:0;width:100%}
+.gav{display:flex;flex-direction:column;gap:10px}.gavr{display:flex;flex-direction:column;gap:4px}
+.gseg2{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px}.gseg2 button{min-height:40px;padding:0 4px;font-size:13px}
+.gseg2 button.gsel{background:var(--acc);border-color:var(--acc);color:#fff}.gseg2 button.goff{background:var(--warn);border-color:var(--warn)}
+.gchks{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}.gchk{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.gchk>span{flex:0 0 28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800}.gok{background:var(--accBg);color:var(--acc)}.gwarn{background:var(--warnBg);color:var(--warn)}.gskip{background:var(--soft);color:var(--mut)}
+.gfoot button{white-space:nowrap}body:has(.guide) .toast{bottom:84px}
+.glink{min-height:28px;padding:0 4px;font-size:13px;color:var(--acc);text-decoration:underline}
 </style>
 
 <script>
@@ -316,7 +331,7 @@ function seed(){
 let schedSort={key:'',dir:1};try{schedSort=JSON.parse(localStorage.getItem('shiftable-ssort'))||schedSort}catch(e){}
 let staffSort={key:'',dir:1};try{staffSort=JSON.parse(localStorage.getItem('shiftable-sort'))||staffSort}catch(e){}
 let S,who=null,tab='sched',floorDay=5,modal=null,code='',tries=0,lockUntil=0,errMsg='',toastT,pickMode=null;
-const APP_VER=62;
+const APP_VER=63;
 const LBK='shiftable-local-backups';
 function syncDays(s){const sd=Number.isInteger(s.weekStart)?s.weekStart:1;for(const arr of [s.off||[],s.open||[],s.res||[]])for(const o of arr)if(o.date){o.day=posOf(o.date,sd);o.wk=wkOf(o.date,sd)}}
 function stash(){if(AV)return;if(S&&S.weeks&&S.wk)S.weeks[S.wk]={shifts:S.shifts,posted:S.posted,postedAt:S.postedAt,dirty:S.dirty}}
@@ -413,10 +428,138 @@ function phoneSettings(){
   const L=S.emps.slice().sort((a,b)=>(b.id===who)-(a.id===who)||(!!b.mgr-!!a.mgr)||a.name.localeCompare(b.name));
   return `<div style="display:flex;flex-direction:column;gap:14px;max-width:720px;width:100%;margin:0 auto"><h1>Settings</h1>
   ${notifCard()}
+  <div class="card ccard"><h2>Setup guide</h2><div class="muted" style="font-size:13px">Walk through your week, roles, staff, availability and staffing needs step by step. It starts with what you have now.</div><div class="row"><button data-act="rguide">Run setup guide</button></div></div>
   <div class="card ccard"><h2>Sign-in codes</h2><div class="muted" style="font-size:13px">Give someone a new temporary code if they forget theirs. They'll pick their own the next time they sign in. Codes can't be looked up, not even by managers.</div>
   <ul class="clist">${L.map(e=>{const me=e.id===who,st=codeState(e);return `<li><div><b>${esc(e.name)}</b>${me?' <span class="ptag">You</span>':e.mgr?' <span class="ptag">Manager</span>':''}<div class="muted ${st==='none'?'warn':''}" style="font-size:12px">${me?'Only you know your code':CODE_TXT[st]}</div></div>${me?`<button data-act="chcode">Change my code</button>`:`<button data-act="asktmp" data-id="${esc(e.id)}">${st==='none'?'Give a code':'New code'}</button>`}</li>`}).join('')}</ul></div>
   <div class="card ccard"><h2>Support Beekashift</h2><div class="muted" style="font-size:13px">Beekashift is made by one person. Donations help keep it going.</div><div class="row"><button data-act="donate"><span aria-hidden="true" style="color:var(--acc)">♥</span> Donate</button></div></div>
   <div class="card ccard"><h2>Backups</h2><div class="muted" style="font-size:13px">Saved copies of the schedule you can go back to.</div><div class="row"><button data-tab="backups">Open backups</button></div></div></div>`;
+}
+/* ---------- setup guide: walks a manager through what Auto-fill needs ---------- */
+let guide=null,guideAutoFor=null;
+const GSTEPS=[['week','Your week'],['hours','Hours and shift times'],['roles','Job roles'],['staff','Your staff'],['avail','Availability'],['needs','Staffing needs'],['done','All set']];
+const STARTER=[['Server','front','SERVER'],['Bartender','front','BAR'],['Host','front','HOST'],['Busser','front','BUSSER'],['Expo','front','EXPO'],['Line cook','back',''],['Prep cook','back',''],['Dish','back','DISH']];
+const meals=()=>S.rules.meals||'both';
+const mealPer=()=>PER.filter(([p])=>meals()==='both'||meals()===p);
+const wdOf=d=>(startDay()+d)%7;
+const openDays=()=>DAYS.map((_,d)=>d).filter(d=>!S.closed[d]);
+const fmt12=v=>{const m=String(v||'').match(/^(\d{1,2}):(\d{2})$/);if(!m)return '';let h=+m[1];const ap=h>=12?'PM':'AM';h=h%12||12;return `${h}:${m[2]} ${ap}`};
+const hoursOn=wd=>{const h=(S.hours||{})[wd];return h&&h[0]&&h[1]?`${fmt12(h[0])} – ${fmt12(h[1])}`:''};
+const availSet=()=>!!(S.setup&&S.setup.avail)||S.emps.some(e=>(e.na||[]).length||Object.keys(e.naP||{}).length);
+const needsSet=()=>Object.values(S.staffing||{}).some(day=>day&&['lunch','dinner'].some(p=>Object.values(day[p]||{}).some(c=>c&&(c.auto||+c.n>0))));
+function setupDue(){return !!(S.setup&&(!S.setup.done||!availSet()))}
+function setupCard(){
+  if(!setupDue()||guide)return '';
+  const s=S.setup,st=GSTEPS[Math.min(s.step||0,GSTEPS.length-1)][1];
+  return s.done?`<div class="card warnbox" style="display:flex;flex-direction:column;gap:8px"><b style="color:var(--warn)">Availability isn't set</b><div style="font-size:14px">Auto-fill needs to know when people can't work, or it may schedule them then.</div><div class="row"><button class="pri" data-act="gopen" data-id="avail">Add availability</button></div></div>`
+  :`<div class="card" style="display:flex;flex-direction:column;gap:8px;border-color:var(--acc)"><b>Finish setting up Beekashift</b><div class="muted" style="font-size:14px">You stopped at ${esc(st)}. Everything you've entered so far is saved.</div><div class="row"><button class="pri" data-act="gopen">Continue setup</button></div></div>`;
+}
+function guideGo(i){
+  i=Math.max(0,Math.min(GSTEPS.length-1,i));guide.step=i;guide.edit=null;
+  if(GSTEPS[i][0]==='needs'&&guide.lastStep!=='needs')floorDay=openDays()[0]??0;guide.lastStep=GSTEPS[i][0];
+  if(S.setup&&!guide.demo){S.setup.step=i;save()}
+  render();window.scrollTo(0,0);
+}
+function guideBody(k){
+  const mut=(t)=>`<div class="muted" style="font-size:14px">${t}</div>`;
+  if(k==='week')return `${guide.step===0&&!guide.rerun?mut('This guide sets up what Auto-fill needs to build a schedule for you: your week, roles, staff, when people can work, and how many people each shift needs. Everything saves as you go, and you can change any of it later.'):mut('Everything here starts with what you have now. Changes save as you go.')}
+   <div class="card gsec"><h2>Week starts on</h2><select data-sf="wstart" aria-label="Week starts on" style="max-width:240px">${WDL.map((n,i)=>`<option value="${i}" ${i===startDay()?'selected':''}>${n}</option>`).join('')}</select>${mut('Each schedule runs 7 days from this day.')}</div>
+   <div class="card gsec"><h2>Days you're open</h2><div class="gdays">${DAYS.map((_,d)=>`<label class="chk gday"><input type="checkbox" data-gopen="${d}" ${S.closed[d]?'':'checked'}>${WDL[wdOf(d)]}</label>`).join('')}</div>${mut('Closed for just one date, like a holiday? Set that on the Reservations tab later.')}</div>
+   <div class="card gsec"><h2>Shifts you schedule</h2><div class="gseg" role="radiogroup" aria-label="Shifts you schedule">${[['both','Lunch and dinner'],['lunch','Lunch only'],['dinner','Dinner only']].map(([v,l])=>`<label class="chk"><input type="radio" name="gmeal" data-gmeal="${v}" ${meals()===v?'checked':''}>${l}</label>`).join('')}</div></div>`;
+  if(k==='hours'){const od=openDays();return `
+   <div class="card gsec"><h2>Shift start times</h2>${mut('Auto-fill starts shifts at these times. You can change any shift afterward.')}
+    <div class="row">${mealPer().map(([p,pl])=>`<label>${pl} shifts start<input data-sf="start|${p}" value="${esc(stTime(p))}" style="width:110px"></label>`).join('')}
+    ${meals()==='both'?`<label>Dinner counts from<input data-sf="dinnerAt" value="${esc(S.rules.dinnerAt||'3:00')}" style="width:110px"></label>`:''}</div>
+    ${meals()==='both'?mut('Shifts that start before the dinner time count as lunch.'):''}</div>
+   <div class="card gsec"><h2>Store hours <span class="muted" style="font-weight:400;font-size:14px">(optional)</span></h2>${mut('Only shown to your team on the Today screen. Auto-fill doesn\'t use them.')}
+    <div class="ghours">${od.map(d=>{const wd=wdOf(d),h=(S.hours||{})[wd]||['',''];return `<div class="ghr"><b>${WDN[wd]}</b><input type="time" data-ghr="${wd}|0" value="${esc(h[0])}" aria-label="${WDL[wd]} opens"><span class="muted">to</span><input type="time" data-ghr="${wd}|1" value="${esc(h[1])}" aria-label="${WDL[wd]} closes"></div>`}).join('')}</div>
+    ${od.length>1?`<div class="row"><button data-act="ghrcopy">Copy ${WDL[wdOf(od[0])]}'s hours to every open day</button>${Object.keys(S.hours||{}).length?`<button class="ghost" data-act="ghrclear" style="color:var(--warn)">Clear hours</button>`:''}</div>`:''}</div>`}
+  if(k==='roles'){const have=n=>S.jobs.find(j=>j.name.toLowerCase()===n.toLowerCase());const used=j=>S.emps.filter(e=>rolesOf(e).includes(j.k)).length;
+    const extra=S.jobs.filter(j=>!STARTER.some(s=>s[0].toLowerCase()===j.name.toLowerCase()));
+    const box=(name,j,area,def)=>{const n=j?used(j):0;return `<label class="chk grole"><input type="checkbox" data-grole="${esc(name)}" data-area="${area}" data-def="${def||''}" ${j?'checked':''} ${j&&n?'disabled':''}><span>${esc(name)}${j&&n?`<span class="muted" style="font-size:12px;display:block">${n} ${n===1?'person':'people'} · remove on the Settings tab</span>`:''}</span></label>`};
+    return `${mut('Check every job you schedule. Front and back of house both work.')}
+   ${AREAS.map(([a,al])=>`<div class="card gsec"><h2>${al}</h2><div class="groles">${STARTER.filter(s=>s[1]===a).map(s=>box(s[0],have(s[0]),a,s[2])).join('')}${extra.filter(j=>j.area===a).map(j=>box(j.name,j,a,'')).join('')}</div></div>`).join('')}
+   <form id="gaddjob" class="card gsec"><h2>Add your own</h2><div class="row" style="align-items:flex-end"><label style="flex:2 1 180px">Role name<input id="gjname" placeholder="e.g. Barback, Pizza cook"></label><label style="flex:1 1 150px">Area<select id="gjarea">${AREAS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label><button class="pri">+ Add role</button></div>
+   ${mut('Kinds of the same job, like Closer or Patio for Server, can be added on the Settings tab later.')}</form>`}
+  if(k==='staff'){const e=guide.edit?emp(guide.edit):null,me=emp(who);
+    const L=S.emps.slice().sort((a,b)=>(b.id===who)-(a.id===who));
+    return `${mut('Add everyone you schedule, including managers who work shifts. Sign-in codes come at the end.')}
+   <form id="gemp" class="card gsec"><h2>${e?'Edit '+esc(e.name):'Add a person'}</h2>
+    <label>Name<input id="gen" value="${esc(e?e.name:'')}" autocomplete="off" ${e?'':'placeholder="e.g. Sam R."'} required></label>
+    <fieldset style="border:0;padding:0;margin:0"><legend class="glabel">Job roles</legend>${S.jobs.length?`<div class="groles">${S.jobs.map(j=>`<label class="chk grole"><input type="checkbox" name="ger" value="${j.k}" ${e&&(e.roles||[]).includes(j.k)?'checked':''}>${esc(j.name)}</label>`).join('')}</div>`:`<div class="warnl">Add a job role first (step 3).</div>`}</fieldset>
+    <div class="row"><label style="flex:1 1 140px">Employment<select id="ges">${['Full-time','Part-time','Fill-in'].map(r=>`<option ${r===(e?e.status:'Part-time')?'selected':''}>${r}</option>`).join('')}</select></label><label style="flex:1 1 120px">Max shifts a week<input id="gem" type="number" min="0" max="14" value="${e?e.max:4}"></label></div>
+    ${e&&e.id===who?'':`<label class="chk"><input type="checkbox" id="gemgr" ${e&&e.mgr?'checked':''}> Manager access (builds the schedule and approves requests)</label>`}
+    <div class="row" style="justify-content:flex-end">${e?`<button type="button" data-act="gcancel">Cancel</button><button class="pri">Save</button>`:`<button class="pri">+ Add</button>`}</div></form>
+   <div class="card gsec"><h2>${S.emps.length} ${S.emps.length===1?'person':'people'}</h2><ul class="clist">${L.map(x=>`<li><div><b>${esc(x.name)}</b>${x.id===who?' <span class="ptag">You</span>':x.mgr?' <span class="ptag">Manager</span>':''}<div class="muted ${rolesOf(x).length?'':'warn'}" style="font-size:12px">${esc(rolesTxt(x))} · ${esc(x.status)} · up to ${x.max}</div></div><button data-act="gedit" data-id="${esc(x.id)}">Edit</button></li>`).join('')}</ul>${mut('To remove someone or set minimum shifts, use the Staff tab later.')}</div>`}
+  if(k==='avail'){const L=S.emps;if(!L.length)return `<div class="card">Add your staff first (step 4).</div>`;
+    const i=Math.min(guide.p||0,L.length-1),e=L[i],prev=L[i-1],od=openDays(),both=meals()==='both';
+    const val=d=>e.na.includes(d)?'off':(e.naP||{})[d]==='lunch'?'dinner':(e.naP||{})[d]==='dinner'?'lunch':'any';
+    const opts=both?[['any','Any shift'],['lunch','Lunch only'],['dinner','Dinner only'],['off',"Can't work"]]:[['any','Available'],['off',"Can't work"]];
+    return `<div class="warnbox" style="font-size:14px"><b style="color:var(--warn)">This step matters most.</b> Auto-fill uses it to keep people off days and shifts they can't work. It takes a while the first time, then only changes when someone's schedule does.</div>
+   <div class="card gsec"><div class="row" style="justify-content:space-between;flex-wrap:nowrap"><button data-act="gperson" data-id="${i-1}" ${i?'':'disabled'} aria-label="Previous person" style="padding:0 16px">‹</button>
+    <select data-gpick aria-label="Person" style="flex:1;min-width:0;font-weight:700">${L.map((x,j)=>`<option value="${j}" ${j===i?'selected':''}>${esc(x.name)} (${j+1} of ${L.length})</option>`).join('')}</select>
+    <button data-act="gperson" data-id="${i+1}" ${i<L.length-1?'':'disabled'} aria-label="Next person" style="padding:0 16px">›</button></div>
+    <div class="gav">${od.map(d=>`<div class="gavr"><b>${WDL[wdOf(d)]}</b><div class="gseg2" role="group" aria-label="${WDL[wdOf(d)]}">${opts.map(([v,l])=>`<button data-act="gav" data-id="${d}|${v}" class="${val(d)===v?(v==='off'?'gsel goff':'gsel'):''}" aria-pressed="${val(d)===v}">${l}</button>`).join('')}</div></div>`).join('')}</div>
+    <div class="row">${prev?`<button data-act="gsame">Same as ${esc(prev.name)}</button>`:''}<button data-act="gany">Can work any shift</button></div>
+    ${i<L.length-1?`<button class="pri" data-act="gperson" data-id="${i+1}">Next person: ${esc(L[i+1].name)} ›</button>`:mut('That\'s everyone. Tap Done below.')}
+    ${mut('Must-work and preferred shifts can be set for each person on the Staff tab.')}</div>`}
+  if(k==='needs'){const d=S.closed[floorDay]?(openDays()[0]??0):floorDay,dn=WDL[wdOf(d)],ps=mealPer();
+    if(!S.jobs.length)return `<div class="card">Add a job role first (step 3).</div>`;
+    const inp=(p,g)=>{const c=cell(d,p,g.k),canAuto=g.k===resK()&&p==='dinner',n=setVal(d,p,g.k);return `<td><input type="number" min="0" max="30" value="${n}" ${c.auto?'disabled':''} data-sf="n|${p}|${g.k}" aria-label="${dn} ${p} ${esc(g.many)} needed" style="width:72px">${canAuto?`<label class="chk" style="font-size:12px;margin-top:4px"><input type="checkbox" data-sf="a|${p}|${g.k}" ${c.auto?'checked':''}>From reservations</label>`:''}</td>`};
+    return `${mut('How many of each role does a shift need? Set one day, copy it, then adjust your busy days.')}
+   <div class="row" role="group" aria-label="Day" style="gap:6px">${openDays().map(i=>`<button data-fday="${i}" ${i===d?'class="pri"':''} style="padding:0 12px">${WDN[wdOf(i)]}</button>`).join('')}</div>
+   <div class="card gsec" style="padding:0;overflow:hidden"><div class="scroll"><table><thead><tr><th scope="col">${esc(dn)}</th>${ps.map(([p,pl])=>`<th scope="col">${pl}</th>`).join('')}</tr></thead>
+    <tbody>${GRP.map(g=>`<tr><th scope="row" style="font-size:14px">${esc(plu(g.name))}</th>${ps.map(([p])=>inp(p,g)).join('')}</tr>`).join('')}</tbody></table></div></div>
+   <div class="row"><button data-act="copyst" data-to="all">Copy ${esc(dn)} to every open day</button>${startDay()===1?`<button data-act="copyst" data-to="week">Copy to Mon–Fri</button>`:''}</div>
+   ${mut(`"From reservations" works out how many ${esc(grp(resK()).many)} you need from the Reservations tab.`)}`}
+  if(k==='done'){const chk=(ok,t,sub,btn)=>`<li class="gchk"><span class="${ok?'gok':'gwarn'}" aria-hidden="true">${ok?'✓':'!'}</span><div><b>${t}</b>${sub?`<div class="muted" style="font-size:13px">${sub}</div>`:''}${btn||''}</div></li>`;
+    const od=openDays(),empty=S.jobs.filter(j=>!S.emps.some(e=>rolesOf(e).includes(j.k))),noRole=S.emps.filter(e=>!rolesOf(e).length);
+    const short=[];for(const d of od)for(const [p,pl] of mealPer())for(const g of GRP){const n=setVal(d,p,g.k);if(!n)continue;const can=S.emps.filter(e=>rolesOf(e).includes(g.k)&&!naOf(e,d).includes(p)).length;if(can<n)short.push(`${WDN[wdOf(d)]} ${pl.toLowerCase()}: needs ${n} ${n===1?g.one:g.many}, ${can} can work`)}
+    const nocode=S.emps.filter(e=>e.id!==who&&codeState(e)==='none'&&!guide.demo);
+    const go=(s,l)=>` <button class="ghost glink" data-act="gstep" data-id="${s}">${l}</button>`;
+    return `<ul class="gchks">
+    ${chk(od.length,`Open ${od.length} day${od.length===1?'':'s'} a week`,od.map(d=>WDN[wdOf(d)]).join(', '))}
+    ${chk(true,'Shift times',mealPer().map(([p,pl])=>`${pl} at ${esc(stTime(p))}`).join(' · '))}
+    ${Object.keys(S.hours||{}).length?chk(true,'Store hours','Shown on the Today screen'):`<li class="gchk"><span class="gskip" aria-hidden="true">–</span><div><b>Store hours</b><div class="muted" style="font-size:13px">Not added. That's fine, they're optional.</div></div></li>`}
+    ${chk(S.jobs.length&&!empty.length,`${S.jobs.length} job role${S.jobs.length===1?'':'s'}`,empty.length?`Nobody has ${esc(empty.map(j=>j.name).join(', '))} yet.`+go(3,'Add people'):'')}
+    ${chk(S.emps.length>1&&!noRole.length,`${S.emps.length} ${S.emps.length===1?'person':'people'}`,S.emps.length<2?'Only you so far.'+go(3,'Add staff'):noRole.length?`No role yet: ${esc(noRole.map(e=>e.name).join(', '))}.`+go(3,'Fix'):'')}
+    ${chk(availSet(),'Availability',availSet()?'':'Not set yet. Auto-fill may schedule people when they can\'t work.',availSet()?'':`<div style="margin-top:6px"><button class="pri" data-act="gstep" data-id="4">Add availability</button></div>`)}
+    ${chk(needsSet()&&!short.length,'Staffing needs',!needsSet()?'None set, so Auto-fill won\'t add any shifts.'+go(5,'Set needs'):short.length?`Not enough people:<br>${short.slice(0,5).map(esc).join('<br>')}${short.length>5?`<br>and ${short.length-5} more`:''}`:'')}
+    </ul>
+    ${nocode.length?`<div class="card gsec"><h2>Sign-in codes</h2>${mut('Each person gets a temporary code to sign in the first time, then picks their own. Codes can\'t be looked up later, so give them out as you make them.')}<ul class="clist">${nocode.map(e=>`<li><b>${esc(e.name)}</b><button data-act="gcode" data-id="${esc(e.id)}">Give a code</button></li>`).join('')}</ul></div>`:''}
+    ${remote?`<div class="card gsec"><h2>Staff link</h2>${mut('Staff open this link on their phone, then sign in with their code.')}<div class="row"><button data-act="copylink">Copy staff link</button></div></div>`:''}
+    ${narrow.matches?`<div class="notice">To try Auto-fill, open Beekashift on a tablet or computer.</div>`:''}`}
+  return '';
+}
+function guideView(){
+  const i=guide.step,[k,title]=GSTEPS[i],last=i===GSTEPS.length-1;
+  const next=k==='roles'&&!S.jobs.length?`<button class="pri" disabled>Add a role to go on</button>`:k==='avail'?`<button class="pri" data-act="gnext">${narrow.matches?'Done':'Done with availability'}</button>`:last?'':`<button class="pri" data-act="gnext">Next</button>`;
+  return `<div class="guide"><header class="ghead"><div><div class="sub">${guide.demo?'Demo · ':''}Set up Beekashift · Step ${i+1} of ${GSTEPS.length}</div><h1>${esc(title)}</h1></div><button class="ghost" data-act="gexit" style="min-height:40px">${last?'Close':'Save and exit'}</button></header>
+  <nav class="gdots" aria-label="Setup steps">${GSTEPS.map(([,t],j)=>`<button data-act="gstep" data-id="${j}" class="${j===i?'on':j<i?'past':''}" aria-label="Step ${j+1}: ${esc(t)}" ${j===i?'aria-current="step"':''}></button>`).join('')}</nav>
+  <div class="gmain">${guideBody(k)}</div>
+  <footer class="gfoot">${i?`<button data-act="gstep" data-id="${i-1}">‹ Back</button>`:'<span></span>'}<span class="row" style="gap:8px;justify-content:flex-end">${k==='hours'?`<button class="ghost" data-act="gnext">${narrow.matches?'Skip hours':'Skip store hours'}</button>`:''}${k==='avail'?`<button class="ghost" data-act="gskipav">${narrow.matches?'Skip':'Skip for now'}</button>`:''}${last?`${narrow.matches?'':`<button data-act="gauto">Try Auto-fill on next week</button>`}<button class="pri" data-act="gfinish">Finish</button>`:next}</span></footer></div>`;
+}
+function guideRole(name,area,def,on){
+  const j=S.jobs.find(x=>x.name.toLowerCase()===name.toLowerCase());
+  if(on&&!j){const used=new Set(S.jobs.map(x=>x.c));let c=0;while(used.has(c)&&c<10)c++;if(c>=10)c=S.jobs.length%10;
+    const k=def&&!S.jobs.some(x=>x.k===def)?def:'J'+uid();const alt=k==='SERVER'?[{k:'CLOSER',name:'Closer'},{k:'PATIO',name:'Patio'}].filter(a=>!S.jobs.some(x=>(x.alt||[]).some(b=>b.k===a.k))):[];
+    S.jobs.push({k,name,area,c,alt});if(k==='SERVER'&&!S.jobs.some(x=>x.k===S.rules.resJob))S.rules.resJob='SERVER'}
+  else if(!on&&j){if(S.emps.some(e=>rolesOf(e).includes(j.k)))return;S.posNames[j.k]=j.name;S.jobs=S.jobs.filter(x=>x!==j);if(S.rules.resJob===j.k)S.rules.resJob=(S.jobs.find(x=>x.k==='SERVER')||S.jobs[0]||{}).k}
+  refreshJobs();save();render();
+}
+function guideEmp(f){
+  const name=f.gen.value.trim().replace(/\s+/g,' ');if(!name){toast('Type a name');return}
+  const roles=[...f.querySelectorAll('[name=ger]:checked')].map(x=>x.value);if(!roles.length){toast('Pick at least one role');return}
+  const e=guide.edit?emp(guide.edit):null;
+  if(S.emps.some(x=>x!==e&&x.name.toLowerCase()===name.toLowerCase())){toast(`${name} is already on the list`);return}
+  const v={name,roles,status:f.ges.value,max:Math.max(0,Math.min(14,+f.gem.value||0))};if(f.gemgr)v.mgr=f.gemgr.checked;
+  if(e)Object.assign(e,v);else S.emps.push({id:uid(),na:[],naP:{},mgr:false,...v});
+  guide.edit=null;save();toast(e?'Saved':`${name} added`);render();if(!e)document.getElementById('gen')?.focus();
+}
+function guideAv(d,v){
+  const e=S.emps[Math.min(guide.p||0,S.emps.length-1)];if(!e)return;
+  e.na=(e.na||[]).filter(x=>x!==d);e.naP=e.naP||{};delete e.naP[d];
+  if(v==='off')e.na.push(d);else if(v==='lunch')e.naP[d]='dinner';else if(v==='dinner')e.naP[d]='lunch';
+  save();render();
 }
 function codeCard(){return `<div class="card ccard"><h2>Sign-in code</h2><div class="muted" style="font-size:14px">Pick a new 4-digit code any time. Only you will know it.</div><div class="row"><button data-act="chcode">Change my code</button></div></div>`}
 function notifCard(){
@@ -641,6 +784,28 @@ async function staffAct(a,body,okMsg){
   catch(e){toast('Couldn\'t reach the schedule. Check your connection and try again.')}
   render();
 }
+// A brand-new workplace: only the manager who set it up, then the setup guide
+function freshData(name,c){
+  const s=seed();
+  s.emps=[{id:'m'+uid(),name,roles:[],status:'Full-time',max:5,na:[],naP:{},mgr:true,code:c}];
+  s.jobs=[];s.shifts={};s.posted={};s.postedAt='';s.dirty=false;delete s.weeks;delete s.wk;
+  s.res=[];s.open=[];s.off=[];s.pickup=[];s.closedDates=[];s.posNames={};
+  s.staffing={};for(let d=0;d<7;d++)s.staffing[d]={lunch:{},dinner:{}};
+  s.rules.walk=[0,0,0,0,0,0,0];s.setup={step:0};delete s.hours;
+  return s;
+}
+async function newWorkplace(name){
+  let c='';for(let n=0;n<50&&!c;n++){const x=String(1000+Math.floor(Math.random()*9000));if(!WEAK(x))c=x}
+  const keep=S;const d=JSON.parse(JSON.stringify(migrate(freshData(name,c))));S=keep;
+  modal.busy=true;modal.err='';render();
+  try{const r=await api('init',{data:scrub(d)});
+    if(!r.ok){modal.busy=false;modal.err=r.msg||(r.err==='already_set_up'?'This workplace is already set up. Sign in with your code.':'Setup failed.');if(r.err==='already_set_up')modal=null;render();return}
+    modal=null;S=remoteBlank();
+    const l=await api('login',{code:c});
+    if(l.ok&&l.mustSet){token=l.token;who=l.me;pickMode={step:1,first:'',why:'new'};errMsg='';render();return}
+    toast('Your workplace is ready. Sign in to continue.');render()}
+  catch(e){if(modal){modal.busy=false;modal.err='Couldn\'t reach your Google script.'}render()}
+}
 async function initWith(d){
   try{const r=await api('init',{data:d});if(r.ok){modal=null;S=remoteBlank();toast('All set. Sign in with a manager code from that data.')}else{modal.err=r.msg||(r.err==='already_set_up'?'This workplace is already set up. Sign in with your code.':'Setup failed.');if(r.err==='already_set_up')modal=null}}
   catch(e){modal.err='Couldn\'t reach your Google script.'}
@@ -806,7 +971,7 @@ function loginView(){
   <div class="login-week">${remote?`<div><p class="wk" style="font-size:28px">Sign in to see your schedule.</p><p style="margin-top:12px">Connected to your workplace.</p></div>`:`<div><p style="font-weight:600;color:#9FD3CC;margin-bottom:10px">${S.wk===wkOf(todayIso())?'This week':'Schedule week'}</p><div class="wk">${(()=>{const open=DATES.filter((_,i)=>!isClosed(i));return open.length?`${dLabel(open[0])} –<br>${dLabel(open[open.length-1])}`:wkLabel()})()}</div>
   <p style="margin-top:12px">${S.postedAt?`Schedule posted ${esc(S.postedAt)}.`:'Schedule not posted yet.'} ${(()=>{const n=S.open.filter(o=>o.status==='open').length;return n?`${n} open shift${n===1?'':'s'} to pick up.`:''})()}</p></div>`}</div>
   <p class="login-help" style="font-size:13px">Forgot your code? Ask a manager for a temporary code.<br>${remote?'Too many wrong tries pauses sign-in for a few minutes.':'5 wrong tries locks this device for 30 seconds.'}</p></div>
-  <div class="lmain"><div style="text-align:center"><h1 style="font-size:32px">${pickMode?(pickMode.step===1?(pickMode.why==='change'?'Pick a new code':'Pick your own code'):'Enter it again'):'Enter your code'}</h1><div class="sub" style="margin-top:6px">${pickMode?(pickMode.step===1?(pickMode.why==='change'?'Choose 4 digits you\'ll remember.':'Your manager gave you a temporary code. Choose 4 digits only you will know.')+' Nothing easy like 1234 or 1111.':'Type the same 4 digits to confirm.'):'Your manager gives you a 4-digit code.'}</div></div>
+  <div class="lmain"><div style="text-align:center"><h1 style="font-size:32px">${pickMode?(pickMode.step===1?(pickMode.why==='change'?'Pick a new code':'Pick your own code'):'Enter it again'):'Enter your code'}</h1><div class="sub" style="margin-top:6px">${pickMode?(pickMode.step===1?(pickMode.why==='change'?'Choose 4 digits you\'ll remember.':(pickMode.why==='new'?'Your workplace is ready. Choose 4 digits you\'ll use to sign in.':'Your manager gave you a temporary code. Choose 4 digits only you will know.'))+' Nothing easy like 1234 or 1111.':'Type the same 4 digits to confirm.'):'Your manager gives you a 4-digit code.'}</div></div>
   <div class="dots ${errMsg&&!locked?'shake':''}" role="img" aria-label="${code.length} of 4 digits entered">${[0,1,2,3].map(i=>`<span class="${i<code.length?'on':''}"></span>`).join('')}</div>
   <div class="err" id="err">${checking?'<span class="muted">Checking…</span>':locked?`Too many tries. Try again in ${left}s.`:esc(errMsg)}</div>
   <div class="pad">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}" ${locked?'disabled':''}>${n}</button>`).join('')}
@@ -814,7 +979,7 @@ function loginView(){
   <button class="ghost" data-k="b" aria-label="Delete last digit" ${locked?'disabled':''}>⌫</button></div>
   <div class="sub kbd">On a computer, you can type your code on the keyboard.</div>
   ${pickMode?`<div style="text-align:center"><button class="ghost" data-act="pickcancel" style="min-height:40px;text-decoration:underline">${pickMode.why==='change'?'Cancel':'Sign out'}</button></div>`:''}
-  ${pickMode?'':inClaude?'':remote?'':`<div class="demo">This is a demo with sample data, saved only on this device. Try code <b>1111</b> (manager) or <b>2001</b>.<br><button class="ghost" data-act="connect" style="min-height:36px;color:var(--acc);text-decoration:underline;font-size:13px">Connect your workplace</button></div>`}
+  ${pickMode?'':inClaude?'':remote?'':`<div class="demo">This is a demo with sample data, saved only on this device. Try code <b>1111</b> (manager) or <b>2001</b>.<br><button class="ghost" data-act="demoguide" style="min-height:36px;color:var(--acc);text-decoration:underline;font-size:13px">Try the setup guide</button> · <button class="ghost" data-act="connect" style="min-height:36px;color:var(--acc);text-decoration:underline;font-size:13px">Connect your workplace</button></div>`}
   <div class="foot" style="font-size:12px">By signing in, you agree to the <button data-act="legal" data-id="terms" style="font-size:12px">Terms of Use</button> and <button data-act="legal" data-id="privacy" style="font-size:12px">Privacy Policy</button>. Questions? <a href="${FEEDBACK}" target="_blank" rel="noopener" style="font-size:12px">Send feedback</a><div class="copy">${COPY}</div></div>
   </div></div>`;
 }
@@ -851,11 +1016,12 @@ function mgrApp(){
   const p=pending();
   if(narrow.matches){
     if(!['today','req','team','me','mset','backups'].includes(tab))tab='today';
-    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['mset','Settings']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?todayView():tab==='me'?myWeek(emp(who)):tab==='mset'?phoneSettings():tab==='backups'?`<div><button class="ghost" data-tab="mset" style="min-height:40px;padding:0 4px">‹ Settings</button></div>`+backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div style="margin-top:6px"><button data-act="donate" class="donl"><span aria-hidden="true">♥</span> Donate</button></div><div class="copy">${COPY}</div></div></main>`;
+    return topBar([['today','Today'],['req','Requests',p],['team','Chat',boardUnread()],['me','My shifts'],['mset','Settings']])+`<main><div class="notice">To build or edit the schedule, open Beekashift on a tablet or computer. Here you can view the day and approve requests.</div>${tab==='today'?setupCard()+todayView():tab==='me'?myWeek(emp(who)):tab==='mset'?phoneSettings():tab==='backups'?`<div><button class="ghost" data-tab="mset" style="min-height:40px;padding:0 4px">‹ Settings</button></div>`+backupView():tab==='team'?teamView():reqView()}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div style="margin-top:6px"><button data-act="donate" class="donl"><span aria-hidden="true">♥</span> Donate</button></div><div class="copy">${COPY}</div></div></main>`;
   }
   if(tab==='today')tab='sched';
   const body={team:teamView,backups:backupView,settings:settingsView,sched:schedView,req:reqView,staffing:staffingView,floor:floorView,staff:staffView,me:()=>`<div style="max-width:720px;width:100%;margin:0 auto;display:flex;flex-direction:column;gap:18px">${myWeek(emp(who))}</div>`}[tab]();
-  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Chat',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div style="margin-top:6px"><button data-act="donate" class="donl"><span aria-hidden="true">♥</span> Donate</button></div><div class="copy">${COPY}</div></div></main>`;
+  const sc=tab==='sched'?setupCard():'';
+  return topBar([['sched','Schedule'],['req','Requests',p],['staff','Staff'],['staffing','Staffing needs'],['floor','Reservations'],['team','Chat',boardUnread()],['me','My shifts'],['settings','Settings'],['backups','Backups']])+`<main>${sc}${body}<div class="foot"><button data-act="legal" data-id="privacy">Privacy Policy</button> · <button data-act="legal" data-id="terms">Terms of Use</button> · <a href="${FEEDBACK}" target="_blank" rel="noopener">Send feedback</a><div style="margin-top:6px"><button data-act="donate" class="donl"><span aria-hidden="true">♥</span> Donate</button></div><div class="copy">${COPY}</div></div></main>`;
 }
 function coverage(){
   return `<section class="days" aria-label="Coverage by day">${DAYS.map((l,d)=>{
@@ -960,7 +1126,7 @@ function todayView(){
   ${mgr?`<div class="card"><div style="display:flex;flex-direction:column;gap:4px;font-size:14px">${dayLines(d,src)}</div></div>`:''}
   ${PER.map(([p,pl])=>{const l=on.filter(o=>perOf(o.x.t)===p);return l.length?`<div class="card" style="padding:12px 16px"><h2 style="font-size:17px">${pl} <span class="muted" style="font-weight:400;font-size:14px">· ${l.length} ${l.length===1?'person':'people'}</span></h2><div class="list" style="margin-top:4px">${l.map(row).join('')}</div></div>`:''}).join('')||'<div class="card muted">Nobody is on the posted schedule this day.</div>'}`;
   const dnote=hasDraft?(showDraft?`<div class="notice" style="display:flex;flex-direction:column;gap:8px"><span><b>Draft.</b> Staff can't see this version of the week of ${wkLabel()} yet.</span><div class="row" style="gap:6px"><button class="pri" data-act="askpost" data-id="${S.wk}" style="min-height:40px">Post this week</button><button data-act="hidedraft" style="min-height:40px">Show what staff see</button></div></div>`:`<div class="notice">This week has changes staff can't see yet. <button class="ghost" data-act="seedraft" data-id="${S.wk}" style="min-height:32px;padding:0 4px;color:inherit;text-decoration:underline">See the draft</button></div>`):'';
-  return `${mgr&&narrow.matches&&!showDraft?unpostedCard():''}<div><div class="sub">${rel}${showDraft?' · draft':''}</div><h1 style="font-size:28px">${dLong(date)}</h1></div>${nav}${dnote}${body}
+  return `${mgr&&narrow.matches&&!showDraft?unpostedCard():''}<div><div class="sub">${rel}${showDraft?' · draft':''}</div><h1 style="font-size:28px">${dLong(date)}</h1>${!isClosed(d)&&hoursOn(dOf(date).getDay())?`<div class="sub">Open ${hoursOn(dOf(date).getDay())}</div>`:''}</div>${nav}${dnote}${body}
   ${mgr?`<div class="card"><b>${pending()} request${pending()===1?'':'s'} waiting</b><div style="margin-top:8px"><button class="pri" data-tab="req">Review requests</button></div></div>`:''}`;
 }
 function floorView(){
@@ -1091,7 +1257,8 @@ function settingsView(){
    <tbody>${AREAS.map(([a,al])=>{const js=S.jobs.filter(j=>j.area===a);return js.length?`<tr class="areah"><th colspan="5" scope="colgroup">${al}</th></tr>`+js.map(j=>`<tr><td><input data-job="name|${j.k}" value="${esc(j.name)}" aria-label="Role name" class="${pcls(j.k)}" style="width:100%;font-weight:600"></td><td><select data-job="area|${j.k}" aria-label="Area for ${esc(j.name)}" style="width:100%">${AREAS.map(([v,l])=>`<option value="${v}" ${v===j.area?'selected':''}>${l}</option>`).join('')}</select></td><td><input data-job="alt|${j.k}" value="${esc((j.alt||[]).map(x=>x.name).join(', '))}" placeholder="None" aria-label="Variations of ${esc(j.name)}" style="width:100%"></td><td>${used(j.k)}</td><td><button class="ghost" data-act="deljob" data-id="${j.k}" aria-label="Remove ${esc(j.name)}" style="color:var(--warn);padding:0 10px">Remove</button></td></tr>`).join(''):''}).join('')}</tbody></table></div>
    <form id="addjob" class="row" style="align-items:flex-end;border-top:1px solid var(--line);padding-top:12px"><label style="flex:2 1 180px">New role<input id="jname" placeholder="e.g. Line cook, Prep, Barback"></label><label style="flex:1 1 150px">Area<select id="jarea">${AREAS.map(([v,l])=>`<option value="${v}">${l}</option>`).join('')}</select></label><button class="pri">+ Add role</button></form>
    <div class="muted" style="font-size:13px">After adding a role, give it to people on the Staff tab and set how many you need on the Staffing needs tab.</div></div>
-  <aside class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Your week</h2>
+  <aside class="side"><div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Setup guide</h2><div class="muted" style="font-size:13px">Walk through your week, roles, staff, availability and staffing needs step by step. It starts with what you have now.</div><div class="row"><button class="pri" data-act="rguide">Run setup guide</button></div></div>
+   <div class="card" style="display:flex;flex-direction:column;gap:10px"><h2 style="font-size:19px">Your week</h2>
    <label>Week starts on<select data-sf="wstart">${WDL.map((n,i)=>`<option value="${i}" ${i===startDay()?'selected':''}>${n}</option>`).join('')}</select></label>
    <div class="muted" style="font-size:13px;margin-top:-4px">Each week runs 7 days from this day. Changing it keeps every shift on its date.</div>
    <label>Dinner shifts start at<input data-sf="dinnerAt" value="${esc(S.rules.dinnerAt||'3:00')}" style="width:110px"></label>
@@ -1213,9 +1380,9 @@ function modalView(){
     ${modal.err?`<div class="warnl">${esc(modal.err)}</div>`:''}
     <div class="row" style="justify-content:flex-end"><button type="button" data-act="close">Cancel</button><button class="pri" ${modal.busy?'disabled':''}>${modal.busy?'Checking…':'Connect'}</button></div></form></div>`}
   if(modal.type==='setup'){
-    return `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Set up your workplace"><div><h2 style="font-size:22px">Set up your workplace</h2><div class="sub">Your Google script works, but it doesn't have any data yet. Choose how to start.</div></div>
+    return `<div class="overlay"><div class="modal" role="dialog" aria-modal="true" aria-label="Set up your workplace"><div><h2 style="font-size:22px">Set up your workplace</h2><div class="sub">Your Google script works, but it doesn't have any data yet. Start a new workplace, or bring one over from a backup file.</div></div>
     <div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Upload a backup file</b><div class="muted" style="font-size:13px">Use a file from Backups › Download backup file in the Claude version, or from another device.</div><label>Backup file<input type="file" id="setupf" accept=".json,application/json,text/plain"></label></div>
-    <div class="card" style="display:flex;flex-direction:column;gap:8px"><b>Start with sample data</b><div class="muted" style="font-size:13px">Sample staff to replace with your own. Sign in with 1111 to start, then change that code on the Staff tab.</div><button data-act="setupdemo">Start with sample data</button></div>
+    <form id="gnew" class="card" style="display:flex;flex-direction:column;gap:8px"><b>Start with the setup guide</b><div class="muted" style="font-size:13px">A new, empty workplace. The guide walks you through your week, job roles, staff, availability and staffing needs.</div><label>Your name<input id="gnname" autocomplete="off" placeholder="e.g. Robin G." required></label><button class="pri" ${modal.busy?'disabled':''}>${modal.busy?'Setting up…':'Start setup'}</button></form>
     ${modal.err?`<div class="warnl">${esc(modal.err)}</div>`:''}
     <div class="row" style="justify-content:flex-end"><button data-act="setupcancel">Cancel</button></div></div></div>`}
   if(modal.type==='wkimport'){const P=modal.P;
@@ -1288,13 +1455,20 @@ function placeAd(){
   document.getElementById('adslot').append(ins);
   try{(window.adsbygoogle=window.adsbygoogle||[]).push({})}catch(e){}
 }
+let rendering=false,rerender=false;
 function render(){
+  if(rendering){rerender=true;return}rendering=true;try{render0()}finally{rendering=false}
+  if(rerender){rerender=false;render()}
+}
+function render0(){
   if(S.open.some(o=>o.date&&o.date<todayIso())){S.open=S.open.filter(o=>!(o.date&&o.date<todayIso()));save()}
   if(!S.emps.every(e=>!e.code))hashLocalCodes();
   if(!pickMode&&who!==boardFor){boardFor=who;bDraft='';BOARD=[];if(who)boardDo('board').then(ok=>{if(ok&&!modal)render()})}
   if(who&&tab==='team')markSeen();
   const focusId=document.activeElement?.id;
-  app.innerHTML=(who&&!pickMode?(emp(who)?.mgr?mgrApp():empApp()):loginView())+modalView();
+  if(who&&!pickMode&&emp(who)?.mgr&&!guide&&guideAutoFor!==who){guideAutoFor=who;if(S.setup&&!S.setup.done)guide={step:S.setup.step||0,p:0}}
+  if(guide&&!(who&&!pickMode&&emp(who)?.mgr))guide=null;
+  app.innerHTML=(who&&!pickMode?(emp(who)?.mgr?(guide?guideView():mgrApp()):empApp()):loginView())+modalView();
   if(focusId)document.getElementById(focusId)?.focus();
   placeAd();
 }
@@ -1329,13 +1503,31 @@ app.addEventListener('click',ev=>{
   const A={
     lock(){dayAt=null;document.querySelector('.toast')?.remove();if(remote){signOutRemote();return}pickMode=null;who=null;code='';modal=null;errMsg='';render()},
     close(){modal=null;render()},
+  gopen(){guide={step:id==='avail'?4:(S.setup&&S.setup.step)||0,p:0};render();window.scrollTo(0,0)},
+  rguide(){guide={step:0,p:0,rerun:true};render();window.scrollTo(0,0)},
+  demoguide(){const m=S.emps.find(e=>e.mgr);if(!m)return;who=m.id;tab=narrow.matches?'today':'sched';guide={step:0,p:0,demo:true};guideAutoFor=who;render()},
+  gstep(){guideGo(+id)},
+  gnext(){if(GSTEPS[guide.step][0]==='avail'&&S.setup){S.setup.avail=true}guideGo(guide.step+1)},
+  gskipav(){modal={type:'confirm',title:'Skip availability?',body:"Auto-fill uses availability to keep people off days and shifts they can't work. Without it, Auto-fill may schedule people when they can't come in, and you'll have to fix those shifts by hand. You can add it later from the setup guide or the Staff tab.",act:'gskipok',btn:'Skip for now',no:'Go back and add it'};render()},
+  gskipok(){modal=null;guideGo(guide.step+1)},
+  gexit(){guide=null;render();window.scrollTo(0,0)},
+  gfinish(){if(S.setup&&!guide.demo){S.setup.done=true;save()}guide=null;toast(availSet()?'Setup finished':'Setup finished. Add availability when you can.');render();window.scrollTo(0,0)},
+  gauto(){if(S.setup&&!guide.demo){S.setup.done=true;save()}guide=null;tab='sched';goWeek(addD(wkOf(todayIso()),7));A.autofill()},
+  gedit(){guide.edit=id;render();document.getElementById('gen')?.focus()},
+  gcancel(){guide.edit=null;render()},
+  gperson(){guide.p=+id;render()},
+  gav(){const [d,v]=id.split('|');guideAv(+d,v)},
+  gsame(){const i=guide.p||0,a=S.emps[i],b=S.emps[i-1];if(!a||!b)return;a.na=[...(b.na||[])];a.naP={...(b.naP||{})};save();toast(`Copied from ${b.name}`);render()},
+  gany(){const e=S.emps[guide.p||0];if(!e)return;e.na=[];e.naP={};save();render()},
+  gcode(){issueTmp(id)},
+  ghrcopy(){S.hours=S.hours||{};const od=openDays();const h=(S.hours||{})[wdOf(od[0])];if(!h||!h[0]||!h[1]){toast(`Set ${WDL[wdOf(od[0])]}'s hours first`);return}od.forEach(d=>{S.hours[wdOf(d)]=[...h]});save();toast('Copied to every open day');render()},
+  ghrclear(){S.hours={};save();render()},
     printopt(){modal={type:'print'};render()},
     connect(){modal={type:'connect'};render();document.getElementById('connurl')?.focus()},
     async copylink(){try{await navigator.clipboard.writeText(staffLink());toast('Staff link copied. Send it to your team.')}catch(e){modal={type:'confirm',title:'Staff link',body:staffLink(),act:'close',btn:'Done'};render()}},
     disconnect(){modal={type:'confirm',title:'Disconnect this device?',body:'This device stops showing your workplace and goes back to the demo. Nothing is deleted from your Google Drive. You can reconnect with the staff link.',act:'dodisconnect',btn:'Disconnect'};render()},
     dodisconnect(){signOutRemote();try{localStorage.removeItem(SKEY)}catch(e){}linkInUrl(null);srv=null;remote=false;modal=null;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.emps)S=seed();S=migrate(S);toast('Disconnected');render()},
     setupcancel(){modal=null;srv=null;remote=false;linkInUrl(null);try{localStorage.removeItem(SKEY)}catch(e){}try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}if(!S||!S.emps)S=seed();S=migrate(S);render()},
-    async setupdemo(){await initWith(scrub(JSON.parse(JSON.stringify(migrate(seed())))))},
     async printdl(){const f=document.getElementById('printf');const {css,body}=printDoc(f.querySelector('[name=pv]:checked')?.value!=='posted',f.pall.checked);const html=`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>Schedule ${esc(wkLabel())}</title><style>${css}</style></head><body>${body}<script>window.onload=()=>window.print()<\/script></body></html>`;try{await saveFile(`beekashift-schedule-${S.wk}.html`,html,'text/html');toast('Saved. Open the file to print it.')}catch(e){toast(e?.code==='declined'?'Download canceled':"Couldn't save the file here.")}},
     legal(){modal={type:'legal',doc:id};render();document.querySelector('.modal')?.scrollTo(0,0)},
     post(){if(!S.dirty&&S.postedAt)return;S.posted=JSON.parse(JSON.stringify(S.shifts));const n=new Date();S.postedAt=n.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'})+' · '+n.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});S.dirty=false;save();toast('Schedule posted. Staff now see the new week.');render()},
@@ -1417,6 +1609,9 @@ app.addEventListener('click',ev=>{
 function keepEmpForm(){const f=document.getElementById('empf');if(!f)return;const e=modal.e;e.name=f.en.value;e.roles=[...f.querySelectorAll('[name=er]:checked')].map(x=>x.value);e.status=f.es.value;e.max=+f.em.value||0;e.min=Math.max(0,Math.min(+f.emin.value||0,e.max));e.mgr=f.emgr.checked;modal.pick=f.epick.checked;e.na=[];e.naP={};f.querySelectorAll('select[name=na]').forEach(s=>{const d=+s.dataset.d;if(s.value==='all day')e.na.push(d);else if(s.value)e.naP[d]=s.value});e.must={};f.querySelectorAll('input[name=must]:checked').forEach(c=>{const d=+c.dataset.d;(e.must[d]=e.must[d]||[]).push(c.value)});e.pref={};f.querySelectorAll('input[name=pref]:checked').forEach(c=>{const d=+c.dataset.d;(e.pref[d]=e.pref[d]||[]).push(c.value)})}
 app.addEventListener('submit',async ev=>{
   ev.preventDefault();const f=ev.target;
+  if(f.id==='gemp'){guideEmp(f);return}
+  if(f.id==='gaddjob'){const name=f.gjname.value.trim().replace(/\s+/g,' ');if(!name){toast('Type a name for the role');return}if(S.jobs.some(j=>j.name.toLowerCase()===name.toLowerCase())){toast(`There's already a ${name} role`);return}guideRole(name,f.gjarea.value,'',true);toast(`${name} added`);document.getElementById('gjname')?.focus();return}
+  if(f.id==='gnew'){const name=f.gnname.value.trim().replace(/\s+/g,' ');if(!name)return;await newWorkplace(name);return}
   if(f.id==='adds'){const tm=f.st.value.trim();if(!tm)return;modal.list.push({t:tm,p:f.sp.value});render()}
   if(f.id==='printf'){const {css,body}=printDoc(f.querySelector('[name=pv]:checked')?.value!=='posted',f.pall.checked);const pa=document.getElementById('printarea');pa.innerHTML=`<style>${css}</style>${body}`;modal=null;render();setTimeout(()=>{try{window.print()}catch(e){toast("Printing isn't available here. Use Download to print.")}},50);return}
   if(f.id==='connf'){const id=srvId(f.connurl.value);if(!id){modal.err="That doesn't look like a Google Apps Script web app URL. It should look like https://script.google.com/macros/s/…/exec";render();return}modal.busy=true;modal.err='';render();
@@ -1434,6 +1629,12 @@ app.addEventListener('input',ev=>{if(ev.target.id==='bmsg'){bDraft=ev.target.val
 app.addEventListener('change',async ev=>{
   if(ev.target.dataset?.pp){const k=ev.target.dataset.pp,v=ev.target.checked;PUSHST.prefs[k]=v;try{const r=await api('pushprefs',{token2:devTok(),prefs:{[k]:v}});if(r.ok)PUSHST.prefs=r.prefs;else throw 0}catch(e){PUSHST.prefs[k]=!v;toast("Couldn't save that. Try again.");render()}return}
   const t=ev.target;
+  if(guide&&emp(who)?.mgr){const g=t.dataset;
+    if(g.gopen!==undefined){const d=+g.gopen;if(!t.checked&&openDays().length<2){toast('Keep at least one open day');t.checked=true;return}S.closed[d]=!t.checked;save();render();return}
+    if(g.gmeal){S.rules.meals=g.gmeal;save();render();return}
+    if(g.ghr){const [wd,i]=g.ghr.split('|');S.hours=S.hours||{};const h=S.hours[wd]||['',''];h[+i]=t.value;if(h[0]||h[1])S.hours[wd]=h;else delete S.hours[wd];save();return}
+    if(g.grole){guideRole(g.grole,g.area,g.def,t.checked);return}
+    if(g.gpick!==undefined){guide.p=+t.value;render();return}}
   if(modal?.type==='cell'&&(t.dataset.et!==undefined||t.dataset.ep!==undefined)){const i=+(t.dataset.et??t.dataset.ep);if(t.dataset.et!==undefined){const v=t.value.trim();if(/^\d{1,2}:\d{2}$/.test(v))modal.list[i].t=v;else{toast('Use a time like 4:30');t.value=modal.list[i].t;return}}else modal.list[i].p=t.value;render();return}
   if(t.dataset.ap!==undefined&&modal?.type==='auto'){modal.plan[+t.dataset.ap].on=t.checked;const b=document.querySelector('[data-act=applyauto]');const n=modal.plan.filter(x=>x.on).length;if(b){b.textContent=`Add ${n} shift${n===1?'':'s'}`;b.disabled=!n}return}
   if(t.id==='addpick'&&t.value&&emp(who)?.mgr){S.pickup.push(t.value);save();toast(emp(t.value).name+' added to the pickup list');render();return}
