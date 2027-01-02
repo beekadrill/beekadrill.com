@@ -7,6 +7,9 @@
      <section data-articles="last-call" hidden><h2>Articles</h2><ul></ul></section>     the newest 3 about that app
      <section data-articles="all" data-max="4">...</section>                            the newest 4 about anything
    Add data-blank to open them in a new window, as the installed apps do.
+   Inside an app, use one small link in the row at the bottom (with About and Privacy) instead of a list:
+     <a data-articles-link="beekadrive" href="help/#articles" target="_blank" rel="noopener" hidden>Articles</a>
+   Never put it on a working screen. It stays hidden until there's an article about that app, or when offline.
    A hidden section appears once there is something to show. If the page can't be read, whatever was there stays. */
 (function(){
   'use strict';
@@ -31,9 +34,14 @@
       hit.forEach(function(p){var li=document.createElement('li'),a=document.createElement('a');a.href=p.url;a.textContent=p.title;if('blank' in box.dataset){a.target='_blank';a.rel='noopener'}li.appendChild(a);ul.appendChild(li)});
       if(more)ul.appendChild(more);
       box.hidden=false;
+      if(box.id&&location.hash==='#'+box.id)box.scrollIntoView();
     }).catch(function(){});
   }
-  function run(root){(root||document).querySelectorAll('[data-articles]').forEach(fill)}
+  function link(a){
+    if(navigator.onLine===false)return;
+    load().then(function(all){a.hidden=!all.some(function(p){return p.apps.indexOf(a.dataset.articlesLink)>=0})}).catch(function(){});
+  }
+  function run(root){var r=root||document;r.querySelectorAll('[data-articles]').forEach(fill);r.querySelectorAll('[data-articles-link]').forEach(link)}
   window.beekaArticles=run;   /* for apps that draw their screens later */
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){run()});else run();
 })();
