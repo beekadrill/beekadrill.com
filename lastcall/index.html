@@ -325,12 +325,34 @@ body.kpOpen{padding-bottom:260px}
 #welcome .wtip{border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:8px;display:grid;gap:8px}#welcome .wtip .in{min-height:44px;border:1px solid var(--line);border-radius:10px;background:var(--card);padding:0 10px;font-size:16px;width:100%}#welcome .wtr{display:grid;grid-template-columns:minmax(0,1fr) 92px 44px;gap:8px}
 #welcome .wpct{grid-template-columns:repeat(4,minmax(0,1fr))}
 body.wOpen .sheet{z-index:50}
+#about{margin-top:36px;color:var(--mut)}#about[hidden]{display:none}#about h2{font-size:22px;line-height:1.25;margin:0 0 8px;color:var(--ink)}#about h3{font-size:17px;margin:22px 0 8px;color:var(--ink)}#about b{color:var(--ink)}#about p{margin:0 0 12px}#about ul{margin:0;padding-left:1.2em}#about li{margin:0 0 8px}#about a{color:var(--accT)}
 :root:not([data-motion=reduce]) #welcome .wb.wIn{animation:vIn .5s cubic-bezier(.2,.8,.2,1) both}
 @media (max-width:380px){.big{font-size:44px}.hero .row b{font-size:19px}.day .t{font-size:11px}}
 </style>
 
 <claude-header><div class="brand">Last <b>Call</b></div></claude-header>
 <main class="wrap" id="app"><p class="muted">Loading…</p></main>
+<!-- What Last Call is, in plain HTML, for new visitors and search engines. Shown on the Calendar in a browser tab until there's something logged; see aboutShow(). -->
+<section class="wrap" id="about" aria-labelledby="aboutT">
+<h2 id="aboutT">Free tip tracker for servers and bartenders</h2>
+<p>Last Call is a free app for servers, bartenders and anyone who works for tips. Log your shifts, see what you really take home, and keep your bills on track. It was made by a bartender and server.</p>
+<h3>What it does</h3>
+<ul>
+<li><b>Tips and shifts.</b> Log hours, sales, card tips, cash tips and tip-out. See your take-home, tip percentage and what you made per hour.</li>
+<li><b>More than one job.</b> Give each job its own wage and compare them side by side.</li>
+<li><b>Tip-out calculator.</b> Set who you tip out and how, and it works out what you owe each person.</li>
+<li><b>Cash drawer counter.</b> Count by bills, coins and rolls, and see if you’re over or short.</li>
+<li><b>Bills.</b> Keep track of monthly and yearly bills, with optional reminders before they’re due.</li>
+<li><b>Paychecks and taxes.</b> See how much was withheld, and pick a percentage of your tips to set aside.</li>
+<li><b>Your year.</b> Find your biggest months and the days of the week that pay you best.</li>
+</ul>
+<h3>Common questions</h3>
+<p><b>Is it free?</b><br>Yes. The website shows a small ad, and donations are optional.</p>
+<p><b>Who can see what I enter?</b><br>Only you. Your entries stay on your device, and in your own Google Drive if you turn on sync. They’re never sent to beekadrill.com.</p>
+<p><b>Does it work on my phone?</b><br>Yes, on iPhone, Android, tablets and computers. It runs in your browser, and you can add it to your Home Screen.</p>
+<p><a href="help/">How to use Last Call</a> · <a href="../">More free apps from Beekadrill</a></p>
+</section>
+<script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||localStorage.getItem('tipsBills.v1'))document.getElementById('about').hidden=true}catch(e){}</script>
 <nav class="tabs" aria-label="Sections"><div id="tabs"></div></nav>
 <div class="sheet" id="sheet" hidden><div class="panel" role="dialog" aria-modal="true" id="panel"></div></div>
 <div class="toast" id="toast" hidden></div>
@@ -1258,7 +1280,9 @@ function loadSample(){if(Y.on){toast('Turn off Google Drive sync first');return}
 /* ---------- shell ---------- */
 const TABS=[['cal','Calendar','<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>'],['bills','Bills','<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'],['money','Money','<rect x="2" y="6" width="20" height="13" rx="3"/><circle cx="12" cy="12.5" r="3"/>'],['year','Year','<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'],['more','Tools','<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>']];
 const VIEWS={cal:[renderCal,bindCal],bills:[renderBills,bindBills],money:[renderMoney,bindMoney],year:[renderYear,bindYear],more:[renderMore,bindMore]};
-function render(){if(!VIEWS[tab])tab='cal';pendingRender=false;applyLook(S.settings.scheme,S.settings.mode);applyMotion();
+/* the description under the Calendar: browser tabs only, and only until something is logged */
+function aboutShow(){const a=$('about');if(a)a.hidden=tab!=='cal'||!!hasData(S)||navigator.standalone===true||matchMedia('(display-mode: standalone)').matches}
+function render(){if(!VIEWS[tab])tab='cal';pendingRender=false;aboutShow();applyLook(S.settings.scheme,S.settings.mode);applyMotion();
   if(jf!=='all'&&!(jf==='none'?untagged():histJobs().some(j=>j.id===jf)))jf='all';
   curJF=(tab==='cal'||tab==='year')&&histJobs().length?jf:'all';
   $('tabs').innerHTML=TABS.map(([id,l,ic])=>`<button data-tab="${id}"${id===tab?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${ic}</svg>${l}</button>`).join('');
