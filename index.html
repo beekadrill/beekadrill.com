@@ -140,6 +140,7 @@ footer>*{padding:6px 0}
 <script defer src="https://www.rampify.dev/tracker.js" data-site-id="0902f5ed-6639-47b0-b678-95fb769066db"></script>
 <script defer src="/taps.js"></script>
 <script defer src="/owner-switch.js" data-title=".hello h1"></script>
+<script src="/articles.js" defer></script>
 </head>
 <body>
 <div class="night">
@@ -203,13 +204,14 @@ footer>*{padding:6px 0}
 <p>I want the apps to know as little about you as possible. There’s no Beekadrill account to make, and I don’t sell your data.</p>
 <a class="mail" href="mailto:beekadrill@gmail.com?subject=Beekadrill%20feedback">Email me your feedback</a>
 <p class="fine">Ideas are treated as suggestions and aren’t paid for. See the <a href="/terms/#feedback">Terms of Use</a>.</p></section>
-<section><h2>Articles</h2>
+<section data-articles="all" data-max="4"><h2>Articles</h2>
+<!-- Filled in from the Articles page by /articles.js. These links only show if that can't load. -->
 <ul>
 <li><a href="/articles/beekabuild-update/">I Swore I’d Never Make AI Slop. Then I Made Beekabuild.</a></li>
 <li><a href="/articles/whats-new-in-last-call/">What’s New in Last Call: Easier Drawer Counts, Jobs, and a Fresh Start</a></li>
 <li><a href="/articles/notifications-and-privacy/">How Much Data Do Notifications Collect About You?</a></li>
 <li><a href="/articles/apps-and-privacy/">Your Apps Don’t Need to Know Who You Are</a></li>
-<li><a href="/articles/">All articles</a></li>
+<li data-more><a href="/articles/">All articles</a></li>
 </ul></section>
 </div>
 <!-- Ad: see site-ads.js -->

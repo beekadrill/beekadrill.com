@@ -95,37 +95,40 @@ header.wrap{display:flex;align-items:center;justify-content:space-between;gap:16
 
   <!-- ============ ONE ARTICLE ============
        To add an article: copy everything from <li class="post"> to </li>,
-       paste it ABOVE this one (newest first), and change the link, date, title and summary. -->
-  <li class="post"><a href="beekabuild-update/">
+       paste it ABOVE this one (newest first), and change the link, date, title and summary.
+       Set data-apps to the apps it's about, with spaces between them (last-call, beekashift, beekadrive,
+       beekabuild, beekarise, countdown), or leave it empty. The home page and those apps then list it by
+       themselves: see /articles.js. -->
+  <li class="post" data-apps="beekabuild"><a href="beekabuild-update/">
     <time datetime="2026-12-31">December 31, 2026</time>
     <h2>I Swore I’d Never Make AI Slop. Then I Made Beekabuild.</h2>
     <p>I handed Beekabuild off to AI and walked away, so I came back to it. Here’s everything new, from build videos and night lighting to elevators.</p>
   </a></li>
-  <li class="post"><a href="whats-new-in-last-call/">
+  <li class="post" data-apps="last-call"><a href="whats-new-in-last-call/">
     <time datetime="2026-12-30">December 30, 2026</time>
     <h2>What’s New in Last Call: Easier Drawer Counts, Jobs, and a Fresh Start</h2>
     <p>A faster drawer counter with payouts and count history, jobs on paychecks, autopay heads-ups, a smarter setup and smoother animations. Your data still stays with you.</p>
   </a></li>
 
-  <li class="post"><a href="about-beekadrill/">
+  <li class="post" data-apps="" data-home="no"><a href="about-beekadrill/">
     <time datetime="2026-12-27">December 27, 2026</time>
     <h2>About Beekadrill</h2>
     <p>Who I am, why I started making apps, how they get made, and how the site is paid for.</p>
   </a></li>
 
-  <li class="post"><a href="year-cashed-out/">
+  <li class="post" data-apps="last-call"><a href="year-cashed-out/">
     <time datetime="2026-12-26">December 26, 2026</time>
     <h2>Your Year, Cashed Out: A Look Back and Achievements in Last Call</h2>
     <p>Last Call now plays a recap of your year every January and has achievements for your best shifts. Here’s what’s new, and why your data still stays with you.</p>
   </a></li>
 
-  <li class="post"><a href="notifications-and-privacy/">
+  <li class="post" data-apps="last-call"><a href="notifications-and-privacy/">
     <time datetime="2026-12-24">December 24, 2026</time>
     <h2>How Much Data Do Notifications Collect About You?</h2>
     <p>I wanted to add a simple bill reminder to Last Call. Here’s why the decision was harder than building it, and why it was worth it.</p>
   </a></li>
 
-  <li class="post"><a href="apps-and-privacy/">
+  <li class="post" data-apps="last-call beekashift"><a href="apps-and-privacy/">
     <time datetime="2026-12-17">December 17, 2026</time>
     <h2>Your Apps Don’t Need to Know Who You Are</h2>
     <p>Why so many apps push you to sign in, and why my apps keep your data on your device or in your own cloud instead.</p>
